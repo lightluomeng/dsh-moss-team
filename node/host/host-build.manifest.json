@@ -8,7 +8,7 @@
   "split": true,
   "executablePath": "DshMossTeam.Host.exe",
   "fileCount": 8,
-  "totalBytes": 5274808,
+  "totalBytes": 5427384,
   "files": [
     {
       "path": "DshMossTeam.Audit.dll",
@@ -47,8 +47,8 @@
     },
     {
       "path": "DshMossTeam.Platform.dll",
-      "bytes": 2991104,
-      "sha256": "b81b12cb21387f3f7222dd81a8c200f7e3ce2ee073e74d38479e2e1ed56514f0"
+      "bytes": 3143680,
+      "sha256": "19685f7f6ee454ca4031978bc0b23606c44a0d64ebc47dc6ceb81a6e50c25d84"
     }
   ],
   "framework": {

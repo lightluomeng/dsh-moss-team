@@ -33,8 +33,8 @@ test('task rows expose meta/status/agent/menu and full detail page', () => {
 
 test('legacy header/events/settings gear and Leader dialog placement are present', () => {
   for (const attr of ['data-moss-wb-tab', 'data-moss-events-title', 'data-moss-events-empty', 'data-moss-cooperative-toggle', 'data-moss-discussion-entry', 'data-moss-open-settings', 'data-moss-gear-icon', 'data-moss-settings-title', 'data-moss-settings-field', 'data-moss-settings-save', 'data-moss-settings-reload', 'data-moss-settings-copy', 'data-moss-settings-backup', 'data-moss-team-model-trigger', 'data-moss-team-model-dialog', 'data-moss-team-model-close', 'conversation.input.activity']) assert.ok(source.includes(attr), `missing ${attr}`);
-  assert.ok(source.includes('全板事件流 · 最近 24 小时'));
-  assert.ok(source.includes('最近 24 小时没有事件；更早的历史请打开具体节点看它的时间线。'));
+  assert.ok(source.includes('全板事件流 · 最近 100 条'));
+  assert.ok(source.includes('还没有事件；更早的历史请打开具体节点看它的时间线。'));
   assert.ok(source.includes('MOSS 团队设置'));
   assert.ok(source.includes('MossModePanel'));
   assert.equal(source.includes('["leader", "Leader 模式"]'), false);

@@ -262,8 +262,8 @@
       },
       {
         "path": "adapter/host-config.js",
-        "bytes": 19354,
-        "sha256": "7b07bbe45b017552c40d341224f3f96261995a397730102b3ea0c627c07cfee4"
+        "bytes": 19292,
+        "sha256": "352056604f1c93b57ff62bb586f66a8fbf83dea5f2d37e3145f8c73f60a08088"
       },
       {
         "path": "adapter/host-plugin.js",
@@ -287,8 +287,8 @@
       },
       {
         "path": "adapter/legacy-ui-bff.js",
-        "bytes": 112272,
-        "sha256": "7e10ddc52d9ca3b54712eb424b1cc6cce379d517e64eff091f29358c28a14ae9"
+        "bytes": 112992,
+        "sha256": "31348430abdc404ee86136914b33aed70e7238066f99ae808eba8b07b41a0a31"
       },
       {
         "path": "adapter/member-bindings.js",
@@ -680,13 +680,13 @@
     "packageRuntimeFiles": [
       {
         "path": "client-unified.js",
-        "bytes": 1028092,
-        "sha256": "721094e5bb28e668ce51c5096bd1cc66826beda30732e801402799b66f78cf5a"
+        "bytes": 1028002,
+        "sha256": "eea48c00e50835b8e186c3b870050d4af69c459c19186ba3b09b81e3a0be8d5e"
       },
       {
         "path": "client-build.manifest.json",
         "bytes": 2257,
-        "sha256": "88447ca1853d9d8819e005a4b333a16698884d57ee688204c6be635223550ad7"
+        "sha256": "19b03c78a74d986ffefcb1d19de90763ab0f9c06cb43f9ac44992527637ea874"
       },
       {
         "path": "client-gate-plugin.js",
@@ -700,8 +700,8 @@
       },
       {
         "path": "HOST-CONFIG.md",
-        "bytes": 7786,
-        "sha256": "0cea4298a515ec9a97b8e5a9e2500e2070794f6dbb40dd599345310619dfc5aa"
+        "bytes": 7779,
+        "sha256": "28d41ef40c41b96deaf809fa5a39504e0d48d40f8ff25ae6925018a7d3481803"
       }
     ],
     "hostRuntime": [
@@ -723,7 +723,7 @@
       {
         "path": "host/host-build.manifest.json",
         "bytes": 1907,
-        "sha256": "536a66dfacc53f80324ab9ac5f58a9219d1baaf56692d73cf3579f401bfe6734"
+        "sha256": "3b47da800466c03911955744cdccb665e4f982c259aa0ed31ca5e9194beb556d"
       }
     ],
     "hostBinaries": [
@@ -771,8 +771,8 @@
       },
       {
         "path": "host/win-x64/DshMossTeam.Platform.dll",
-        "bytes": 2991104,
-        "sha256": "b81b12cb21387f3f7222dd81a8c200f7e3ce2ee073e74d38479e2e1ed56514f0",
+        "bytes": 3143680,
+        "sha256": "19685f7f6ee454ca4031978bc0b23606c44a0d64ebc47dc6ceb81a6e50c25d84",
         "encoding": "binary"
       }
     ]

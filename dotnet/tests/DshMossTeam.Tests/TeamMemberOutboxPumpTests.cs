@@ -459,7 +459,14 @@ public sealed class TeamMemberOutboxPumpTests
         var dead = await pump.GetBackupInventoryAsync();
         Assert.True(dead.DeadLetterCount >= 2, JsonSerializer.Serialize(dead));
         Assert.Equal(0, dead.PendingCount);
-        var acked = await pump.PumpOnceAsync(new OutboxPumpRequest { MaxSources = 16, MaxEvents = 64, NowMs = now + 30_000 });
+        var quiet = await pump.PumpOnceAsync(new OutboxPumpRequest { MaxSources = 16, MaxEvents = 64, NowMs = now + 30_000 });
+        Assert.Equal(0, quiet.Acked);
+        Assert.All(quiet.Sources, s => Assert.Equal("dead_letter_backoff", s.Status));
+        var retryAt = now + 4_000 + OutboxPumpLimits.DeadLetterRetryMs + 1_000;
+        var requeued = await pump.PumpOnceAsync(new OutboxPumpRequest { MaxSources = 16, MaxEvents = 64, NowMs = retryAt });
+        Assert.Equal(0, requeued.Acked);
+        Assert.Contains(requeued.Sources, s => s.Status == "requeued_dead_letter");
+        var acked = await pump.PumpOnceAsync(new OutboxPumpRequest { MaxSources = 16, MaxEvents = 64, NowMs = retryAt + 1_000 });
         Assert.True(acked.Acked >= 2, JsonSerializer.Serialize(acked));
         var after = await pump.GetBackupInventoryAsync();
         Assert.Equal(0, after.DeadLetterCount);

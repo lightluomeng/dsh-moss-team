@@ -324,7 +324,7 @@ export function mapEventsPayload(hostEvents, cardLookup = new Map()) {
     hasMore: source.hasMore === true,
     nextCursor: source.nextCursor ?? null,
     source: 'index',
-    windowHours: 24,
+    limit: 100,
   };
 }
 
@@ -1504,11 +1504,27 @@ const csrf = legacyCsrfPolicy(req, allowedCsrfHosts);
           if (method === 'GET' && pathname === '/tasks-events') {
             const rawTypes = (url.searchParams.get('types') || '').split(',').map(value => value.trim()).filter(Boolean);
             const hostTypes = legacyEventTypeQuery(rawTypes);
-            const args = { limit: 50, since: new Date(now() - 24 * 60 * 60 * 1000).toISOString() };
+            const args = { limit: 50 };
             if (hostTypes.length > 0) args.types = hostTypes;
             const cursor = url.searchParams.get('cursor') || '';
             if (cursor) args.cursor = cursor;
-            const [events, cards] = await Promise.all([callTool(context, 'dmt_events', args), listAllActiveCards(context)]);
+            const fetchEvents = async () => {
+              const items = [];
+              let pageArgs = args;
+              let hasMore = false;
+              let nextCursor = null;
+              while (items.length < 100) {
+                const page = await callTool(context, 'dmt_events', { ...pageArgs, limit: Math.min(50, 100 - items.length) });
+                const pageItems = Array.isArray(page?.items) ? page.items : [];
+                items.push(...pageItems);
+                hasMore = page?.hasMore === true;
+                nextCursor = page?.nextCursor ?? null;
+                if (!hasMore || !nextCursor || pageItems.length === 0) break;
+                pageArgs = { ...pageArgs, cursor: nextCursor };
+              }
+              return { items, hasMore, nextCursor };
+            };
+            const [events, cards] = await Promise.all([fetchEvents(), listAllActiveCards(context)]);
             const lookup = new Map(cards.map(card => [card.id, card]));
             const payload = mapEventsPayload(events, lookup);
             trace({ at: now(), kind: 'legacy_mapping', path: pathname, teamId: context.teamId, types: rawTypes, hostTypes, events: payload.items.length });

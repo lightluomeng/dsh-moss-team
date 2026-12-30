@@ -151,7 +151,7 @@ test('legacy DTO mapper: event stream maps Host task.* types back to old type vo
   const payload = mapEventsPayload({ items: [{ eventId: 'evt-1', taskId: 'm1.1', title: 'ignored', type: 'task.comment.added', at: '2026-12-26T10:02:00.000Z', by: 'user:x', preview: '评论预览' }, { eventId: 'evt-2', type: 'task.created', taskId: 'm1', at: '2026-12-26T10:00:00.000Z', by: 'leader:s1', preview: '场景根' }], hasMore: true, nextCursor: 'c2' }, lookup);
   assert.equal(payload.ok, true);
   assert.equal(payload.source, 'index');
-  assert.equal(payload.windowHours, 24);
+  assert.equal(payload.limit, 100);
   assert.equal(payload.hasMore, true);
   assert.equal(payload.nextCursor, 'c2');
   assert.equal(payload.items.length, 2);
@@ -508,14 +508,14 @@ test('legacy-ui-bff route integration: owner admission, real Host owner-tools ma
   const eventsResp = await callRoute(h, 'GET', '/tasks-events?sessionId=sess-leader&types=comment,blocked&cursor=c1');
   assert.equal(eventsResp.status, 200);
   assert.equal(eventsResp.body.source, 'index');
-  assert.equal(eventsResp.body.windowHours, 24);
+  assert.equal(eventsResp.body.limit, 100);
   assert.equal(eventsResp.body.items[0].type, 'comment');
   assert.equal(eventsResp.body.items[0].title, '实现任务');
   const eventsCall = h.calls.find(c => c.url.includes('/owner-tools/dmt_events'));
   assert.deepEqual(eventsCall.body.arguments.types, ['task.comment.added', 'task.blocked']);
   assert.equal(eventsCall.body.arguments.cursor, 'c1');
   assert.equal(eventsCall.body.arguments.limit, 50);
-  assert.equal(typeof eventsCall.body.arguments.since, 'string');
+  assert.equal(eventsCall.body.arguments.since, undefined);
   const coopResp = await callRoute(h, 'GET', '/moss-team/cooperative-mode?sessionId=sess-leader');
   assert.equal(coopResp.status, 200);
   assert.equal(coopResp.body.state.enabled, true);

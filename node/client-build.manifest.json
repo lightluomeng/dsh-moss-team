@@ -5,8 +5,8 @@
   "moduleId": "@550w/dsh-moss-team",
   "product": {
     "path": "client-unified.js",
-    "bytes": 1028055,
-    "sha256": "7cd55b233556bde06c3f9ca10f7e13e6c33baa49033fd33735da8486f91d2b9e",
+    "bytes": 1028002,
+    "sha256": "eea48c00e50835b8e186c3b870050d4af69c459c19186ba3b09b81e3a0be8d5e",
     "moduleRegistrations": 1,
     "loader": "window.__ModuleLoader__.load"
   },
@@ -22,12 +22,12 @@
     {
       "role": "legacy-ui",
       "path": "dsh-ui/legacy-client.js",
-      "bytes": 991982,
-      "sha256": "cd5232741608aa352306802208d4d41f781612ec195a51919697c3b307bc81d6",
+      "bytes": 991929,
+      "sha256": "3958ec42b284aaba9a0ee72cfce09aae13b57399bcd57c823a0a89ccad1ff029",
       "sourceModuleId": "@550w/dsh-moss-team",
       "packaged": false,
       "provenance": "dsh-ui/copy-patches.json",
-      "provenancePatchedSha256": "cd5232741608aa352306802208d4d41f781612ec195a51919697c3b307bc81d6",
+      "provenancePatchedSha256": "3958ec42b284aaba9a0ee72cfce09aae13b57399bcd57c823a0a89ccad1ff029",
       "provenancePatches": 58,
       "provenanceEdits": 195
     }

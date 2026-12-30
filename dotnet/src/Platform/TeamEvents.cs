@@ -367,10 +367,32 @@ internal sealed class TeamEventRegistry
 
     private static TeamEventRegistry Load()
     {
+        var assembly = typeof(TeamEventRegistry).Assembly;
+        using (var embedded = assembly.GetManifestResourceStream("DshMossTeam.Events.registry.json"))
+        {
+            if (embedded is not null)
+            {
+                return LoadCore(embedded, schemaPath =>
+                {
+                    var name = "DshMossTeam.Events.payloads." + Path.GetFileName(schemaPath);
+                    return assembly.GetManifestResourceStream(name);
+                });
+            }
+        }
         var path = FindRegistry();
         if (path is null) throw new OutboxContractException(TeamEventErrorCodes.RegistryUnavailable, "contracts/events/v1/registry.json not found");
         var root = Path.GetDirectoryName(path)!;
-        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        using var stream = File.OpenRead(path);
+        return LoadCore(stream, schemaPath =>
+        {
+            var schemaFile = Path.Combine(root, schemaPath);
+            return File.Exists(schemaFile) ? File.OpenRead(schemaFile) : null;
+        });
+    }
+
+    private static TeamEventRegistry LoadCore(Stream registryStream, Func<string, Stream?> openSchema)
+    {
+        using var doc = JsonDocument.Parse(registryStream);
         var events = new Dictionary<string, RegisteredTeamEvent>(StringComparer.Ordinal);
         foreach (var item in doc.RootElement.GetProperty("events").EnumerateArray())
         {
@@ -378,9 +400,9 @@ internal sealed class TeamEventRegistry
             var version = item.TryGetProperty("typeVersion", out var versionElement) ? versionElement.GetInt32() : 1;
             if (version != 1 || string.IsNullOrEmpty(type)) continue;
             var schemaPath = item.GetProperty("payloadSchema").GetString() ?? "";
-            var schemaFile = Path.Combine(root, schemaPath);
-            if (!File.Exists(schemaFile)) continue;
-            using var schemaDoc = JsonDocument.Parse(File.ReadAllText(schemaFile));
+            using var schemaStream = openSchema(schemaPath);
+            if (schemaStream is null) continue;
+            using var schemaDoc = JsonDocument.Parse(schemaStream);
             events[type] = new RegisteredTeamEvent
             {
                 Type = type,

@@ -3836,7 +3836,7 @@ mdRoot: { display: "grid", gap: "8px", color: color.primary, overflowWrap: "anyw
 		/** 一行来源提示：来源不同，承诺不同。 */
 		function eventStreamNoteOf(payload) {
 			if (payload?.source === "node") return "本节点全量历史（不受 24 小时限制）";
-			return `全板事件流 · 最近 ${payload?.windowHours ?? 24} 小时`;
+			return `全板事件流 · 最近 ${payload?.limit ?? 100} 条`;
 		}
 
 		/** 事件流主体（返回元素的纯函数，便于用例直接遍历）：加载态 / 错误态 / 空态 / 列表 + 载入更多。 */
@@ -3850,7 +3850,7 @@ mdRoot: { display: "grid", gap: "8px", color: color.primary, overflowWrap: "anyw
 			const items = Array.isArray(payload?.items) ? payload.items : [];
 			const emptyText = payload?.source === "node"
 				? "该节点还没有事件。"
-				: `最近 ${payload?.windowHours ?? 24} 小时没有事件；更早的历史请打开具体节点看它的时间线。`;
+				: "还没有事件；更早的历史请打开具体节点看它的时间线。";
 			return h("div", { style: styles.listSection, "data-moss-event-stream": true, "data-moss-event-source": payload?.source ?? "index", "data-moss-event-count": items.length },
 				h("div", { style: styles.hint, "data-moss-events-note": true }, eventStreamNoteOf(payload)),
 				payload?.source === "node" && payload?.nodeId
@@ -3876,7 +3876,7 @@ mdRoot: { display: "grid", gap: "8px", color: color.primary, overflowWrap: "anyw
 			const [ownSelection, setOwnSelection] = React.useState([]);
 			const selection = normalizeEventTypeFilters(Array.isArray(typeSelection) ? typeSelection : ownSelection);
 			const queryTypes = eventTypeQueryOf(selection);
-			const [payload, setPayload] = React.useState({ loading: true, items: [], source: "index", windowHours: 24 });
+			const [payload, setPayload] = React.useState({ loading: true, items: [], source: "index", limit: 100 });
 			const call = fetchImpl ?? ((url) => fetch(url, { credentials: "same-origin", cache: "no-store" }));
 			const request = async (cursor) => {
 				const params = [];

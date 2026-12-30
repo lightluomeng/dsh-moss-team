@@ -23,6 +23,7 @@ public static class OutboxPumpLimits
     public const int MaxDeliveredTombstones = 128;
     public const int GhostGraceMs = 5_000;
     public const int ReaderTtlMs = 250;
+    public const int DeadLetterRetryMs = 60_000;
 }
 
 [GenerateSerializer]
@@ -282,17 +283,23 @@ public sealed class OutboxPumpGrain : Grain, IOutboxPumpGrain
                 result.Sources.Add(new OutboxPumpSourceResult { SourceGrainKey = entry.SourceGrainKey, StreamId = entry.StreamId, Status = "pending_backoff" });
                 continue;
             }
+            var deadLetter = _state.State.Pending.Where(p => p.SourceGrainKey == entry.SourceGrainKey && p.StreamId == entry.StreamId && p.Status == "dead_letter").OrderByDescending(p => p.UpdatedAtMs).FirstOrDefault();
+            if (deadLetter is not null)
+            {
+                if (deadLetter.NextAttemptAtMs > now)
+                {
+                    result.Sources.Add(new OutboxPumpSourceResult { SourceGrainKey = entry.SourceGrainKey, StreamId = entry.StreamId, Status = "dead_letter_backoff", ErrorCode = deadLetter.LastErrorCode });
+                    continue;
+                }
+                await RequeueDeadLetterAsync(deadLetter.BatchId, now).ConfigureAwait(true);
+                result.Sources.Add(new OutboxPumpSourceResult { SourceGrainKey = entry.SourceGrainKey, StreamId = entry.StreamId, Status = "requeued_dead_letter", ErrorCode = deadLetter.LastErrorCode });
+                continue;
+            }
             ReaderControl?.InvalidateIfOlderThan(entry.SourceGrainKey, entry.UpdatedAtMs);
             string leaseId;
             var existingLease = _state.State.Leases.FirstOrDefault(l => l.SourceGrainKey == entry.SourceGrainKey && l.StreamId == entry.StreamId);
             if (existingLease is not null && existingLease.LeaseUntilMs > now) leaseId = existingLease.LeaseId;
             else leaseId = LeaseIdFor(TeamId, entry.SourceGrainKey, entry.StreamId);
-            await CommitAsync(s =>
-            {
-                s.Leases.RemoveAll(l => l.SourceGrainKey == entry.SourceGrainKey && l.StreamId == entry.StreamId);
-                s.Leases.Add(new OutboxPumpLease { SourceGrainKey = entry.SourceGrainKey, StreamId = entry.StreamId, LeaseId = leaseId, LeaseUntilMs = now + leaseMs, UpdatedAtMs = now });
-                return true;
-            }).ConfigureAwait(true);
             var reader = _readerRegistry.Reader;
             if (reader is not null)
             {
@@ -362,6 +369,8 @@ public sealed class OutboxPumpGrain : Grain, IOutboxPumpGrain
             };
             await CommitAsync(s =>
             {
+                s.Leases.RemoveAll(l => l.SourceGrainKey == entry.SourceGrainKey && l.StreamId == entry.StreamId);
+                s.Leases.Add(new OutboxPumpLease { SourceGrainKey = entry.SourceGrainKey, StreamId = entry.StreamId, LeaseId = leaseId, LeaseUntilMs = now + leaseMs, UpdatedAtMs = now });
                 s.Pending.Add(CopyPendingForState(pending));
                 s.EmptySince.Remove(id);
                 while (s.Pending.Count(p => p.Status == "pending") > OutboxPumpLimits.MaxPendingBatches) s.Pending.RemoveAt(s.Pending.FindIndex(p => p.Status == "pending"));
@@ -481,7 +490,7 @@ public sealed class OutboxPumpGrain : Grain, IOutboxPumpGrain
             p.LastErrorRetryable = retryable;
             p.UpdatedAtMs = now;
             p.Status = dead ? "dead_letter" : "pending";
-            p.NextAttemptAtMs = dead ? 0 : now + delay;
+            p.NextAttemptAtMs = dead ? now + OutboxPumpLimits.DeadLetterRetryMs : now + delay;
             if (dead)
             {
                 var deadCount = s.Pending.Count(x => x.Status == "dead_letter");

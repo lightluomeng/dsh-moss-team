@@ -213,9 +213,9 @@ test('T3 unified ./client: package exports/files/manifest reference one reproduc
   assert.equal(gateSource.sourceModuleId, '@moss-team/dsh-adapter');
   assert.equal(legacySource.path, 'dsh-ui/legacy-client.js');
   assert.equal(legacySource.packaged, false);
-  assert.equal(legacySource.provenancePatchedSha256, 'b3d663eb97b7c3388f3aacb85f2c2f7af20e6a694e34f17fae869639f276e3a8');
-  assert.equal(legacySource.provenancePatches, 57);
-  assert.equal(legacySource.provenanceEdits, 190);
+  assert.equal(legacySource.provenancePatchedSha256, '3958ec42b284aaba9a0ee72cfce09aae13b57399bcd57c823a0a89ccad1ff029');
+  assert.equal(legacySource.provenancePatches, 58);
+  assert.equal(legacySource.provenanceEdits, 195);
   const product = fs.readFileSync(path.join(nodeDir, 'client-unified.js'));
   assert.equal(product.length, build.product.bytes);
   assert.equal(product.length > 900000, true);

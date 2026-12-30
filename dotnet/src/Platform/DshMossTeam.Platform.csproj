@@ -9,4 +9,8 @@
     <PackageReference Include="Microsoft.Orleans.Transactions" Version="$(OrleansVersion)" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="$(SqliteVersion)" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\contracts\events\v1\registry.json" LogicalName="DshMossTeam.Events.registry.json" />
+    <EmbeddedResource Include="..\..\..\contracts\events\v1\payloads\*.schema.json" LogicalName="DshMossTeam.Events.payloads.%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

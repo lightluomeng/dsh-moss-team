@@ -978,7 +978,7 @@ body[data-ds-dark-theme] .moss-team-model-runtime-target-failed .moss-team-model
 			const WB_KIND = { scenario: "场景", impl: "实现", research: "调研", module: "模块", bug: "问题", delivery: "交付", analysis: "分析", report: "报告", task: "任务", project: "场景", iteration: "场景" };
 			const WB_STATUS = { todo: "待办", inprocess: "进行中", completed: "已完成" };
 			const WB_STATUS_CLASS = { todo: "todo", inprocess: "inprocess", completed: "completed" };
-			const WB_EVENTS_EMPTY = "最近 24 小时没有事件；更早的历史请打开具体节点看它的时间线。";
+const WB_EVENTS_EMPTY = "还没有事件；更早的历史请打开具体节点看它的时间线。";
 			const WB_SETTINGS_FIELDS = [
 				["coop.ttlMinutes", "协同模式 TTL（分钟）", "60", "内建默认：60；保存后需重启 DSH 生效（范围 1–1440 分钟）"],
 				["team.assetsDir", "团队资产目录（相对工作区）", "", "留空 = 按工作区探测预选，内置默认 Copilots/prompts"],
@@ -2044,7 +2044,7 @@ body[data-ds-dark-theme] .moss-team-model-runtime-target-failed .moss-team-model
 				if (tab === "events") return h("section", { className: "moss-wb", "data-moss-task-panel": true, "data-moss-wb-tab": "events" }, topbar,
 					h("div", { className: "moss-wb-scroll" },
 						h("div", { className: "moss-wb-events-head" },
-							h("h3", { "data-moss-events-title": true }, "全板事件流 · 最近 24 小时"),
+h("h3", { "data-moss-events-title": true }, "全板事件流 · 最近 100 条"),
 							h("label", { className: "moss-wb-events-filter" }, "事件类型 ",
 								h("select", { "data-moss-events-filter": true, "aria-label": "事件类型筛选", value: eventTypeFilter, onChange: function (e) { setEventTypeFilter(e.target.value); } },
 									h("option", { value: "all" }, "全部类型"),
