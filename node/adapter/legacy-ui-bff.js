@@ -926,10 +926,11 @@ function parseLoopbackHost(host) {
   return ['localhost', '127.0.0.1', '[::1]'].includes(name);
 }
 
-export function legacyCsrfPolicy(req, allowedHosts = []) {
+export function legacyCsrfPolicy(req, allowedHosts = [], options = {}) {
 const host = headerValue(req?.headers, 'host');
 const allowed = allowedHosts instanceof Set ? allowedHosts : new Set((Array.isArray(allowedHosts) ? allowedHosts : []).map(item => String(item).trim().toLowerCase()).filter(Boolean));
-if (!parseLoopbackHost(host) && !allowed.has(host.toLowerCase())) return { ok: false, status: 403, code: 'invalid-host' };
+const trustedByHost = typeof options.isTrustedRequest === 'function' && options.isTrustedRequest(req) === true;
+if (!parseLoopbackHost(host) && !allowed.has(host.toLowerCase()) && !trustedByHost) return { ok: false, status: 403, code: 'invalid-host' };
   const origin = headerValue(req?.headers, 'origin');
   if (origin) {
     let parsed;
@@ -1350,7 +1351,11 @@ const readJsonObject = async req => {
           if (res?.writableEnded !== true) { res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }); res.end('forbidden'); }
           return;
         }
-const csrf = legacyCsrfPolicy(req, allowedCsrfHosts);
+        const csrf = legacyCsrfPolicy(req, allowedCsrfHosts, {
+          isTrustedRequest: (request) => {
+            try { return Boolean(connection && typeof connection.isTrustedRequest === 'function' && connection.isTrustedRequest(request)); } catch { return false; }
+          },
+        });
         if (!csrf.ok) { sendJson(res, csrf.status, { ok: false, error: { code: csrf.code, message: 'request rejected', retryable: false, status: csrf.status } }); return; }
         const rawUrl = String(req?.url ?? '/');
         let url;

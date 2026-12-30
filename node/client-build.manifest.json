@@ -1,7 +1,7 @@
 {
   "schema": "moss-team-client-build/v1",
   "package": "@550w/dsh-moss-team",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "moduleId": "@550w/dsh-moss-team",
   "product": {
     "path": "client-unified.js",

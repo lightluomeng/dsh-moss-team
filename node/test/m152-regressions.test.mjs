@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { attachHost } from '../adapter/host-plugin.js';
-import { createLegacyUiBffPlugin } from '../adapter/legacy-ui-bff.js';
+import { createLegacyUiBffPlugin, legacyCsrfPolicy } from '../adapter/legacy-ui-bff.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const nodeRoot = path.dirname(here);
@@ -217,4 +217,40 @@ test('m152 legacy client: original team model settings button is registered dire
   assert.equal(text.includes('const team = teamModelProjectionValueOf(snap, sessionId, "agentTeam");'), false);
   assert.equal(text.includes('if (preset !== "moss-team") return false;'), true);
   assert.equal(manifest.patches[0].old, '保存后需重启 DSH 生效');
+});
+
+test('m152 legacy bff csrf accepts authorities trusted by the DSH connection fence', async () => {
+  const publicHost = 'dsh-qihai.cloud-tree.net';
+  const trusted = (req) => req?.headers?.host === publicHost;
+  assert.deepEqual(legacyCsrfPolicy({ method: 'GET', headers: { host: publicHost } }, []), { ok: false, status: 403, code: 'invalid-host' });
+  assert.deepEqual(legacyCsrfPolicy({ method: 'GET', headers: { host: publicHost, 'sec-fetch-site': 'same-origin' } }, [], { isTrustedRequest: trusted }), { ok: true });
+  assert.deepEqual(legacyCsrfPolicy({ method: 'GET', headers: { host: publicHost, 'sec-fetch-site': 'cross-site' } }, [], { isTrustedRequest: trusted }), { ok: false, status: 403, code: 'csrf-denied' });
+  assert.deepEqual(legacyCsrfPolicy({ method: 'GET', headers: { host: publicHost, origin: 'https://evil.example', 'sec-fetch-site': 'same-origin' } }, [], { isTrustedRequest: trusted }), { ok: false, status: 403, code: 'invalid-origin' });
+
+  const routes = new Map();
+  const plugin = createLegacyUiBffPlugin({
+    baseUrl: 'http://127.0.0.1:39410', ownerToken: 'legacy-owner-token',
+    fetchImpl: async () => new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }),
+    resolveBinding: async () => null,
+  });
+  await plugin.apply({
+    webServer: { register(spec) { routes.set(spec.path, spec); return () => routes.delete(spec.path); } },
+    connection: {
+      trustedHosts: [publicHost],
+      isTrustedRequest: trusted,
+      admit: async () => ({ peer: { principal: { kind: 'owner' }, signal: { aborted: false } } }),
+    },
+  });
+  try {
+    const handler = routes.get('/workspace-team/claim-state')?.handler;
+    assert.ok(handler);
+    let status = null;
+    let text = '';
+    const res = { writableEnded: false, writeHead(code) { status = code; }, end(value) { text = value == null ? '' : String(value); this.writableEnded = true; } };
+    await handler({ method: 'GET', url: `/workspace-team/claim-state?sessionId=session-11111111-2222-3333-4444-555555555555`, headers: { host: publicHost, 'sec-fetch-site': 'same-origin' } }, res);
+    assert.equal(status, 200, text);
+    assert.equal(JSON.parse(text).ok, true);
+  } finally {
+    plugin.state.dispose();
+  }
 });

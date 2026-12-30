@@ -29,13 +29,18 @@ dsh-moss-team 是 DeepSeek Harness 的团队协作插件。它把单个 DSH 会�
 
 ## 安装与支持
 
-当前正式版为 `0.4.1`，已发布到 npm `latest`；内置 Host 为未签名 win-x64 产物，随包分发，运行不依赖系统 .NET。
+当前正式版为 `0.4.2`，已发布到 npm `latest`；内置 Host 为未签名 win-x64 产物，随包分发，运行不依赖系统 .NET。
 
 - 平台：目前仅支持 Windows x64（`win32-x64`），macOS/Linux 后续通过新增平台框架子包支持。
 - 包结构：应用主包 `@550w/dsh-moss-team` 和平台框架子包 `@550w/dsh-moss-team-framework-win32-x64@1.0.0`；主包通过 `optionalDependencies` 自动安装对应平台框架。
 - 运行时：首次启动把应用 DLL/exe 与框架 DLL 合并到用户目录后运行，不要求系统预装 .NET。
 
 ## 更新说明
+
+### 0.4.2
+
+- 旧 UI BFF 的 Host/Origin 校验对齐 DSH 远程访问规范：在 loopback 与 legacyAllowedHosts 之外，接受 DSH `connection.isTrustedRequest` 放行的可信 authority（profile 的 `connection.trustedHosts`）。
+- 修复经公网域名/同源反向代理访问时 `/moss-team/*`、`/tasks-*`、`/workspace-team/*` 等旧 UI 接口被误判 `403 invalid-host`，导致 Leader 模式/模型策略显示不可用、面板打不开的问题；Origin、Sec-Fetch-Site 与写请求 JSON 边界保持不变。
 
 ### 0.4.1
 
@@ -79,9 +84,9 @@ dsh-moss-team 是 DeepSeek Harness 的团队协作插件。它把单个 DSH 会�
 
 ## 随包文档
 
-- [升级到 0.4.1](docs/upgrade-0.4.1.md)
-- [从 0.4.1 回滚](docs/rollback-0.4.1.md)
-- [已知限制与验证边界](docs/known-limitations-0.4.1.md)
+- [升级到 0.4.2](docs/upgrade-0.4.2.md)
+- [从 0.4.2 回滚](docs/rollback-0.4.2.md)
+- [已知限制与验证边界](docs/known-limitations-0.4.2.md)
 
 ## 仓库结构
 
