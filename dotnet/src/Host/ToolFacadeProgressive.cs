@@ -629,9 +629,16 @@ public sealed partial class ToolFacade
     {
         var actor = record.Actor;
         if (actor is null) return null;
-        if (!string.IsNullOrWhiteSpace(actor.MemberId)) return actor.MemberId;
-        if (!string.IsNullOrWhiteSpace(actor.SessionId)) return actor.Kind + ":" + actor.SessionId;
-        return null;
+        if (!string.IsNullOrWhiteSpace(actor.MemberId)) return "member:" + actor.MemberId.Trim();
+        return actor.Kind switch
+        {
+            "user" => "user",
+            "leader" => "leader",
+            "member" => "member",
+            "system" => "system",
+            "session" => "leader",
+            _ => null,
+        };
     }
 
     private static Dictionary<string, object?> EventPreviewMap(TeamEventRecord record) => ToolJson.Map(

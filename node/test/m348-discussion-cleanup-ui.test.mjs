@@ -156,10 +156,10 @@ test('m348 copy-patch provenance stays pinned and build output records the patch
   const patch = manifest.patches.find((item) => item.id === 'm348-discussion-cleanup-note-toggle');
   assert.ok(patch, 'm348 patch entry exists');
   assert.equal(patch.edits.length, 11);
-  assert.equal(manifest.patches.length, 34);
+  assert.equal(manifest.patches.length, 60);
   assert.equal(manifest.patchedSha256, crypto.createHash('sha256').update(Buffer.from(legacySource, 'utf8')).digest('hex'));
   const legacySourceMeta = buildManifest.sources.find((item) => item.path === 'dsh-ui/legacy-client.js');
   assert.equal(legacySourceMeta.provenancePatchedSha256, manifest.patchedSha256);
-  assert.equal(legacySourceMeta.provenancePatches, 34);
-  assert.equal(legacySourceMeta.provenanceEdits, 128);
+  assert.equal(legacySourceMeta.provenancePatches, 60);
+  assert.equal(legacySourceMeta.provenanceEdits, 201);
 });

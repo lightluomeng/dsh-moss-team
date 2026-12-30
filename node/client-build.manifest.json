@@ -28,13 +28,13 @@
       "packaged": false,
       "provenance": "dsh-ui/copy-patches.json",
       "provenancePatchedSha256": "3958ec42b284aaba9a0ee72cfce09aae13b57399bcd57c823a0a89ccad1ff029",
-      "provenancePatches": 58,
-      "provenanceEdits": 195
+      "provenancePatches": 60,
+      "provenanceEdits": 201
     }
   ],
   "builder": {
     "path": "scripts/build-client.mjs",
-    "sha256": "7be10ae82125a2d965dd04db13e635fedef6370af72819ceba0e6cd0e1682d8f"
+    "sha256": "6e319baa09a01f9a96894352c30584ad97e288d05701b0a6fa434333f99ec5f0"
   },
   "runtime": {
     "exports": [

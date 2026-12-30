@@ -43,6 +43,6 @@ test('m352 copy-patch manifest pins the panel overlay patch and the patched lega
   assert.equal(last.edits.some(edit => edit.old === last.old && edit.new === last.new && edit.occurrences === last.occurrences), true);
   assert.equal(manifest.patchedSha256, crypto.createHash('sha256').update(legacyBytes).digest('hex'));
   assert.equal(manifest.patchedBytes, legacyBytes.length);
-  assert.equal(manifest.patches.length, 34);
-  assert.equal(manifest.patches.reduce((total, patch) => total + patch.edits.length, 0), 128);
+  assert.equal(manifest.patches.length, 60);
+  assert.equal(manifest.patches.reduce((total, patch) => total + patch.edits.length, 0), 201);
 });

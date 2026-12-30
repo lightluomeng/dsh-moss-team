@@ -38,7 +38,7 @@ test('m297 empty board state: vendored panel hides zero-count filters and render
   ]) assert.equal(product.includes(marker), true, 'missing empty-state marker: ' + marker);
   assert.equal(product.includes('message: nodes.length === 0 ? "暂无任务" : "当前筛选下没有任务"'), false);
   assert.equal(product.includes('h("div", null, message)'), false);
-  const baseline = 'D:/DEV/yunshu-station/Copilots/dsh-plugins/dsh-moss-team/ui/lib/client.js';
+  const baseline = path.join(nodeDir, 'dsh-ui', 'baseline', 'client.js');
   if (fs.existsSync(baseline)) {
     const replayed = replayCopyPatches(fs.readFileSync(baseline, 'utf8'), manifest);
     assert.equal(replayed, product);

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "product": "node/dsh-ui/legacy-client.js",
-  "baselineSource": "Copilots/dsh-plugins/dsh-moss-team/ui/lib/client.js",
+  "baselineSource": "node/dsh-ui/baseline/client.js",
   "baselineRole": "原版旧插件文件，仅只读基线，不随本仓修改",
   "originalSha256": "c02d6a4068e6ec9c89d90c0ca5786f5407dcc14ba69b589f11715fcc462eb45c",
   "patchedSha256": "3958ec42b284aaba9a0ee72cfce09aae13b57399bcd57c823a0a89ccad1ff029",
@@ -1746,6 +1746,58 @@
         {
           "old": "fieldDescriptionOf({ default: view?.defaults?.teamDirFallback ?? \".dsh-moss-team\", description: `已有 ${\"Copilots/.dsh-moss-team\"} 的工作区会预选旧目录。只影响提示词 / 工作流文件的复制与读取，不改板的位置` })",
           "new": "fieldDescriptionOf({ default: view?.defaults?.teamDirFallback ?? \"Copilots/prompts\", description: `已有 ${\"Copilots/prompts\"} 的工作区会预选该目录。只影响提示词 / 工作流文件的复制与读取，不改板的位置` })",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "id": "events-recent-100",
+      "scope": "legacy-client 事件流：全板事件流从最近 24 小时改为最近 100 条，不按时间过滤",
+      "reason": "事件面板全板数据改为最近 100 条，与时间无关",
+      "old": "return `全板事件流 · 最近 ${payload?.windowHours ?? 24} 小时`;",
+      "new": "return `全板事件流 · 最近 ${payload?.limit ?? 100} 条`;",
+      "occurrences": 1,
+      "textOnly": true,
+      "edits": [
+        {
+          "old": "return `全板事件流 · 最近 ${payload?.windowHours ?? 24} 小时`;",
+          "new": "return `全板事件流 · 最近 ${payload?.limit ?? 100} 条`;",
+          "occurrences": 1
+        },
+        {
+          "old": ": `最近 ${payload?.windowHours ?? 24} 小时没有事件；更早的历史请打开具体节点看它的时间线。`;",
+          "new": ": \"还没有事件；更早的历史请打开具体节点看它的时间线。\";",
+          "occurrences": 1
+        },
+        {
+          "old": "const [payload, setPayload] = React.useState({ loading: true, items: [], source: \"index\", windowHours: 24 });",
+          "new": "const [payload, setPayload] = React.useState({ loading: true, items: [], source: \"index\", limit: 100 });",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "id": "align-legacy-worktree-edits",
+      "scope": "legacy-client 已落地但未入账的 UI 改动：tags 配置字段渲染与 SESSION_PRESET_ICON_SLOT 图标注册（补齐回放基线）",
+      "reason": "使 copy-patches 从仓内基线可完整回放得到 legacy-client.js",
+      "old": "\t\t\t\t\t\t\t\t\t\t\th(\"span\", { style: styles.configLabel }, item.label + (item.readonly ? \"（只读）\" : \"\")),",
+      "new": "\t\t\t\t\t\t\t\t\t\t\th(\"span\", { style: styles.configLabel }, item.label + (item.readonly && item.kind !== \"tags\" ? \"（只读）\" : \"\")),",
+      "occurrences": 1,
+      "textOnly": false,
+      "edits": [
+        {
+          "old": "\t\t\t\t\t\t\t\t\t\t\th(\"span\", { style: styles.configLabel }, item.label + (item.readonly ? \"（只读）\" : \"\")),",
+          "new": "\t\t\t\t\t\t\t\t\t\t\th(\"span\", { style: styles.configLabel }, item.label + (item.readonly && item.kind !== \"tags\" ? \"（只读）\" : \"\")),",
+          "occurrences": 1
+        },
+        {
+          "old": "\t\t\t\t\t\t\t\t\t\tinput(item),",
+          "new": "\t\t\t\t\t\t\t\t\t\titem.kind === \"tags\" ? h(\"div\", { \"data-moss-config-tags\": item.key, style: { display: \"flex\", flexWrap: \"wrap\", gap: \"6px\" } }, (Array.isArray(item.tags) ? item.tags : []).map((tag) => h(\"span\", { key: tag, style: { display: \"inline-flex\", alignItems: \"center\", padding: \"2px 8px\", borderRadius: \"999px\", fontSize: \"12px\", lineHeight: \"18px\", fontFamily: \"ui-monospace, SFMono-Regular, Menlo, monospace\", background: \"var(--dsw-alias-bg-layer-2, rgba(127,127,127,.12))\", border: \"1px solid var(--dsw-alias-border-l2, rgba(127,127,127,.25))\" } }, tag))) : input(item),",
+          "occurrences": 1
+        },
+        {
+          "old": "\t\t\ttry {\n\t\t\t\tslots.inject(\"settings.section\", function* () {\n\t\t\t\t\tyield slots.register({ name: \"settings.section\", id: SETTINGS_SECTION_ID, order: SETTINGS_SECTION_ORDER, label: () => SETTINGS_SECTION_LABEL }, (slotProps) => h(SettingsSection, { ctx, overlay: false, onClose: typeof slotProps?.close === \"function\" ? slotProps.close : null }));\n\t\t\t\t});\n\t\t\t} catch { /* older shells without the settings section slot */ }\n\t\t\ttry {\n\t\t\t\tslots.inject(\"settings.section.icon\", function* () {\n\t\t\t\t\tyield slots.register({ name: \"settings.section.icon\", id: SETTINGS_SECTION_ID, order: SETTINGS_SECTION_ORDER }, (iconProps) => h(MossGlyph, { size: iconProps?.size ?? 16 }));\n\t\t\t\t});\n\t\t\t} catch {}\n",
+          "new": "",
           "occurrences": 1
         }
       ]

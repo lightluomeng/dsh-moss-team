@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1.0",
-  "source": "Copilots/.dsh-moss-team/moss-team-workflow.json roles.*.constraints + turnRules/patrol/compaction/archive/bugReport/commanderMode + design-v8 §7.2/§16.5 discussion/guard",
+    "source": "Copilots/prompts/moss-team-workflow.json roles.*.constraints + turnRules/patrol/compaction/archive/bugReport/commanderMode + design-v8 §7.2/§16.5 discussion/guard",
   "entryCount": 15,
   "requiredFields": [
     "id",

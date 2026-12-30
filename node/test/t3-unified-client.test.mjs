@@ -214,8 +214,8 @@ test('T3 unified ./client: package exports/files/manifest reference one reproduc
   assert.equal(legacySource.path, 'dsh-ui/legacy-client.js');
   assert.equal(legacySource.packaged, false);
   assert.equal(legacySource.provenancePatchedSha256, '3958ec42b284aaba9a0ee72cfce09aae13b57399bcd57c823a0a89ccad1ff029');
-  assert.equal(legacySource.provenancePatches, 58);
-  assert.equal(legacySource.provenanceEdits, 195);
+  assert.equal(legacySource.provenancePatches, 60);
+  assert.equal(legacySource.provenanceEdits, 201);
   const product = fs.readFileSync(path.join(nodeDir, 'client-unified.js'));
   assert.equal(product.length, build.product.bytes);
   assert.equal(product.length > 900000, true);

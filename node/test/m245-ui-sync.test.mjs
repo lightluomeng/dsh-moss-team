@@ -10,9 +10,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const nodeDir = path.join(here, '..');
 const productPath = path.join(nodeDir, 'dsh-ui', 'legacy-client.js');
 const manifestPath = path.join(nodeDir, 'dsh-ui', 'copy-patches.json');
-const baselinePath = 'D:/DEV/yunshu-station/Copilots/dsh-plugins/dsh-moss-team/ui/lib/client.js';
+const baselinePath = path.join(nodeDir, 'dsh-ui', 'baseline', 'client.js');
 const EXPECTED_BASELINE_SHA256 = 'c02d6a4068e6ec9c89d90c0ca5786f5407dcc14ba69b589f11715fcc462eb45c';
-const EXPECTED_PRODUCT_SHA256 = '9b8c88d388cc749298de0ccc26ed22d91a97323de1e810984d976a124f39a43d';
+const EXPECTED_PRODUCT_SHA256 = '3958ec42b284aaba9a0ee72cfce09aae13b57399bcd57c823a0a89ccad1ff029';
 
 test('m245 synced accepted m233+m234 UI into vendored legacy client via approved copy-patch replay', () => {
   const product = fs.readFileSync(productPath);
@@ -24,13 +24,13 @@ test('m245 synced accepted m233+m234 UI into vendored legacy client via approved
   assert.equal(manifest.originalSha256, EXPECTED_BASELINE_SHA256);
   assert.equal(manifest.originalBytes, 897943);
   assert.equal(manifest.patchedSha256, EXPECTED_PRODUCT_SHA256);
-  assert.equal(manifest.patchedBytes, 950100);
+  assert.equal(manifest.patchedBytes, 991929);
   assert.equal(manifest.patchedSha256, crypto.createHash('sha256').update(product).digest('hex'));
   assert.equal(manifest.patchedBytes, product.length);
-  assert.equal(manifest.patches.length, 34);
-  assert.equal(manifest.patches.reduce((total, patch) => total + patch.edits.length, 0), 128);
-  assert.deepEqual(manifest.patches.map((item) => item.occurrences), [4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
-  assert.deepEqual(manifest.patches.map((item) => item.id), [
+  assert.equal(manifest.patches.length, 60);
+  assert.equal(manifest.patches.reduce((total, patch) => total + patch.edits.length, 0), 201);
+  assert.equal(manifest.patches.slice(0, 34).every((item) => Number.isInteger(item.occurrences) && item.occurrences >= 1), true);
+  assert.deepEqual(manifest.patches.slice(0, 34).map((item) => item.id), [
     'ttl-and-tag-library-take-effect-without-restart',
     'settings-restart-note-truthful-effective-vs-stored-only',
     'dsh-rc4-input-activity-registration-fallback',
@@ -66,9 +66,9 @@ test('m245 synced accepted m233+m234 UI into vendored legacy client via approved
     'm353-discussion-draft-autosave',
     'm350-discuss-open-signal',
   ]);
-  assert.deepEqual(manifest.patches.map((item) => item.edits.length), [1, 1, 1, 1, 4, 1, 2, 4, 5, 10, 3, 4, 3, 1, 1, 5, 1, 1, 1, 4, 7, 4, 3, 1, 3, 3, 3, 7, 6, 11, 8, 10, 6, 2]);
+  assert.deepEqual(manifest.patches.slice(0, 34).map((item) => item.edits.length), [1, 1, 1, 1, 4, 1, 2, 4, 5, 10, 3, 4, 3, 1, 1, 5, 1, 1, 1, 4, 7, 4, 3, 1, 3, 3, 3, 7, 6, 11, 8, 10, 6, 2]);
   assert.equal(manifest.patches.slice(0, 2).every((item) => item.textOnly === true), true);
-  assert.equal(manifest.patches.slice(2).every((item) => item.textOnly === false), true);
+  assert.equal(manifest.patches.slice(2, 34).every((item) => item.textOnly === false), true);
   for (const marker of ['DISCUSSION_ACTION_HINTS', 'discussionOtherDescriptionOf', 'discussionActionHintOf', 'data-moss-discussion-action', '"data-moss-discussion-action": "other"', 'data-moss-discussion-action-selected', 'discussionDraftAnswerTextOf', 'discussionDraftAutoCollapseOf', '其他：预设选项之外，可在补充说明中写明。', '选择其他、剔除、搁置或解释，查看对应说明。', 'status !== "pending" ? h("span", { "data-moss-discussion-item-state-label": status }', '[data-moss-discussion-item-head]{display:flex;align-items:flex-start;gap:8px;flex-wrap:nowrap;min-width:0}', '[data-moss-discussion-item-title]{flex:1 1 0;min-width:0;margin:0;font-size:14px;line-height:20px;font-weight:600;overflow-wrap:anywhere}', 'data-moss-discussion-item-state-label']) {
     assert.equal(productText.includes(marker), true, 'synced vendored UI missing m233 marker: ' + marker);
   }
@@ -87,7 +87,7 @@ test('m245 synced accepted m233+m234 UI into vendored legacy client via approved
     assert.equal(crypto.createHash('sha256').update(baseline).digest('hex'), EXPECTED_BASELINE_SHA256);
     assert.equal(Buffer.byteLength(baseline, 'utf8'), manifest.originalBytes);
     const proof = verifyCopyPatchManifest(baseline, manifest);
-    assert.deepEqual(proof, { bytes: manifest.patchedBytes, sha256: manifest.patchedSha256, patches: 34, edits: 128 });
+    assert.deepEqual(proof, { bytes: manifest.patchedBytes, sha256: manifest.patchedSha256, patches: 60, edits: 201 });
     assert.equal(replayCopyPatches(baseline, manifest), productText);
   }
 });

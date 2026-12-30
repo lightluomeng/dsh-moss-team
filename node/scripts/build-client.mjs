@@ -30,7 +30,7 @@ const legacy = readSource(legacySourceName);
 const builder = readSource(builderName);
 const copyManifest = JSON.parse(normalize(fs.readFileSync(path.join(packageDir, copyPatchesName), 'utf8')));
 if (copyManifest.patchedSha256 !== legacy.sha256 || copyManifest.patchedBytes !== legacy.bytes) throw new Error('client_build_legacy_provenance_mismatch');
-if (copyManifest.product !== 'node/dsh-ui/legacy-client.js' || copyManifest.patches?.length !== 58) throw new Error('client_build_legacy_copy_manifest_invalid');
+if (copyManifest.product !== 'node/dsh-ui/legacy-client.js' || copyManifest.patches?.length !== 60) throw new Error('client_build_legacy_copy_manifest_invalid');
 
 function extractFactory(source, label) {
   const text = source.text;

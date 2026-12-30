@@ -10,7 +10,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const nodeDir = path.join(here, '..');
 const productPath = path.join(nodeDir, 'dsh-ui', 'legacy-client.js');
 const manifestPath = path.join(nodeDir, 'dsh-ui', 'copy-patches.json');
-const baselinePath = 'D:/DEV/yunshu-station/Copilots/dsh-plugins/dsh-moss-team/ui/lib/client.js';
+const baselinePath = path.join(nodeDir, 'dsh-ui', 'baseline', 'client.js');
 
 test('m229 synced m224 discussion UI into vendored legacy client via approved copy-patch replay', () => {
   const product = fs.readFileSync(productPath);
@@ -23,8 +23,8 @@ test('m229 synced m224 discussion UI into vendored legacy client via approved co
   assert.equal(manifest.originalBytes, 897943);
   assert.equal(manifest.patchedSha256, crypto.createHash('sha256').update(product).digest('hex'));
   assert.equal(manifest.patchedBytes, product.length);
-  assert.equal(manifest.patches.length, 58);
-  assert.deepEqual(manifest.patches.map((item) => item.occurrences), [4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+  assert.equal(manifest.patches.length, 60);
+  assert.deepEqual(manifest.patches.map((item) => item.occurrences), [4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
   for (const marker of ['DISCUSSION_ACTION_HINTS', 'discussionActionHintOf', 'discussionDraftAnswerTextOf', 'discussionDraftAutoCollapseOf', 'data-moss-discussion-item-collapsed', 'data-moss-discussion-action-selected', 'moss-discussion-badge-breathe', 'scrollIntoView({ block: "nearest", inline: "nearest" })']) {
     assert.equal(productText.includes(marker), true, 'synced vendored UI missing m224 marker: ' + marker);
   }
@@ -34,7 +34,7 @@ test('m229 synced m224 discussion UI into vendored legacy client via approved co
   if (fs.existsSync(baselinePath)) {
     const baseline = fs.readFileSync(baselinePath, 'utf8');
     const proof = verifyCopyPatchManifest(baseline, manifest);
-    assert.deepEqual(proof, { bytes: manifest.patchedBytes, sha256: manifest.patchedSha256, patches: 57, edits: 189 });
+    assert.deepEqual(proof, { bytes: manifest.patchedBytes, sha256: manifest.patchedSha256, patches: 60, edits: 201 });
     assert.equal(replayCopyPatches(baseline, manifest), productText);
     assert.equal(crypto.createHash('sha256').update(baseline).digest('hex'), manifest.originalSha256);
     assert.equal(Buffer.byteLength(baseline, 'utf8'), manifest.originalBytes);

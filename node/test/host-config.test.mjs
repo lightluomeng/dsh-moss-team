@@ -131,9 +131,9 @@ test('CFG-03 layering boundaries: code defaults carry no workspace ids/paths/env
     if (forbidden === 'send_message' || forbidden === 'team_member') continue;
     assert.equal(defaultsJson.includes(forbidden), false, 'code defaults must not embed ' + forbidden);
   }
-  assert.deepEqual([...DEFAULT_HERO_TOOL_BLACKLIST], ['team_member', 'send_message', 'wait_agent', 'list_agents', 'dmt_arrange']);
+  assert.deepEqual([...DEFAULT_HERO_TOOL_BLACKLIST], ['team_member', 'send_message', 'wait_agent', 'list_agents']);
   assert.deepEqual([...DEFAULT_COMMANDER_TOOL_WHITELIST], ['dmt_*', 'tdb_recall']);
-  assert.deepEqual(CODE_DEFAULTS.heroMode.toolBlacklist, [...DEFAULT_HERO_TOOL_BLACKLIST], 'default hero blacklist is the minimal 5-item product default');
+  assert.deepEqual(CODE_DEFAULTS.heroMode.toolBlacklist, [...DEFAULT_HERO_TOOL_BLACKLIST], 'default hero blacklist is the minimal 4-item product default');
   assert.deepEqual(CODE_DEFAULTS.commanderMode.toolWhitelist, [...DEFAULT_COMMANDER_TOOL_WHITELIST], 'workspace whitelist extensions are not product defaults');
   assert.equal(ENV_ONLY_KEYS.includes('bugReport') && ENV_ONLY_KEYS.includes('issues'), true);
 
@@ -160,7 +160,7 @@ test('CFG-03 workspace overrides: hero blacklist explicit 5 items, commander whi
   assert.deepEqual(r.config.heroMode.toolBlacklist, blacklist);
   assert.deepEqual(r.config.commanderMode.toolWhitelist, ['dmt_*', 'tdb_recall', 'send_message', 'team_member', 'list_agents', 'ask_user_question', 'read', 'read_image', 'glob', 'grep']);
   assert.deepEqual(CODE_DEFAULTS.commanderMode.toolWhitelist, ['dmt_*', 'tdb_recall'], 'extension stays workspace-only');
-  assert.deepEqual(CODE_DEFAULTS.heroMode.toolBlacklist, ['team_member', 'send_message', 'wait_agent', 'list_agents', 'dmt_arrange']);
+  assert.deepEqual(CODE_DEFAULTS.heroMode.toolBlacklist, ['team_member', 'send_message', 'wait_agent', 'list_agents']);
 
   const fallback = resolveHostConfig({ workspace: { heroMode: { toolBlacklist: [] }, commanderMode: { toolWhitelist: ['bad name!'] } } });
   assert.deepEqual(fallback.config.heroMode.toolBlacklist, [...DEFAULT_HERO_TOOL_BLACKLIST]);

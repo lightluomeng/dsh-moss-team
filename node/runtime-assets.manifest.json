@@ -686,7 +686,7 @@
       {
         "path": "client-build.manifest.json",
         "bytes": 2257,
-        "sha256": "19b03c78a74d986ffefcb1d19de90763ab0f9c06cb43f9ac44992527637ea874"
+        "sha256": "6fe002233bdb151b1071a9a6dc0595e73bfed308b890990292b9fe45d2f022f6"
       },
       {
         "path": "client-gate-plugin.js",
@@ -723,7 +723,7 @@
       {
         "path": "host/host-build.manifest.json",
         "bytes": 1907,
-        "sha256": "3b47da800466c03911955744cdccb665e4f982c259aa0ed31ca5e9194beb556d"
+        "sha256": "4b234c3ef19ad794750c75bee4d17e9fa973a98b3c0ba2b13206cbfcbedd2814"
       }
     ],
     "hostBinaries": [
@@ -748,7 +748,7 @@
       {
         "path": "host/win-x64/DshMossTeam.Host.dll",
         "bytes": 1086464,
-        "sha256": "2ba2ec544fb0b6af8f17c5610ae1a580496d8e42c04d95e62514a5c624f5f793",
+        "sha256": "9cc92a35259e51dc62995bd66dd36cedf8b3edb936dbcb3ed6e73a4a141f78db",
         "encoding": "binary"
       },
       {

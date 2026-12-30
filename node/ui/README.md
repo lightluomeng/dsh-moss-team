@@ -1,6 +1,6 @@
 # S2-C2 UI 核心与旧布局兼容层
 
-`node/ui/` 是独立于旧插件的前端模块，不修改 `Copilots/dsh-plugins/dsh-moss-team/ui/lib/client.js`、`node/adapter/*`、`node/client-bundle.js` 或 `node/package.json`。它提供任务面板核心体验、C1 owner BFF 消费、B2 渐进读 DTO 映射、旧布局标记/主题兼容与可注入的 owner tool/attachment 接口；Host/Node 组合与正式入口由后续集成任务单点合入。
+`node/ui/` 是独立于旧插件的前端模块，不修改只读基线 `node/dsh-ui/baseline/client.js`、`node/adapter/*`、`node/client-bundle.js` 或 `node/package.json`。它提供任务面板核心体验、C1 owner BFF 消费、B2 渐进读 DTO 映射、旧布局标记/主题兼容与可注入的 owner tool/attachment 接口；Host/Node 组合与正式入口由后续集成任务单点合入。
 
 ## 模块
 
@@ -70,7 +70,7 @@ node ui/harness/browser-smoke.mjs --out-dir ../../../.temp/ui-browser-smoke
 
 `browser-smoke.mjs` 使用本机 Chrome（可用 `CHROME_PATH` 指定）与真实 DOM/CSS/事件循环，输出 `ui-browser-smoke.json` 及宽/窄屏截图；它不启动用户 live DSH，也不访问真实业务数据。
 
-旧插件只读基线可在工作区根运行旧 UI 脚本，例如 `node Copilots/dsh-plugins/dsh-moss-team/ui/test/test-m68-panel-ui.mjs`、`test-m73-inline-tree.mjs`、`test-drawer-detail.mjs`、`test-drawer-attachments.mjs`、`test-drawer-ia-order.mjs`、`test-drawer-comment-persist.mjs`、`test-m114-discussion-ui.mjs`；本轮未改旧插件源码。
+旧插件只读基线固定在 `node/dsh-ui/baseline/client.js`（sha256 `c02d6a40…`）；patch 回放与校验见 `node/dsh-ui/replay-copy-patches.mjs` 与 `node/test/legacy-ui-bff.test.mjs`。
 
 ## 边界与条件
 

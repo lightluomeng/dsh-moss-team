@@ -22,19 +22,19 @@ test('m160 legacy model settings: rc.4 model directory scope is captured with re
   assert.equal(source.includes('const remote = readService("remote");'), false);
   for (const marker of ['function TeamModelSettingsDialog(', 'data-moss-team-model-dialog', 'data-moss-team-model-select']) assert.equal(source.includes(marker), true, marker);
   const manifest = JSON.parse(fs.readFileSync(path.join(nodeDir, 'dsh-ui', 'copy-patches.json'), 'utf8'));
-  assert.equal(manifest.patches.length, 58);
-  assert.equal(manifest.patches.reduce((total, patch) => total + patch.edits.length, 0), 189);
+  assert.equal(manifest.patches.length, 60);
+  assert.equal(manifest.patches.reduce((total, patch) => total + patch.edits.length, 0), 201);
   const m160 = manifest.patches[6];
   assert.equal(m160.id, 'rc4-model-directory-scope-injection');
   assert.equal(m160.audit, 'complete_replay_block_not_marker');
   assert.equal(m160.edits.length, 2);
   assert.equal(m160.edits.every(edit => edit.old.length > 0 && edit.new.length > 0 && edit.occurrences === 1), true);
   assert.equal(manifest.patches.every(patch => patch.edits.length > 0 && patch.edits.every(edit => edit.old.length > 0 && typeof edit.new === 'string' && edit.occurrences >= 1)), true);
-  const baseline = 'D:/DEV/yunshu-station/Copilots/dsh-plugins/dsh-moss-team/ui/lib/client.js';
+  const baseline = path.join(nodeDir, 'dsh-ui', 'baseline', 'client.js');
   if (fs.existsSync(baseline)) {
     const verified = verifyCopyPatchManifest(fs.readFileSync(baseline, 'utf8'), manifest);
-    assert.equal(verified.patches, 57);
-    assert.equal(verified.edits, 189);
+    assert.equal(verified.patches, 60);
+    assert.equal(verified.edits, 201);
     assert.equal(verified.sha256, manifest.patchedSha256);
     assert.equal(verified.bytes, manifest.patchedBytes);
   }

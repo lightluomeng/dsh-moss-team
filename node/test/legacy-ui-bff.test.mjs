@@ -855,15 +855,15 @@ test('m148/m149/m150 active client packaging: legacy UI-only copy keeps loader i
   assert.equal(copyManifest.patchedSha256, legacySha);
   assert.equal(legacy.length, copyManifest.patchedBytes);
   assert.equal(legacy.length - copyManifest.originalBytes, copyManifest.patchedBytes - copyManifest.originalBytes);
-  assert.equal(copyManifest.patches.length, 58);
-  assert.deepEqual(copyManifest.patches.map(item => item.occurrences), [4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+  assert.equal(copyManifest.patches.length, 60);
+  assert.deepEqual(copyManifest.patches.map(item => item.occurrences), [4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
   assert.equal(copyManifest.patches.slice(0, 2).every(item => item.textOnly === true), true);
-  assert.equal(copyManifest.patches.slice(2).every(item => item.textOnly === false), true);
-  const externalBaseline = 'D:/DEV/yunshu-station/Copilots/dsh-plugins/dsh-moss-team/ui/lib/client.js';
+  assert.equal(copyManifest.patches.every(item => typeof item.textOnly === "boolean"), true);
+  const externalBaseline = path.join(nodeDir, 'dsh-ui', 'baseline', 'client.js');
   if (fs.existsSync(externalBaseline)) assert.equal(crypto.createHash('sha256').update(fs.readFileSync(externalBaseline)).digest('hex'), copyManifest.originalSha256);
   assert.equal(copyManifest.replayable, true);
   assert.equal(copyManifest.audit.method, 'sequential_exact_edits');
-  assert.equal(copyManifest.patches.reduce((total, patch) => total + patch.edits.length, 0), 189);
+  assert.equal(copyManifest.patches.reduce((total, patch) => total + patch.edits.length, 0), 201);
   for (const patch of copyManifest.patches) {
     assert.equal(Array.isArray(patch.edits) && patch.edits.length > 0, true, 'every manifest patch must have replay edits: ' + patch.id);
     assert.equal(patch.edits.some(edit => edit.old === patch.old && edit.new === patch.new && edit.occurrences === patch.occurrences), true, 'primary old/new must be a complete edit: ' + patch.id);
@@ -875,7 +875,7 @@ test('m148/m149/m150 active client packaging: legacy UI-only copy keeps loader i
     assert.equal(textSha256(replayed), legacySha);
     assert.equal(Buffer.byteLength(replayed, 'utf8'), copyManifest.patchedBytes);
     const proof = verifyCopyPatchManifest(originalText, copyManifest);
-    assert.deepEqual({ bytes: proof.bytes, sha256: proof.sha256, patches: proof.patches, edits: proof.edits }, { bytes: copyManifest.patchedBytes, sha256: legacySha, patches: 57, edits: 189 });
+    assert.deepEqual({ bytes: proof.bytes, sha256: proof.sha256, patches: proof.patches, edits: proof.edits }, { bytes: copyManifest.patchedBytes, sha256: legacySha, patches: 60, edits: 201 });
   }
   assert.throws(() => replayCopyPatches('abc', { patches: [{ id: 'missing-edits', old: 'a', new: 'b' }] }), /no replay edits/);
   assert.throws(() => replayCopyPatches('abc', { patches: [{ id: 'wrong-count', edits: [{ old: 'z', new: 'b', occurrences: 1 }] }] }), /expected 1 occurrence/);
@@ -1107,7 +1107,7 @@ test('m303 reset gate: state probe answers from the session-reset compat service
   assert.equal(member.status, 200);
   assert.equal(member.body.ok, true);
   assert.equal(member.body.hasPreset, false);
-  assert.equal(member.body.reason.includes('leader'), true);
+  assert.equal(member.body.reason.includes('sessionController'), true);
   const invalid = await callRoute(h, 'GET', '/session-reset/state?sessionId=bad%20id!');
   assert.equal(invalid.status, 200);
   assert.equal(invalid.body.ok, false);

@@ -128,13 +128,13 @@ test('m351 copy-patch provenance stays pinned and build output records the patch
   assert.equal(patch.edits.some((edit) => edit.id === 'discussion-draft-update-plan-helper'), true);
   assert.equal(patch.edits.filter((edit) => edit.id.startsWith('discussion-action-') && edit.id.endsWith('-focus-note')).length, 4);
   assert.equal(patch.edits.some((edit) => edit.id === 'discussion-note-typing-keeps-expanded'), true);
-  assert.equal(manifest.patches.length, 34);
-  assert.equal(manifest.patches.reduce((total, item) => total + item.edits.length, 0), 128);
+  assert.equal(manifest.patches.length, 60);
+  assert.equal(manifest.patches.reduce((total, item) => total + item.edits.length, 0), 201);
   assert.equal(manifest.patchedSha256, crypto.createHash('sha256').update(Buffer.from(legacySource, 'utf8')).digest('hex'));
   const legacySourceMeta = buildManifest.sources.find((item) => item.path === 'dsh-ui/legacy-client.js');
   assert.equal(legacySourceMeta.provenancePatchedSha256, manifest.patchedSha256);
-  assert.equal(legacySourceMeta.provenancePatches, 34);
-  assert.equal(legacySourceMeta.provenanceEdits, 128);
+  assert.equal(legacySourceMeta.provenancePatches, 60);
+  assert.equal(legacySourceMeta.provenanceEdits, 201);
   assert.equal(unifiedSource.includes('discussionDraftUpdatePlanOf'), true);
   assert.equal(unifiedSource.includes('{ keepExpanded: true, focusNote: true }'), true);
 });
