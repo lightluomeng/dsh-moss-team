@@ -295,7 +295,7 @@ test('T3 unified ./client tarball proof: npm pack selfcheck extracts one client-
     assert.equal(summary.clientSelfcheckFromExtractedTarball.gateFace, true);
     assert.equal(summary.clientSelfcheckFromExtractedTarball.legacySummaryFace, true);
     assert.equal(summary.clientSelfcheckFromExtractedTarball.legacyDiscussionFace, true);
-    assert.equal(summary.fileCount, 160);
+    assert.equal(summary.fileCount, 166);
     assert.deepEqual(summary.bundleSelfcheckFromExtractedTarball.rows, [{ rowId: 'dsh-moss-team', moduleName: '@550w/dsh-moss-team' }, { rowId: 'preset-moss-team', moduleName: '@deepseek-ai/dsh-agent-preset' }]);
     assert.equal(summary.bundleSelfcheckFromExtractedTarball.locales.en.title, 'MOSS团队');
     assert.equal(summary.bundleSelfcheckFromExtractedTarball.locales.zh.title, 'MOSS团队');
