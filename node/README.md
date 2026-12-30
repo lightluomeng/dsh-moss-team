@@ -29,13 +29,21 @@ dsh-moss-team 是 DeepSeek Harness 的团队协作插件。它把单个 DSH 会�
 
 ## 安装与支持
 
-当前候选版为 `0.3.1-rc.4`，属于本地预览的预发布候选，内置 Host 为未签名 win-x64 产物；本版尚未发布到 npm，npm 上的 `latest`、`eval`、`rc` 均未指向它。
+当前正式版为 `0.4.0`，已发布到 npm `latest`；内置 Host 为未签名 win-x64 产物，随包分发，运行不依赖系统 .NET。
 
 - 平台：目前仅支持 Windows x64（`win32-x64`），macOS/Linux 后续通过新增平台框架子包支持。
 - 包结构：应用主包 `@550w/dsh-moss-team` 和平台框架子包 `@550w/dsh-moss-team-framework-win32-x64@1.0.0`；主包通过 `optionalDependencies` 自动安装对应平台框架。
 - 运行时：首次启动把应用 DLL/exe 与框架 DLL 合并到用户目录后运行，不要求系统预装 .NET。
 
 ## 更新说明
+
+### 0.4.0
+
+- 汇总 `0.3.1-rc.1`～`rc.4` 的全部修复与能力：英雄模式工具限制在模型请求前生效、孤立工作区团队可重新认领、Leader 模式/会话重置/约束与面板对齐、DSH 0.3/0.4 兼容。
+- 磁盘 I/O 降噪：热审计缓存改为 WAL 追加 + 4 MB 阈值后台压缩，`Orleans`/`Polly` 日志过滤到 Warning，空转调度 tick 不再提交写事务。
+- 事件流与 Outbox：事件注册表与 payload schema 内嵌进 Platform 程序集，修复打包 Host 事件投递全量失败；Outbox 死信 60 秒退避并自动重试，空批次不再先写 lease，消除每秒重试造成的 grain 全量重写与 SQLite WAL 写放大。
+- 事件面板：全板事件流改为「最近 100 条」且不按时间过滤；事件成员显示归一为 leader / 成员 / 用户 / 系统。
+- 旧引用与测试基线收尾：原版 UI 基线入仓，补丁清单可完整回放；清理旧路径与过期断言。
 
 ### 0.3.1-rc.4
 
@@ -64,9 +72,9 @@ dsh-moss-team 是 DeepSeek Harness 的团队协作插件。它把单个 DSH 会�
 
 ## 随包文档
 
-- [升级到 0.3.1-rc.4](docs/upgrade-0.3.1-rc.4.md)
-- [从 0.3.1-rc.4 回滚](docs/rollback-0.3.1-rc.4.md)
-- [已知限制与验证边界](docs/known-limitations-0.3.1-rc.4.md)
+- [升级到 0.4.0](docs/upgrade-0.4.0.md)
+- [从 0.4.0 回滚](docs/rollback-0.4.0.md)
+- [已知限制与验证边界](docs/known-limitations-0.4.0.md)
 
 ## 仓库结构
 

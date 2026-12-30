@@ -1,7 +1,7 @@
 {
   "schema": "moss-team-host-build/v1",
   "package": "@550w/dsh-moss-team",
-  "version": "0.3.1-rc.4",
+  "version": "0.4.0",
   "runtimeIdentifier": "win-x64",
   "configuration": "Release",
   "selfContained": true,

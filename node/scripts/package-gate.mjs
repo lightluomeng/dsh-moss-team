@@ -10,7 +10,7 @@ const stage = (args.find(arg => arg.startsWith('--stage=')) || '').split('=')[1]
 const prepack = args.includes('--prepack');
 const jsonOutput = args.includes('--json') && !prepack;
 const expectedName = '@550w/dsh-moss-team';
-const expectedVersion = '0.3.1-rc.4';
+const expectedVersion = '0.4.0';
 const expectedDshRange = '^0.3.0-rc.1 || ^0.4.0-rc.1';
 const hostRelative = 'host/win-x64/DshMossTeam.Host.exe';
 const hostManifestRelative = 'host/host-build.manifest.json';
@@ -39,8 +39,8 @@ if (pkg) {
   check('description_author_keywords', typeof pkg.description === 'string' && pkg.description.length > 0 && typeof pkg.author === 'string' && pkg.author.length > 0 && Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'description/author/keywords required');
   check('license_file_nonempty', fs.existsSync(path.join(packageDir, 'LICENSE')) && fs.statSync(path.join(packageDir, 'LICENSE')).size > 200, 'LICENSE missing/empty');
   const readmeText = fs.existsSync(path.join(packageDir, 'README.md')) ? fs.readFileSync(path.join(packageDir, 'README.md'), 'utf8') : '';
-  check('readme_package_facing', readmeText.includes('0.3.1-rc.4') && readmeText.includes('预发布候选') && readmeText.includes('未签名') && readmeText.includes('docs/upgrade-0.3.1-rc.4.md') && readmeText.includes('docs/rollback-0.3.1-rc.4.md') && readmeText.includes('docs/known-limitations-0.3.1-rc.4.md'), 'README must describe final rc candidate and link packaged docs');
-  const packagedDocs = ['README.md', 'upgrade-0.3.1-rc.4.md', 'rollback-0.3.1-rc.4.md', 'known-limitations-0.3.1-rc.4.md'];
+  check('readme_package_facing', readmeText.includes('0.4.0') && readmeText.includes('正式版') && readmeText.includes('未签名') && readmeText.includes('docs/upgrade-0.4.0.md') && readmeText.includes('docs/rollback-0.4.0.md') && readmeText.includes('docs/known-limitations-0.4.0.md'), 'README must describe stable release and link packaged docs');
+  const packagedDocs = ['README.md', 'upgrade-0.4.0.md', 'rollback-0.4.0.md', 'known-limitations-0.4.0.md'];
   const docsRoot = path.join(packageDir, 'docs');
   const repoDocsRoot = path.resolve(packageDir, '..', 'docs');
   const docsPresent = packagedDocs.every(name => fs.existsSync(path.join(docsRoot, name)) && fs.existsSync(path.join(repoDocsRoot, name)));

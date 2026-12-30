@@ -14,10 +14,10 @@ const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const { FIXED_TOOL_NAMES } = await import(pathToFileURL(path.join(nodeDir, 'adapter', 'constants.js')).href);
 const { createFixedToolDefinitions } = await import(pathToFileURL(path.join(nodeDir, 'adapter', 'tool-registry.js')).href);
 
-test('T1 single package identity manifest is @550w/dsh-moss-team@0.3.1-rc.4 nonprivate with required fields', () => {
+test('T1 single package identity manifest is @550w/dsh-moss-team@0.4.0 nonprivate with required fields', () => {
   const pkg = readJson(path.join(nodeDir, 'package.json'));
   assert.equal(pkg.name, '@550w/dsh-moss-team');
-  assert.equal(pkg.version, '0.3.1-rc.4');
+  assert.equal(pkg.version, '0.4.0');
   assert.equal(Object.prototype.hasOwnProperty.call(pkg, 'private'), false);
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.main, './adapter/host-plugin.js');
@@ -41,7 +41,7 @@ test('T1 single package identity manifest is @550w/dsh-moss-team@0.3.1-rc.4 nonp
   for (const pattern of ['cordis.patch.yml', 'icon.svg', 'locale/*.json']) assert.ok(pkg.files.includes(pattern));
   assert.ok(fs.existsSync(path.join(nodeDir, 'LICENSE')));
   const readme = fs.readFileSync(path.join(nodeDir, 'README.md'), 'utf8');
-  assert.ok(readme.includes('预发布候选') && readme.includes('未签名') && readme.includes('docs/upgrade-0.3.1-rc.4.md') && readme.includes('docs/rollback-0.3.1-rc.4.md') && readme.includes('docs/known-limitations-0.3.1-rc.4.md'));
+  assert.ok(readme.includes('正式版') && readme.includes('未签名') && readme.includes('docs/upgrade-0.4.0.md') && readme.includes('docs/rollback-0.4.0.md') && readme.includes('docs/known-limitations-0.4.0.md'));
 });
 
 test('T1 bundle metadata files provide bounded SVG icon and localized en/zh card text', () => {
@@ -63,7 +63,7 @@ test('T1 bundle metadata files provide bounded SVG icon and localized en/zh card
 test('T1 runtime assets: 33 packaged params byte-match canonical contracts, prompts/constraint/UI manifest present', () => {
   const manifest = readJson(path.join(nodeDir, 'runtime-assets.manifest.json'));
   assert.equal(manifest.package, '@550w/dsh-moss-team');
-  assert.equal(manifest.version, '0.3.1-rc.4');
+  assert.equal(manifest.version, '0.4.0');
   assert.deepEqual(manifest.counts, { toolsParams: 33, adapter: 39, prompts: 6, constraint: 25, ui: 21, packageRuntimeFiles: 5, hostRuntime: 4, hostBinaries: 8 });
   const packagedNames = fs.readdirSync(path.join(nodeDir, 'contracts', 'tools', 'v1')).filter(name => name.endsWith('.params.schema.json')).map(name => name.slice(0, -'.params.schema.json'.length)).sort();
   assert.deepEqual(packagedNames, [...FIXED_TOOL_NAMES].sort());

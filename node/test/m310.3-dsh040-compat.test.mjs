@@ -16,7 +16,7 @@ const conditionalRows = [...patch.matchAll(/^ {14}- id: (workflow-ptc|tool-workf
 const disabledForInvocation = (ctx) => new Function('ctx', `return (${conditionalRows[0].expression})`)(ctx);
 
 test('rc.2 declares DSH 0.3 and 0.4 prerelease compatibility on engines and every DeepSeek peer without broadening Node, React, or 0.5', () => {
-  assert.equal(pkg.version, '0.3.1-rc.4');
+  assert.equal(pkg.version, '0.4.0');
   assert.equal(pkg.engines.node, '>=24');
   assert.equal(pkg.engines.dsh, expectedRange);
   const deepseekPeers = ['@deepseek-ai/dsh-llm', '@deepseek-ai/dsh-tools', '@deepseek-ai/dsh-client-ui-layout', '@deepseek-ai/dsh-client-ui-sidebar-right', '@deepseek-ai/dsh-client-ui-workspace', '@deepseek-ai/dsh-client-ui-settings', '@deepseek-ai/dsh-agent-team', '@deepseek-ai/dsh-tool-agent-team'];
