@@ -2054,10 +2054,13 @@ const defaultTimerSync = async (args) => {
       const role = binding.role === 'leader' ? 'leader' : 'member';
       let leaderMode = null; let leaderModeRevision = null;
       if (leaderSurface) {
+        let authority = null;
         try {
-          const authority = await leaderSurface.fetchAuthority(sessionId, agent);
+          authority = await leaderSurface.fetchAuthority(sessionId, agent);
           if (authority && authority.leaderModeValid !== false && ['normal', 'commander', 'hero'].includes(authority.leaderMode)) { leaderMode = authority.leaderMode; leaderModeRevision = authority.leaderModeRevision ?? null; }
         } catch { /* mode unknown: keep last */ }
+        if (!leaderSurfaceSyncState.disposed && !pluginDisposed && agent && typeof agent === 'object' && !disposedAgents.has(agent)) trackSessionAgent(sessionId, agent);
+        try { leaderSurface.applyAgent(agent, authority); } catch { /* visibility degrades; execution layer stays authoritative */ }
       }
       let coop = null;
       if (ownerToken && binding.teamId) {

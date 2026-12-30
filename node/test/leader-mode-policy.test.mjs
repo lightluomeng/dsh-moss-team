@@ -15,7 +15,7 @@ function authority(extra = {}) {
   return {
     sessionId: 's-leader', teamId: 'team-a', role: 'leader', authorizable: true, code: 'authorizable',
     leaderMode: 'normal', leaderModeValid: true, leaderModeRevision: 1, toolPolicyRevision: 1, leaderEpoch: 1,
-    commanderWhitelist: ['dmt_*', 'tdb_recall'], heroToolBlacklist: ['team_member', 'send_message', 'wait_agent', 'list_agents', 'dmt_arrange'],
+    commanderWhitelist: ['dmt_*', 'tdb_recall'], heroToolBlacklist: ['team_member', 'send_message', 'wait_agent', 'list_agents'],
     visibleFixedTools: ['dmt_list', 'dmt_create', 'dmt_arrange'], ...extra,
   };
 }
@@ -34,7 +34,7 @@ test('leader mode policy: normal allows everything, commander uses Host whitelis
   assert.equal(evaluateLeaderTool(commander, 'run_code').allowed, false);
 
   const hero = normalizeAuthority(authority({ leaderMode: 'hero', visibleFixedTools: ['dmt_list', 'dmt_create'] }));
-  for (const banned of ['team_member', 'send_message', 'wait_agent', 'list_agents', 'dmt_arrange']) {
+  for (const banned of ['team_member', 'send_message', 'wait_agent', 'list_agents']) {
     const v = evaluateLeaderTool(hero, banned);
     assert.equal(v.allowed, false, banned);
     assert.equal(v.code, 'hero-tool-forbidden');
@@ -43,6 +43,7 @@ test('leader mode policy: normal allows everything, commander uses Host whitelis
   assert.equal(evaluateLeaderTool(hero, 'dmt_list').allowed, true);
   assert.equal(evaluateLeaderTool(hero, 'run_code').allowed, true);
   assert.equal(evaluateLeaderTool(hero, 'read').allowed, true);
+  assert.equal(evaluateLeaderTool(hero, 'dmt_arrange').allowed, true);
 });
 
 test('leader mode policy fails closed on invalid mode, non-authorizable snapshot, malformed policy or missing authority; members unaffected', () => {
@@ -69,7 +70,7 @@ test('leader mode restrict list derives from Host policy and inherited tool name
   const commander = restrictAllowList(normalizeAuthority(authority({ leaderMode: 'commander', commanderWhitelist: ['dmt_*', 'tdb_recall', 'read', 'run_code'] })), inherited);
   assert.deepEqual(commander, ['dmt_list', 'dmt_create', 'dmt_arrange', 'read']);
   const hero = restrictAllowList(normalizeAuthority(authority({ leaderMode: 'hero' })), inherited);
-  assert.deepEqual(hero, ['dmt_list', 'dmt_create', 'read', 'run_code', 'bash']);
+  assert.deepEqual(hero, ['dmt_list', 'dmt_create', 'dmt_arrange', 'read', 'run_code', 'bash']);
   assert.deepEqual(restrictAllowList(normalizeAuthority(authority({ leaderMode: 'hero', leaderModeValid: false })), inherited), []);
   assert.deepEqual(restrictAllowList(normalizeAuthority(authority({ leaderMode: 'commander', commanderWhitelist: null })), inherited), []);
 });
@@ -80,15 +81,16 @@ test('leader mode surface applies restrict, re-applies on mode change, lifts on 
   const surface = createLeaderModeSurface({ getAuthority: async () => current, onWarning: (code) => warnings.push(code), inheritedNamesOf: () => ['dmt_list', 'dmt_create', 'team_member', 'read'] });
   const calls = [];
   let lifted = 0;
-  const agent = { session: { id: 's-leader' }, ctx: { tools: { restrict({ allow }) { calls.push(allow); return () => { lifted += 1; }; } } } };
+  const agent = { session: { id: 's-leader' }, ctx: { tools: { restrict(filter) { calls.push(filter); return () => { lifted += 1; }; } } } };
   await surface.sync(agent);
-  assert.deepEqual(calls[0], ['dmt_list', 'dmt_create']);
+  assert.deepEqual(calls[0], { allow: ['dmt_list', 'dmt_create'] });
   assert.equal(surface.counters.restricted, 1);
   await surface.sync(agent);
   assert.equal(calls.length, 1, 'same policy must reuse the applied restriction');
   current = authority({ leaderMode: 'hero', heroToolBlacklist: ['team_member', 'send_message', 'wait_agent', 'list_agents', 'dmt_arrange', 'dmt_create'] });
   await surface.sync(agent);
-  assert.deepEqual(calls[1], ['dmt_list', 'read']);
+  assert.equal(Object.prototype.hasOwnProperty.call(calls[1], 'allow'), false);
+  assert.deepEqual(calls[1].deny, ['team_member', 'send_message', 'wait_agent', 'list_agents', 'dmt_arrange', 'dmt_create']);
   assert.equal(lifted, 1);
   await assert.rejects(() => surface.assertAllowed('s-leader', 'team_member'), (e) => e instanceof FailClosedError && e.code === 'hero-tool-forbidden');
   assert.equal((await surface.assertAllowed('s-leader', 'run_code')).allowed, true);
@@ -128,13 +130,14 @@ test('host plugin enforces leader mode at execution layer before forwarding and 
   const pre = handlers.get('tools/pre-execute');
   const allowedRestrict = [];
   let lifted = 0;
-  const agent = { session: { id: 's-leader' }, ctx: { tools: { restrict({ allow }) { allowedRestrict.push(allow); return () => { lifted += 1; }; } } } };
+  const agent = { session: { id: 's-leader' }, ctx: { tools: { restrict(filter) { allowedRestrict.push(filter); return () => { lifted += 1; }; } } } };
   const next = async () => ({ kind: 'allow' });
   const ok = await pre({ callId: 'c1', name: 'dmt_list', arguments: { x: 1, secret: 'not-in-audit' }, agent }, next);
   assert.equal(ok.kind, 'allow');
   assert.equal(calls.decide, 1);
-  assert.ok(allowedRestrict[0].includes('dmt_list'));
-  assert.equal(allowedRestrict[0].every((name) => name.startsWith('dmt_')), true);
+  assert.ok(Array.isArray(allowedRestrict[0].allow));
+  assert.ok(allowedRestrict[0].allow.includes('dmt_list'));
+  assert.equal(allowedRestrict[0].allow.every((name) => name.startsWith('dmt_')), true);
   assert.equal(state.leaderSurface.counters.restricted, 1);
 
   await assert.rejects(() => pre({ callId: 'c2', name: 'run_code', arguments: {}, agent }, next), (e) => e.mossCode === 'commander-run-code-forbidden');
@@ -149,9 +152,12 @@ test('host plugin enforces leader mode at execution layer before forwarding and 
   assert.equal(calls.decide, 1);
   await handlers.get('tools/change')({});
   await new Promise((resolve) => setTimeout(resolve, 25));
-  assert.ok(allowedRestrict.at(-1).includes('dmt_list'));
-  assert.equal(allowedRestrict.at(-1).includes('dmt_arrange'), false);
-  assert.ok(allowedRestrict.at(-1).length >= 30);
+  const heroFilter = allowedRestrict.at(-1);
+  assert.equal(Object.prototype.hasOwnProperty.call(heroFilter, 'allow'), false);
+  assert.ok(Array.isArray(heroFilter.deny));
+  assert.ok(heroFilter.deny.includes('team_member'));
+  assert.equal(heroFilter.deny.includes('dmt_arrange'), false);
+  assert.equal(heroFilter.deny.includes('dmt_create'), false);
   const heroAllowed = await pre({ callId: 'c5', name: 'dmt_create', arguments: {}, agent }, next);
   assert.equal(heroAllowed.kind, 'allow');
   assert.equal(calls.decide, 2);
