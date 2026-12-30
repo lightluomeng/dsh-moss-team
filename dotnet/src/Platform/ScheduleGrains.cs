@@ -478,6 +478,16 @@ public sealed class ScheduleGrain : Grain, IScheduleGrain
         if (leaseMs < ScheduleRules.MinLeaseMs || leaseMs > ScheduleRules.MaxLeaseMs) throw ScheduleErrors.Fail("invalid_input", "leaseMs is out of range");
         await EnsureDirectoryAsync().ConfigureAwait(true);
         var teamId = TeamId;
+        var maxTerminal = Math.Clamp(ScheduleLimitTestHooks.MaxTerminalJobs ?? ScheduleRules.MaxTerminalJobs, 1, 100_000);
+        var hasWork = await _state.PerformRead(s =>
+        {
+            var readNow = NowMs;
+            var jobs = s?.Jobs;
+            if (jobs is null) return false;
+            var due = jobs.Any(j => (j.State == ScheduleJobStates.Pending && j.DueAtMs <= readNow && j.NextAttemptAtMs <= readNow) || (j.State == ScheduleJobStates.Leased && j.LeaseUntilMs.HasValue && j.LeaseUntilMs.Value <= readNow));
+            return due || jobs.Count(j => ScheduleJobStates.IsTerminal(j.State)) > maxTerminal;
+        }).ConfigureAwait(true);
+        if (!hasWork) return new ScheduleTickResult { NowMs = NowMs };
         return await _state.PerformUpdate(s =>
         {
             var now = NowMs;

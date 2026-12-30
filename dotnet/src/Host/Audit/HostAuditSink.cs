@@ -45,7 +45,7 @@ public sealed class HostAuditSink : IHookAuditSink
         this.registry = registry ?? throw new InvalidOperationException("team registry is required for turn journal paths");
         this.hotJournal = hotJournal ?? new FileTurnAuditJournalStore(teamId => TurnAuditJournalPaths.TeamDirectory(this.registry, teamId));
         this.hotCheckpointStore = new FileTurnAuditCheckpointStore(teamId => Path.Combine(TurnAuditJournalPaths.TeamDirectory(this.registry, teamId), "hot-checkpoints"));
-        this.hotCache = new TurnAuditHotCache(hotCheckpointStore);
+        this.hotCache = new TurnAuditHotCache(hotCheckpointStore, backgroundWalBytes: 4 * 1024 * 1024, deferSealCheckpoint: true);
         hotCache.OnSeal = summary =>
         {
             var workspace = TurnAuditJournalPaths.ResolveWorkspace(this.registry, summary.TeamId);

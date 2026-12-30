@@ -42,6 +42,7 @@ public sealed class TurnAuditHotCache
     private readonly List<BackgroundCompactionEvent> backgroundEvents = new();
     private readonly CancellationTokenSource shutdown = new();
     private readonly long backgroundWalBytes;
+    private readonly bool deferSealCheckpoint;
     private long backgroundSaveCount;
     private long backgroundSaveTicks;
     private long backgroundSupersededCount;
@@ -84,11 +85,12 @@ public sealed class TurnAuditHotCache
     });
     public Action<TurnAuditSummary>? OnSeal { get; set; }
 
-    public TurnAuditHotCache(ITurnAuditCheckpointStore? checkpointStore = null, long backgroundWalBytes = 1024 * 1024)
+    public TurnAuditHotCache(ITurnAuditCheckpointStore? checkpointStore = null, long backgroundWalBytes = 1024 * 1024, bool deferSealCheckpoint = false)
     {
         if (backgroundWalBytes <= 0) throw new ArgumentOutOfRangeException(nameof(backgroundWalBytes));
         checkpoints = checkpointStore;
         this.backgroundWalBytes = backgroundWalBytes;
+        this.deferSealCheckpoint = deferSealCheckpoint;
     }
 
     public TurnAuditHotVersion? CaptureVersion(AuditScopeKey scope)
@@ -279,7 +281,7 @@ public sealed class TurnAuditHotCache
                         Interlocked.Add(ref appendWalTicks, System.Diagnostics.Stopwatch.GetTimestamp() - walStarted);
                         Interlocked.Add(ref appendWalAllocatedBytes, GC.GetAllocatedBytesForCurrentThread() - walAllocatedBefore);
                         walSequences[key] = nextSequence;
-                        if (pendingSeals.TryGetValue(key, out var sealedPending) && sealedPending.Count > 0)
+                        if (!deferSealCheckpoint && pendingSeals.TryGetValue(key, out var sealedPending) && sealedPending.Count > 0)
                         {
                             lock (persistGates.GetOrAdd(key, _ => new object()))
                             {
@@ -293,7 +295,7 @@ public sealed class TurnAuditHotCache
                                 if (loadedVersions[key] > 0 && committed.Checkpoint.AppliedWalSequence >= nextSequence) checkpoints.ResetWal(scope.TeamId, key, nextSequence);
                             }
                         }
-                        else if (checkpoints.GetWalLength(scope.TeamId, key) >= backgroundWalBytes)
+                        if (checkpoints.GetWalLength(scope.TeamId, key) >= backgroundWalBytes)
                         {
                             backgroundTriggerSequences.Enqueue(nextSequence);
                             lock (backgroundEventsGate) backgroundEvents.Add(new BackgroundCompactionEvent { TriggerWalSequence = nextSequence, TriggerAppendOrdinal = Volatile.Read(ref appendSuccessCount) + 1 });

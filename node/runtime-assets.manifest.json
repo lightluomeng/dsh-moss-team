@@ -723,7 +723,7 @@
       {
         "path": "host/host-build.manifest.json",
         "bytes": 1907,
-        "sha256": "332d82f31089ad406b99db7c211556a1ebd7a93dbcb336816c76733ab6cc5313"
+        "sha256": "536a66dfacc53f80324ab9ac5f58a9219d1baaf56692d73cf3579f401bfe6734"
       }
     ],
     "hostBinaries": [
@@ -748,7 +748,7 @@
       {
         "path": "host/win-x64/DshMossTeam.Host.dll",
         "bytes": 1086464,
-        "sha256": "577b1e1db9a8b3d6c01084ff453e1e02651f30d705835e5474716205dea2ad90",
+        "sha256": "2ba2ec544fb0b6af8f17c5610ae1a580496d8e42c04d95e62514a5c624f5f793",
         "encoding": "binary"
       },
       {
@@ -771,8 +771,8 @@
       },
       {
         "path": "host/win-x64/DshMossTeam.Platform.dll",
-        "bytes": 2990592,
-        "sha256": "baa6e053954795ea71dc3fa6012d8605bff37e0118eabb877ed20a72817e82dc",
+        "bytes": 2991104,
+        "sha256": "b81b12cb21387f3f7222dd81a8c200f7e3ce2ee073e74d38479e2e1ed56514f0",
         "encoding": "binary"
       }
     ]

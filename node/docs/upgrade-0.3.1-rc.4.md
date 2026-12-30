@@ -12,6 +12,7 @@
 
 本版在 rc.3 基础上修复英雄模式下工具限制的应用时机；rc.3 的 Host 修复与 rc.2 的全部能力、兼容声明继续保留。
 
+- **磁盘 I/O 降噪**：`TurnAuditHotCache` 在 seal 时只追加 WAL，不再同步执行 RotateWal→Save 全量 checkpoint→Load 回读→ResetWal；checkpoint 交由后台在 WAL 达到阈值（生产配置 4 MB）时压缩。`ScheduleGrain.TickAsync` 先用 `PerformRead` 判断是否存在到期任务或超限终态任务，空转直接返回不进入 `PerformUpdate`。Host 日志额外过滤 `Orleans` 与 `Polly` 到 Warning。
 - **英雄模式限制在模型请求前生效**：此前 Leader 模式限制只在第一次 `tools/pre-execute` 时应用，新回合首条模型请求会先看到四个协作工具，第一次工具调用后才被隐藏，界面表现为「新增 4 个 → 移除 4 个」。现在在 `agent/pre-step`（模型请求前）就跟踪当前 agent 并应用 `tools.restrict({ deny })`；同策略命中缓存不重复施加，agent 实例更换时在同一 pre-step 内释放旧实例限制并挂上新实例限制。执行层仍在预执行阶段拒绝这四个工具。
 - **孤立工作区团队重新认领**：当团队库已存在、但 Host 团队登记表没有该团队记录时，新 moss-team 会话的自动认领会因库内残留旧 leader 而得到 `workspace_already_bound`，随后工具调用被「会话缺少可信团队绑定」拦截、右侧面板无法读取任务数据。现在这类无登记的孤立团队可由当前已认证会话重新绑定；登记表内已存在且绑定其它 leader 的团队仍拒绝抢占。
 - **Host 请求日志降噪**：内置 Host 对 `Microsoft.AspNetCore` 类别启用 Warning 级别过滤并随包重新编译，请求日志不再逐条写入日志文件，消除空闲时持续的磁盘写入。

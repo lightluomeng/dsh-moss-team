@@ -42,6 +42,7 @@ dsh-moss-team 是 DeepSeek Harness 的团队协作插件。它把单个 DSH 会�
 - 修复英雄模式下工具清单的回合内抖动：Leader 模式工具限制提前到 `agent/pre-step`（模型请求前）应用，新回合的首条请求就不再暴露 `team_member`、`send_message`、`wait_agent`、`list_agents`，不再出现「新增 4 个 → 移除 4 个」。
 - 执行层仍保持 fail-closed：即使宿主未完成可见性同步，英雄模式下这四个工具调用也会在预执行阶段被拒绝。
 
+- 磁盘 I/O：热审计缓存不再在每次 turn seal 时同步重写并回读整份 checkpoint，改为 WAL 追加 + 4 MB 阈值后台压缩；内置 Host 将 `Orleans`、`Polly` 日志过滤到 Warning；空转的调度 tick 先只读检查，没有到期任务或待清理项时不再提交写事务。
 ### 0.3.1-rc.3
 
 - 修复工作区团队登记丢失、团队库仍残留旧 leader 绑定时新会话无法认领的问题：孤立团队可由当前已认证会话重新绑定，登记表内已绑定其它 leader 的团队仍拒绝抢占。
