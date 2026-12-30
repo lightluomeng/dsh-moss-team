@@ -855,8 +855,8 @@ test('m148/m149/m150 active client packaging: legacy UI-only copy keeps loader i
   assert.equal(copyManifest.patchedSha256, legacySha);
   assert.equal(legacy.length, copyManifest.patchedBytes);
   assert.equal(legacy.length - copyManifest.originalBytes, copyManifest.patchedBytes - copyManifest.originalBytes);
-  assert.equal(copyManifest.patches.length, 57);
-  assert.deepEqual(copyManifest.patches.map(item => item.occurrences), [4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+  assert.equal(copyManifest.patches.length, 58);
+  assert.deepEqual(copyManifest.patches.map(item => item.occurrences), [4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
   assert.equal(copyManifest.patches.slice(0, 2).every(item => item.textOnly === true), true);
   assert.equal(copyManifest.patches.slice(2).every(item => item.textOnly === false), true);
   const externalBaseline = 'D:/DEV/yunshu-station/Copilots/dsh-plugins/dsh-moss-team/ui/lib/client.js';

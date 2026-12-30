@@ -9,7 +9,7 @@ The Node host layer resolves configuration from code defaults, global/environmen
 | Code defaults (`CODE_DEFAULTS`) | `node/adapter/host-config.js` | minimal product baseline only: compaction cadence, hero/commander tool policy defaults, leader local tool policy, taskConcurrent, hook forwarding budgets |
 | Global config | `~/.dsh/moss-team/config.json` (`workflow` object) or `MOSS_TEAM_GLOBAL_CONFIG` | shared team policy + environment/machine keys (bugReport target, issue targets, profile paths) |
 | Environment | `MOSS_TEAM_BUGREPORT_TARGET`, `MOSS_TEAM_ISSUES_TARGETS`, `MOSS_TEAM_*` JSON overrides | environment/machine keys; overrides global |
-| Workspace | `<workspace>/Copilots/.dsh-moss-team/moss-team-workflow.json`, then `<workspace>/.moss-team/moss-team-workflow.json`; explicit path via loader | team policy overrides only: `compaction`, `heroMode.toolBlacklist`, `commanderMode.toolWhitelist`, `leaderToolPolicy`, `taskConcurrent`, `hookForwarding` |
+| Workspace | `<workspace>/Copilots/prompts/moss-team-workflow.json`, then `<workspace>/.moss-team/moss-team-workflow.json`; explicit path via loader | team policy overrides only: `compaction`, `heroMode.toolBlacklist`, `commanderMode.toolWhitelist`, `leaderToolPolicy`, `taskConcurrent`, `hookForwarding` |
 
 Environment-only keys (`ENV_ONLY_KEYS`): `bugReport`, `issues`, `issueTargets`, `bugReportTarget`, `profilePath`, `profilePaths`, `dataDir`, `registryPath`. If present in a workspace layer they are ignored and surfaced as warnings. Absolute paths, board ids and profile paths are never written into code defaults.
 

@@ -175,7 +175,7 @@ test('CFG-03 workspace overrides: hero blacklist explicit 5 items, commander whi
 
 test('CFG-03 loadHostConfigFiles: workspace workflow overrides global, env-only keys stay global/env, missing or invalid files degrade with warnings', () => {
   const root = tempDir();
-  const wsDir = path.join(root, 'workspace', 'Copilots', '.dsh-moss-team');
+  const wsDir = path.join(root, 'workspace', 'Copilots', 'prompts');
   fs.mkdirSync(wsDir, { recursive: true });
   const workspaceFile = path.join(wsDir, WORKFLOW_FILE_NAME);
   assert.equal(workspaceWorkflowCandidates(path.join(root, 'workspace'))[0], workspaceFile);

@@ -200,7 +200,7 @@ test('m152 legacy client: original team model settings button is registered dire
   const manifest = JSON.parse(fs.readFileSync(path.join(nodeRoot, 'dsh-ui', 'copy-patches.json'), 'utf8'));
   assert.equal(manifest.patchedSha256, crypto.createHash('sha256').update(fs.readFileSync(sourcePath)).digest('hex'));
   assert.equal(manifest.patchedBytes, fs.statSync(sourcePath).size);
-  assert.equal(manifest.patches.length, 57);
+  assert.equal(manifest.patches.length, 58);
   assert.equal(manifest.patches[2].id, 'dsh-rc4-input-activity-registration-fallback');
   assert.equal(manifest.patches[2].textOnly, false);
   assert.equal(manifest.patches[3].id, 'dsh-rc4-team-preset-visibility-fallback');

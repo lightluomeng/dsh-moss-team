@@ -331,7 +331,7 @@ function readJsonFile(file, label, warn) {
 
 export function workspaceWorkflowCandidates(workspaceRoot) {
   const root = path.resolve(workspaceRoot || process.cwd());
-  return [path.join(root, 'Copilots', '.dsh-moss-team', WORKFLOW_FILE_NAME), path.join(root, '.moss-team', WORKFLOW_FILE_NAME), path.join(root, '.dsh-moss-team', WORKFLOW_FILE_NAME)];
+  return [path.join(root, 'Copilots', 'prompts', WORKFLOW_FILE_NAME), path.join(root, '.moss-team', WORKFLOW_FILE_NAME)];
 }
 
 export function loadHostConfigFiles({ workspaceRoot, env = process.env, globalConfigPath = undefined, workspaceConfigPath = undefined } = {}) {

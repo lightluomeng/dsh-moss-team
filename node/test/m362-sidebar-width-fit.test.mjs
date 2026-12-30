@@ -62,5 +62,5 @@ test('m362 sidebar width adaptation is wired into the legacy client effect scope
   const patch = manifest.patches.find(item => item.id === 'm362-sidebar-width-fit');
   assert.ok(patch);
   assert.equal(patch.edits.length, 2);
-  assert.equal(manifest.patches.length, 57);
+  assert.equal(manifest.patches.length, 58);
 });

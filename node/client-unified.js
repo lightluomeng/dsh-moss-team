@@ -12571,7 +12571,7 @@ body[data-ds-dark-theme] [data-moss-discussion-submitted]{background:rgba(167,13
 		const ALLOW_EMPTY_NOTE = "允许留空；留空会以空串写进配置";
 		const OVERRIDE_EMPTY_NOTE = "留空＝不写覆盖值（按内置文案运行）";
 		const INHERITED_NOTE = "当前按内建默认运行；保存时不写进配置，插件升级改内建默认时会跟随";
-		const ENV_INHERITED_NOTE = "当前跟随环境配置；保存时不写进配置，改真源（profile.cordis.patch.yml）并 env-sync 后跟随";
+		const ENV_INHERITED_NOTE = "当前跟随环境配置；保存时不写进配置，改 profile 的配置后跟随";
 		/** 字段的内建默认值转成展示文本：布尔给「开 / 关」，数值与文本原样，没有默认值给 null。 */
 		function defaultTextOf(field) {
 			const value = field?.default;
@@ -12581,7 +12581,7 @@ body[data-ds-dark-theme] [data-moss-discussion-submitted]{background:rgba(167,13
 			return null;
 		}
 		/** 字段基线的称呼：`defaultSource === "env"` 的那份值是「环境配置」算出来的（装配链去掉用户配置后的生效值），
-		 *  不是插件内建常量 —— 两者跟随的对象不同（env-sync / 插件升级），混着叫会让用户以为改插件版本就能变。 */
+		 *  不是插件内建常量 —— 两者跟随的对象不同（profile 配置 / 插件升级），混着叫会让用户以为改插件版本就能变。 */
 		function baselineLabelOf(field) {
 			return field?.defaultSource === "env" ? "环境配置" : "内建默认";
 		}
@@ -12809,7 +12809,7 @@ body[data-ds-dark-theme] [data-moss-discussion-submitted]{background:rgba(167,13
 		 *  三个基准 —— 草稿（表单里现在的值）、已保存（`configDraftOf(view)` 重算一份）、基线（配置清空后重算，见 `configBuiltinDraftOf`）；
 		 *  判定顺序脏值优先：草稿 ≠ 已保存 → 未保存；否则草稿 = 基线 → 基线那一态；否则 → 已改。
 		 *  基线那一态按字段的 `defaultSource` 分两种文案：`builtin`（插件内建常量，随插件升级变）与 `env`（装配链去掉用户配置后的
-		 *  生效值，随真源 + env-sync 变）。两者跟随的对象不同，混着叫「内建默认」会让用户以为改插件版本就能变。
+		 *  生效值，随 profile 配置变）。两者跟随的对象不同，混着叫「内建默认」会让用户以为改插件版本就能变。
 		 *  不只靠颜色区分：各有独立文案（内建默认 / 环境默认 / 已改 / 未保存）与 `data-moss-config-state` 锚点，色觉障碍下仍可分。
 		 *  形态：描边 chip（透明底 + 色相既当字又当边），不铺浅底色 —— 浅底在暗色下是一块 15–17:1 的亮斑，
 		 *  压暗到能「融入」就丢了徽标的边界，所以底色干脆不要，边界由 3:1 的描边承担。
@@ -12818,7 +12818,7 @@ body[data-ds-dark-theme] [data-moss-discussion-submitted]{background:rgba(167,13
 		const chipInk = (hue) => `color-mix(in srgb, ${hue} 70%, var(--dsw-alias-label-primary, #1a1a2e))`;
 		const CONFIG_FIELD_STATES = Object.freeze({
 			builtin: Object.freeze({ label: "内建默认", title: "与内建默认一致", tone: Object.freeze({ fg: chipInk("#5f6b79"), bg: "transparent" }) }),
-			env: Object.freeze({ label: "环境默认", title: "与环境配置一致；保存时不写进配置，改真源并 env-sync 后跟随", tone: Object.freeze({ fg: chipInk("#1d6fa5"), bg: "transparent" }) }),
+			env: Object.freeze({ label: "环境默认", title: "与环境配置一致；保存时不写进配置，改 profile 配置后跟随", tone: Object.freeze({ fg: chipInk("#1d6fa5"), bg: "transparent" }) }),
 			edited: Object.freeze({ label: "已改", title: "值由你设定，与内建默认不同", tone: Object.freeze({ fg: chipInk("#0f766e"), bg: "transparent" }) }),
 			dirty: Object.freeze({ label: "未保存", title: "改动尚未保存（与已保存的配置不同）", tone: Object.freeze({ fg: chipInk("#b45309"), bg: "transparent" }) }),
 		});
@@ -12909,7 +12909,7 @@ body[data-ds-dark-theme] [data-moss-discussion-submitted]{background:rgba(167,13
 				// m35.1.3：组里只剩「团队资产目录」。「工作区」整项删除 —— 面板按会话工作区隔离，
 				// 全局配置里摆一个固定工作区是错位；teamDir 的落点按当前请求的工作区展开成完整路径展示。
 				view?.capabilities?.teamDirEditor === false ? null : { id: "teamDir", title: "团队资产目录", items: [
-					{ key: "teamDir", label: "目录（相对工作区）", kind: "text", value: draft.teamDir, readonly: false, allowEmpty: true, placeholder: TEAM_DIR_EMPTY_PLACEHOLDER, description: fieldDescriptionOf({ default: view?.defaults?.teamDirFallback ?? ".dsh-moss-team", description: `已有 ${"Copilots/.dsh-moss-team"} 的工作区会预选旧目录。只影响提示词 / 工作流文件的复制与读取，不改板的位置` }), note: `实际路径：${view?.defaults?.teamRoot ?? "—"}${teamDirClearNoteOf(view, draft)}` },
+					{ key: "teamDir", label: "目录（相对工作区）", kind: "text", value: draft.teamDir, readonly: false, allowEmpty: true, placeholder: TEAM_DIR_EMPTY_PLACEHOLDER, description: fieldDescriptionOf({ default: view?.defaults?.teamDirFallback ?? "Copilots/prompts", description: `已有 ${"Copilots/prompts"} 的工作区会预选该目录。只影响提示词 / 工作流文件的复制与读取，不改板的位置` }), note: `实际路径：${view?.defaults?.teamRoot ?? "—"}${teamDirClearNoteOf(view, draft)}` },
 				] },
 				(ttlItem || otherPlainNumbers.length) ? { id: "thresholds", title: "阈值", items: [...(ttlItem ? [ttlItem] : []), ...otherPlainNumbers.map(numberItemOf)] } : null,
 				// 压缩节奏按角色分两组：leader 一行，其余三行归「成员」—— 不是四类同级角色，同一组通常取同一个值。

@@ -23,8 +23,8 @@ test('m229 synced m224 discussion UI into vendored legacy client via approved co
   assert.equal(manifest.originalBytes, 897943);
   assert.equal(manifest.patchedSha256, crypto.createHash('sha256').update(product).digest('hex'));
   assert.equal(manifest.patchedBytes, product.length);
-  assert.equal(manifest.patches.length, 57);
-  assert.deepEqual(manifest.patches.map((item) => item.occurrences), [4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+  assert.equal(manifest.patches.length, 58);
+  assert.deepEqual(manifest.patches.map((item) => item.occurrences), [4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
   for (const marker of ['DISCUSSION_ACTION_HINTS', 'discussionActionHintOf', 'discussionDraftAnswerTextOf', 'discussionDraftAutoCollapseOf', 'data-moss-discussion-item-collapsed', 'data-moss-discussion-action-selected', 'moss-discussion-badge-breathe', 'scrollIntoView({ block: "nearest", inline: "nearest" })']) {
     assert.equal(productText.includes(marker), true, 'synced vendored UI missing m224 marker: ' + marker);
   }

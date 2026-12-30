@@ -981,7 +981,7 @@ body[data-ds-dark-theme] .moss-team-model-runtime-target-failed .moss-team-model
 			const WB_EVENTS_EMPTY = "最近 24 小时没有事件；更早的历史请打开具体节点看它的时间线。";
 			const WB_SETTINGS_FIELDS = [
 				["coop.ttlMinutes", "协同模式 TTL（分钟）", "60", "内建默认：60；保存后需重启 DSH 生效（范围 1–1440 分钟）"],
-				["team.assetsDir", "团队资产目录（相对工作区）", "", "留空 = 按工作区探测预选，内置默认 .dsh-moss-team"],
+				["team.assetsDir", "团队资产目录（相对工作区）", "", "留空 = 按工作区探测预选，内置默认 Copilots/prompts"],
 				["thresholds.stallTurns", "连续干活判定间隔（轮）", "5", "内建默认：连续多轮无进展才判定停滞"],
 				["thresholds.reminderCooldown", "提醒冷却（轮）", "3", "内建默认：两次提醒之间的最小轮数"],
 				["thresholds.auditWindow", "审计窗口（轮）", "10", "内建默认：巡检/审计观察窗口"],

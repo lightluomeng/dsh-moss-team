@@ -198,7 +198,7 @@ test('host-config hookForwarding defaults, layering, bounds and invalid-value wa
 test('loadHostConfigFiles applies workspace hookForwarding overrides and invalid blocks degrade to defaults with warnings', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'moss-hook-config-'));
   try {
-    const workspaceDir = path.join(root, 'workspace', 'Copilots', '.dsh-moss-team');
+    const workspaceDir = path.join(root, 'workspace', 'Copilots', 'prompts');
     fs.mkdirSync(workspaceDir, { recursive: true });
     fs.writeFileSync(path.join(workspaceDir, WORKFLOW_FILE_NAME), JSON.stringify({ hookForwarding: { preExecuteBudgetMs: 6500, attemptTimeoutMs: 4200, minRetryRemainingMs: 50 } }), 'utf8');
     const res = loadHostConfigFiles({ workspaceRoot: path.join(root, 'workspace'), globalConfigPath: path.join(root, 'missing.json'), env: {} });

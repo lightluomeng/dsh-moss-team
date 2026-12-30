@@ -4,9 +4,9 @@
   "baselineSource": "Copilots/dsh-plugins/dsh-moss-team/ui/lib/client.js",
   "baselineRole": "原版旧插件文件，仅只读基线，不随本仓修改",
   "originalSha256": "c02d6a4068e6ec9c89d90c0ca5786f5407dcc14ba69b589f11715fcc462eb45c",
-  "patchedSha256": "b3d663eb97b7c3388f3aacb85f2c2f7af20e6a694e34f17fae869639f276e3a8",
+  "patchedSha256": "cd5232741608aa352306802208d4d41f781612ec195a51919697c3b307bc81d6",
   "originalBytes": 897943,
-  "patchedBytes": 992019,
+  "patchedBytes": 991982,
   "approval": "lead 2026-12-26 批准 m149 文案补丁；m152 追加旧 composer 设置入口注册兜底（不改旧组件结构/样式/权限）；m154 lead 2026-12-26 批准追加 settings sync/overwrite 最小能力门控（无复制/备份能力时旧 UI 禁用并准确说明）；m156 lead 2026-12-26 批准 resetGateOf 仅对 legacy-capability-missing 返回准确禁用原因/文案（preview/exec 仍不可用）；m160 lead 2026-12-26 批准最小模型目录 scope 注入（仅 registerTeamModelSettings，不改原版组件结构/样式/交互；注入不可用时不暴露 Cordis 内部错误）；m229 2026-12-27 同步已验收 m224 上游 UI（外层 master 7c2248a6）为只读基线，沿用既有 7 项批准补丁，不新增/不改写补丁语义；m245 2026-12-27 同步已验收 m233(af73650e)+m234(42a4be3d) 手写 UI（外层最终 1b03a954 的 ui/lib/client.js，含行为规范/测试文档提交不改 client 内容）为新只读基线，沿用既有 7 项批准补丁，不新增/不改写补丁语义；m129.84 2026-12-27 lead 批准讨论板收起态补充说明编辑入口：更新只读基线为含 m129.84 的旧插件 ui/lib/client.js（全选项统一收起态编辑入口，不改自动收起），既有 7 补丁/11 edits 原样机械重放，不新增/不改写补丁语义；m297 2026-12-28 lead 批准空态补丁（仅旧 UI 面板空板/筛选空态视觉与筛选条隐藏，不改交互与数据流）；m300 2026-12-28 lead 批准延迟提醒告警横幅补丁（仅在 summary 下发 delayWarnings 时显示，不改其它交互）；m301 2026-12-28 lead 批准讨论板收起态内联编辑补充说明补丁（不改展开态与提交语义）；m307 2026-12-28 lead 批准迁移提示迁入输入框 dock（仅会话级显示，不改发送语义）；m320 2026-12-28 lead 批准设置界面只保留生效字段、旧线遗留只读；m298 2026-12-28 lead 批准设置界面新增 hooks 执行规则启停分组；m303 2026-12-28 lead 批准重置菜单禁用提示优先取 state.reason；m324 2026-12-28 lead 批准 Leader 模式「指挥官」选项未选中态样式复位（不改选中态、角色与交互）；m327 2026-12-28 lead 批准迁移提示改为覆盖输入框（overlay），发送后或点「先继续输入」收起；m327 2026-12-28 lead 批准迁移提示覆盖层视觉打磨；m327 2026-12-28 lead 批准迁移提示覆盖层改为一句提示 + 开始迁移/暂时忽略；m327 2026-12-28 lead 批准迁移提示覆盖层改为上下两行居中排布；m328 2026-12-28 lead 批准设置对话框隐藏空分组与假 bugReport 只读段、同步顶部提示；m327 2026-12-28 lead 批准迁移提示仅限 moss-team 预设；m332 lead 批准按 moss-team 预设门控右侧栏入口卡片/tab 标题与会话重置菜单项；m332 复核打回返工批准：hooks 规则开关带 sessionId、DSH 全局设置注册 MOSS 团队节、迁移提示覆盖层让出尾列控件；m337 批准迁移提示覆盖层整卡单行提示条 UI 优化；m348 批准讨论板已处理清理与展开编辑按钮移行",
   "summary": "保留 m149 的全部 4+1 处 TTL/标签库文案补丁；m152 将 conversation.input.activity 的旧原版 TeamModelSettingsButton 注册改为在现有 slots/sessions ctx 上直接注册，并让根 moss-team 预设会话不再依赖旧 agentTeam.enabled 投影即可显示原入口；旧组件、样式、交互与权限均保持原版。 m152 两个逻辑补丁的 old/new 已补全为完整可重放块；m152 两个逻辑补丁的 old/new 已补全为完整可重放块；m154 追加：仅当 legacy-ui-bff GET config capabilities.configSync !== true 时禁用旧设置 footer 的「保存并复制到工作区」按钮/overwrite checkbox 并显示准确说明；submit 防御性拒绝 sync；正常保存/重读/样式不改。 m156 追加：resetGateOf 对 legacy-capability-missing 显示准确禁用说明（不露裸错误码），其余 reset 逻辑不变。 m160 追加第7项最小注入：保留 m152/m154/m156 全部补丁，按 rc.4 依赖捕获真实 modelDirectories/remote（含 remote.models）到原 dialog 的 runtime；未注入时使用空服务降级。；m229 将基线更新为 m224 已验收手写 UI（7c2248a6），7 项补丁原样机械重放生成新 vendored 产物。；m245 将基线更新为 m233+m234 已验收手写 UI（client sha256 91dce470…/893805B），7 项补丁原样机械重放生成新 vendored 产物。；m129.84 将基线更新为含讨论板收起态全选项补充说明编辑入口的旧插件手写 UI，7 项补丁原样机械重放生成新 vendored 产物（client-bundle.js 未改）。；m297 追加空态补丁：空板时不渲染活动/已完成/全部筛选与列头，空态改为图标+标题+一行引导（无任务 / 当前筛选下没有任务），有任务时行为不变。；m300 追加延迟提醒告警：列表顶部在有延迟任务缺少/失效定时提醒时显示横幅，逐条给出任务与修复提示。；m301 追加：讨论板条目收起状态下的「编辑补充说明/补写补充说明」改为原地内联编辑（输入框 + 保存/取消，保存进本地草稿，随「提交决策」提交），展开态行为不变。；m307 追加：迁移提示改为 conversation.input.dock 条目组件 MigrationNoticeDock（会话级 sessionId 查询、无会话不请求不渲染、新板不显示），gate 不再挂 body 浮层。；m320 追加：设置界面按 capabilities.teamDirEditor 隐藏团队资产目录、checks/roles 为空不渲染旧分组，view.storedOnly 只读展示旧线遗留字段。；m298 追加：设置界面「hooks 执行规则（约束规则）」分组（view.constraintRules 列表 + 启停开关，POST /moss-team/constraint-rule，立即生效）。；m303 追加：resetGateOf 在 hasPreset 非真时优先用 state.reason（否则回退 RESET_GATE_TEXT.preset）。；m324 追加：Leader 模式选项卡「指挥官」未选中态复位为透明底/普通边框/无阴影，hover 保持紫边。；m327 追加：迁移提示改挂 conversation.input.overlay 覆盖输入卡片，按卡片高度测量，发送成功或点「先继续输入」后收起。；m327 追加：迁移提示覆盖层样式打磨（与输入卡片同面、正文圆点、紫色主按钮、ghost 取消、弱化状态文案）。；m327 追加：迁移提示覆盖层改为一行「检测到旧格式的活跃任务数据，是否开始迁移？」+「开始迁移」「暂时忽略」两个按钮。；m327 追加：迁移提示覆盖层为上下两行居中（提示行在上、两个按钮在下）。；m328 追加：设置对话框隐藏空「开关」「文案」分组、空 bugReport 不再渲染只读落点段、顶部提示只说明当前生效字段。；m327 追加：迁移提示按会话 agentPreset 门控，只在 moss-team 团队模式请求/显示。；m332 追加：右侧栏 MOSS Team 入口卡片（sidebar.right.tab.guide.entry 自定义卡片）与 tab 标题只在 moss-team 预设会话显示；会话行重置会话菜单项只对 moss-team 预设会话请求状态并渲染。；m332 复核返工追加：约束规则开关 POST 带 sessionId；settings.section/settings.section.icon 注册 MOSS 团队全局设置节（会话优先取 moss-team 根会话）；迁移提示覆盖层按尾列容器位置收缩右边界以露出团队模型设置按钮。；m337 追加：迁移提示整卡覆盖（移除 trailingInset）、16px 主题色图标 + 标题/说明行、主题色实心主按钮与无边框次按钮、窄屏换行、全 token 样式与聚焦/动效。；m348 追加：讨论板当前轮过滤 resolved/removed（kept 保留、历史只读保留），progress/pending 按可见项同步；展开编辑/收起按钮从头行移到 collapsed-note 行与展开态 note-wrap 行尾（保留 data/aria/ref/focus/disabled）。；m352 讨论板改为附件预览式面板内 overlay 弹窗（position:absolute inset 8px zIndex 10030、面板让位、44px 关闭、窗口事件 moss:discussion-open 打开）；m353 讨论板草稿自动暂存（localStorage，500ms 防抖，仅本地不提交；恢复/清除/降级提示）；m350 讨论板响应 discussOpen 信号自动打开（/discuss 联动）",
   "patches": [
@@ -1710,6 +1710,42 @@
         {
           "old": "\t\t\t].filter(Boolean);\n\t\t\tconst constraintItems = [];",
           "new": "\t\t\t].filter(Boolean);\n\t\t\tgroups.push({ id: \"leaderModeTools\", title: \"Leader 模式工具名单\", items: [\n\t\t\t\t{ key: \"leaderModeTools.commander\", label: \"指挥官模式 · 白名单\", kind: \"tags\", readonly: true, tags: [\"dmt_*\", \"tdb_recall\"], description: \"指挥官模式只保留白名单里的工具；只允许这些工具，名单为代码预设。\" },\n\t\t\t\t{ key: \"leaderModeTools.hero\", label: \"英雄模式 · 黑名单\", kind: \"tags\", readonly: true, tags: [\"team_member\", \"send_message\", \"wait_agent\", \"list_agents\"], description: \"英雄模式只隐藏黑名单里的团队协作工具，其余保留；名单为代码预设。\" },\n\t\t\t\t{ key: \"leaderModeTools.normal\", label: \"普通模式\", kind: \"tags\", readonly: true, tags: [\"不过滤任何工具\"], description: \"普通模式不做工具名单过滤。\" },\n\t\t\t] });\n\t\t\tconst constraintItems = [];",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "id": "retire-env-sync-wording",
+      "scope": "legacy-client 文案：去掉已删除的 profile.cordis.patch.yml / env-sync 说法，团队资产目录默认名改为 Copilots/prompts",
+      "reason": "旧 env-sync 流程已废弃；工作区提示词目录改名 Copilots/prompts",
+      "old": "const ENV_INHERITED_NOTE = \"当前跟随环境配置；保存时不写进配置，改真源（profile.cordis.patch.yml）并 env-sync 后跟随\";",
+      "new": "const ENV_INHERITED_NOTE = \"当前跟随环境配置；保存时不写进配置，改 profile 的配置后跟随\";",
+      "occurrences": 1,
+      "textOnly": true,
+      "edits": [
+        {
+          "old": "const ENV_INHERITED_NOTE = \"当前跟随环境配置；保存时不写进配置，改真源（profile.cordis.patch.yml）并 env-sync 后跟随\";",
+          "new": "const ENV_INHERITED_NOTE = \"当前跟随环境配置；保存时不写进配置，改 profile 的配置后跟随\";",
+          "occurrences": 1
+        },
+        {
+          "old": "title: \"与环境配置一致；保存时不写进配置，改真源并 env-sync 后跟随\"",
+          "new": "title: \"与环境配置一致；保存时不写进配置，改 profile 配置后跟随\"",
+          "occurrences": 1
+        },
+        {
+          "old": "（env-sync / 插件升级）",
+          "new": "（profile 配置 / 插件升级）",
+          "occurrences": 1
+        },
+        {
+          "old": "随真源 + env-sync 变",
+          "new": "随 profile 配置变",
+          "occurrences": 1
+        },
+        {
+          "old": "fieldDescriptionOf({ default: view?.defaults?.teamDirFallback ?? \".dsh-moss-team\", description: `已有 ${\"Copilots/.dsh-moss-team\"} 的工作区会预选旧目录。只影响提示词 / 工作流文件的复制与读取，不改板的位置` })",
+          "new": "fieldDescriptionOf({ default: view?.defaults?.teamDirFallback ?? \"Copilots/prompts\", description: `已有 ${\"Copilots/prompts\"} 的工作区会预选该目录。只影响提示词 / 工作流文件的复制与读取，不改板的位置` })",
           "occurrences": 1
         }
       ]

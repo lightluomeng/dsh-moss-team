@@ -613,7 +613,7 @@ export function mapLegacyConfigView(hostConfig, options = {}) {
     warnings: Array.isArray(host.warnings) ? host.warnings : [],
     config: { workflow, teamDir },
     storedOnly,
-    defaults: { teamDirFallback: '.dsh-moss-team', teamRoot: '—', workspace: null },
+    defaults: { teamDirFallback: 'Copilots/prompts', teamRoot: '—', workspace: null },
     editable: { numbers, texts, bools: [], attachmentTagLibrary },
     checks: {},
     roles: [],

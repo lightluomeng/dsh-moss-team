@@ -22,7 +22,7 @@ test('m160 legacy model settings: rc.4 model directory scope is captured with re
   assert.equal(source.includes('const remote = readService("remote");'), false);
   for (const marker of ['function TeamModelSettingsDialog(', 'data-moss-team-model-dialog', 'data-moss-team-model-select']) assert.equal(source.includes(marker), true, marker);
   const manifest = JSON.parse(fs.readFileSync(path.join(nodeDir, 'dsh-ui', 'copy-patches.json'), 'utf8'));
-  assert.equal(manifest.patches.length, 57);
+  assert.equal(manifest.patches.length, 58);
   assert.equal(manifest.patches.reduce((total, patch) => total + patch.edits.length, 0), 189);
   const m160 = manifest.patches[6];
   assert.equal(m160.id, 'rc4-model-directory-scope-injection');
