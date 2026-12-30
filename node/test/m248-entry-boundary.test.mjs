@@ -13,7 +13,7 @@ test('m248/T3 current client exports are one package-named unified entry and bou
   const pkg = readJson(path.join(nodeDir, 'package.json'));
   const legacyPkg = readJson(path.join(nodeDir, 'dsh-ui', 'package.json'));
   assert.equal(pkg.name, '@550w/dsh-moss-team');
-  assert.equal(pkg.version, '0.3.1-rc.3');
+  assert.equal(pkg.version, '0.3.1-rc.4');
   assert.equal(Object.prototype.hasOwnProperty.call(pkg, 'private'), false);
   assert.equal(pkg.exports['./client'], './client-unified.js');
   assert.equal(pkg.exports['./client'].includes('client-bundle'), false);

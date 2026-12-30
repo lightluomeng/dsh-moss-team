@@ -204,7 +204,7 @@ test('T3 unified ./client: package exports/files/manifest reference one reproduc
   assert.deepEqual(manifest.groups.packageRuntimeFiles.map(entry => entry.path).sort(), ['HOST-CONFIG.md', 'client-build.manifest.json', 'client-gate-plugin.js', 'client-unified.js', 'cordis.patch.yml']);
   assert.equal(build.schema, 'moss-team-client-build/v1');
   assert.equal(build.moduleId, '@550w/dsh-moss-team');
-  assert.equal(build.version, '0.3.1-rc.3');
+  assert.equal(build.version, '0.3.1-rc.4');
   assert.equal(build.sources.length, 2);
   const gateSource = build.sources.find(source => source.role === 'gate');
   const legacySource = build.sources.find(source => source.role === 'legacy-ui');
@@ -295,7 +295,7 @@ test('T3 unified ./client tarball proof: npm pack selfcheck extracts one client-
     assert.equal(summary.clientSelfcheckFromExtractedTarball.gateFace, true);
     assert.equal(summary.clientSelfcheckFromExtractedTarball.legacySummaryFace, true);
     assert.equal(summary.clientSelfcheckFromExtractedTarball.legacyDiscussionFace, true);
-    assert.equal(summary.fileCount, 166);
+    assert.equal(summary.fileCount, 169);
     assert.deepEqual(summary.bundleSelfcheckFromExtractedTarball.rows, [{ rowId: 'dsh-moss-team', moduleName: '@550w/dsh-moss-team' }, { rowId: 'preset-moss-team', moduleName: '@deepseek-ai/dsh-agent-preset' }]);
     assert.equal(summary.bundleSelfcheckFromExtractedTarball.locales.en.title, 'MOSS团队');
     assert.equal(summary.bundleSelfcheckFromExtractedTarball.locales.zh.title, 'MOSS团队');
@@ -312,7 +312,7 @@ test('T3 unified ./client tarball proof: npm pack selfcheck extracts one client-
     assert.equal(report.files.some(entry => entry.path === 'locale/zh.json'), true);
     assert.equal(report.files.some(entry => entry.path.endsWith('/package.json') && entry.path !== 'package.json'), false);
     assert.equal(report.files.some(entry => /(^|\/)server-stub\.js$/.test(entry.path)), false);
-    const tarball = path.join(keepDir, '550w-dsh-moss-team-0.3.1-rc.3.tgz');
+    const tarball = path.join(keepDir, '550w-dsh-moss-team-0.3.1-rc.4.tgz');
     assert.equal(fs.existsSync(tarball), true);
     const extractDir = path.join(tempRoot, 'extract');
     fs.mkdirSync(extractDir, { recursive: true });

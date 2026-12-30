@@ -1,7 +1,7 @@
 {
   "schema": "moss-team-runtime-assets/v1",
   "package": "@550w/dsh-moss-team",
-  "version": "0.3.1-rc.3",
+  "version": "0.3.1-rc.4",
   "canonicalTools": "contracts/tools/v1/*.params.schema.json",
   "counts": {
     "toolsParams": 33,
@@ -267,8 +267,8 @@
       },
       {
         "path": "adapter/host-plugin.js",
-        "bytes": 210709,
-        "sha256": "dd8cc4ea2181f3c00f55ace92b77f9b3c9680a9a783364e5d320445ff97ad3be"
+        "bytes": 213378,
+        "sha256": "54ff113f3d40322a408d35f8a1e511cdb915025dc19d88eb432c847a435ade71"
       },
       {
         "path": "adapter/http-client.js",
@@ -686,7 +686,7 @@
       {
         "path": "client-build.manifest.json",
         "bytes": 2257,
-        "sha256": "ebed77f9c2b736c11fa0aca15bf33b3fb918281d268ac65687246c4a453b3d17"
+        "sha256": "88447ca1853d9d8819e005a4b333a16698884d57ee688204c6be635223550ad7"
       },
       {
         "path": "client-gate-plugin.js",
@@ -723,7 +723,7 @@
       {
         "path": "host/host-build.manifest.json",
         "bytes": 1907,
-        "sha256": "4649c080da4a767eadff915841abaade74918fef272509931df9d32ad90196de"
+        "sha256": "332d82f31089ad406b99db7c211556a1ebd7a93dbcb336816c76733ab6cc5313"
       }
     ],
     "hostBinaries": [

@@ -29,13 +29,18 @@ dsh-moss-team 是 DeepSeek Harness 的团队协作插件。它把单个 DSH 会�
 
 ## 安装与支持
 
-当前候选版为 `0.3.1-rc.3`，属于预发布候选，内置 Host 为未签名 win-x64 产物，发布在 npm 的 `eval` dist-tag，不是 `latest` 或 `rc`。
+当前候选版为 `0.3.1-rc.4`，属于本地预览的预发布候选，内置 Host 为未签名 win-x64 产物；本版尚未发布到 npm，npm 上的 `latest`、`eval`、`rc` 均未指向它。
 
 - 平台：目前仅支持 Windows x64（`win32-x64`），macOS/Linux 后续通过新增平台框架子包支持。
 - 包结构：应用主包 `@550w/dsh-moss-team` 和平台框架子包 `@550w/dsh-moss-team-framework-win32-x64@1.0.0`；主包通过 `optionalDependencies` 自动安装对应平台框架。
 - 运行时：首次启动把应用 DLL/exe 与框架 DLL 合并到用户目录后运行，不要求系统预装 .NET。
 
 ## 更新说明
+
+### 0.3.1-rc.4
+
+- 修复英雄模式下工具清单的回合内抖动：Leader 模式工具限制提前到 `agent/pre-step`（模型请求前）应用，新回合的首条请求就不再暴露 `team_member`、`send_message`、`wait_agent`、`list_agents`，不再出现「新增 4 个 → 移除 4 个」。
+- 执行层仍保持 fail-closed：即使宿主未完成可见性同步，英雄模式下这四个工具调用也会在预执行阶段被拒绝。
 
 ### 0.3.1-rc.3
 
@@ -56,9 +61,9 @@ dsh-moss-team 是 DeepSeek Harness 的团队协作插件。它把单个 DSH 会�
 
 ## 随包文档
 
-- [升级到 0.3.1-rc.3](docs/upgrade-0.3.1-rc.3.md)
-- [从 0.3.1-rc.3 回滚](docs/rollback-0.3.1-rc.3.md)
-- [已知限制与验证边界](docs/known-limitations-0.3.1-rc.3.md)
+- [升级到 0.3.1-rc.4](docs/upgrade-0.3.1-rc.4.md)
+- [从 0.3.1-rc.4 回滚](docs/rollback-0.3.1-rc.4.md)
+- [已知限制与验证边界](docs/known-limitations-0.3.1-rc.4.md)
 
 ## 仓库结构
 

@@ -1466,6 +1466,43 @@ const defaultTimerSync = async (args) => {
     armLeaderSurfaceSync();
   };
   const leaderSurfaceSyncDiagnostics = () => ({ ...leaderSurfaceSyncState, tracked: trackedAgents.size });
+  const surfaceAgentOf = (sessionId, candidates = []) => {
+    for (const candidate of candidates) {
+      if (candidate && typeof candidate === 'object' && candidate.ctx?.tools) return candidate;
+      const nested = candidate?.agent;
+      if (nested && typeof nested === 'object' && nested.ctx?.tools) return nested;
+    }
+    try {
+      const hit = findAgentForSession(sessionId, undefined, { getAgents: () => liveAgentsService(), ctx });
+      if (hit?.ctx?.tools) return hit;
+    } catch { /* fall through to direct service lookup */ }
+    try {
+      const hit = liveAgentsService()?.get?.(sessionId) ?? null;
+      if (hit?.ctx?.tools) return hit;
+    } catch { /* visibility sync will retry on later hooks */ }
+    return null;
+  };
+  const applyLeaderSurfaceNow = (sessionId, agentHint = null, authority = undefined) => {
+    if (!leaderSurface || !sessionId || leaderSurfaceSyncState.disposed || pluginDisposed) return null;
+    const surfaceAgent = surfaceAgentOf(sessionId, [agentHint]);
+    if (!surfaceAgent) return null;
+    if (!disposedAgents.has(surfaceAgent)) trackSessionAgent(sessionId, surfaceAgent);
+    const snapshot = authority !== undefined ? authority : authoritySnapshots.get(sessionId);
+    if (!snapshot) return surfaceAgent;
+    try { leaderSurface.applyAgent(surfaceAgent, snapshot); } catch { /* visibility degrades; execution layer stays authoritative */ }
+    return surfaceAgent;
+  };
+  const syncLeaderSurfaceFor = async (sessionId, agentHint = null) => {
+    if (!leaderSurface || !sessionId || leaderSurfaceSyncState.disposed || pluginDisposed) return null;
+    const surfaceAgent = surfaceAgentOf(sessionId, [agentHint]);
+    if (!surfaceAgent) return null;
+    if (!disposedAgents.has(surfaceAgent)) trackSessionAgent(sessionId, surfaceAgent);
+    let authority = null;
+    try { authority = await leaderSurface.fetchAuthority(sessionId, surfaceAgent); } catch { authority = null; }
+    if (leaderSurfaceSyncState.disposed || pluginDisposed) return null;
+    try { leaderSurface.applyAgent(surfaceAgent, authority); } catch { /* visibility degrades; execution layer stays authoritative */ }
+    return { agent: surfaceAgent, authority };
+  };
   const cleanupSession = (sessionId, agent = undefined) => {
     if (typeof sessionId !== 'string' || !sessionId) return;
     if (agent && typeof agent === 'object') {
@@ -2054,13 +2091,11 @@ const defaultTimerSync = async (args) => {
       const role = binding.role === 'leader' ? 'leader' : 'member';
       let leaderMode = null; let leaderModeRevision = null;
       if (leaderSurface) {
-        let authority = null;
         try {
-          authority = await leaderSurface.fetchAuthority(sessionId, agent);
+          const synced = await syncLeaderSurfaceFor(sessionId, agent);
+          const authority = synced?.authority ?? null;
           if (authority && authority.leaderModeValid !== false && ['normal', 'commander', 'hero'].includes(authority.leaderMode)) { leaderMode = authority.leaderMode; leaderModeRevision = authority.leaderModeRevision ?? null; }
         } catch { /* mode unknown: keep last */ }
-        if (!leaderSurfaceSyncState.disposed && !pluginDisposed && agent && typeof agent === 'object' && !disposedAgents.has(agent)) trackSessionAgent(sessionId, agent);
-        try { leaderSurface.applyAgent(agent, authority); } catch { /* visibility degrades; execution layer stays authoritative */ }
       }
       let coop = null;
       if (ownerToken && binding.teamId) {
@@ -2104,10 +2139,18 @@ const defaultTimerSync = async (args) => {
     register('tools/post-execute', onPostExecute);
     register('agent/pre-step', onPreStep);
     for (const hookName of ['session/event', 'tools/change', 'tools/result', 'turn/start', 'turn/end', 'agent/idle', 'agent/closed', 'agent/created', 'facts']) {
-      register(hookName, (...args) => {
-        if (hookName === 'tools/change' && leaderSurface) scheduleLeaderSurfaceSync();
-        void observe(hookName, args);
-      });
+    register(hookName, (...args) => {
+      if (hookName === 'tools/change' && leaderSurface) scheduleLeaderSurfaceSync();
+      if (leaderSurface && (hookName === 'turn/start' || hookName === 'agent/created')) {
+        const first = args[0];
+        const surfaceSid = first?.session?.id ?? first?.agent?.session?.id ?? first?.sessionId ?? sessionIdOfAgent(first?.agent ?? first);
+        if (typeof surfaceSid === 'string' && surfaceSid) {
+          applyLeaderSurfaceNow(surfaceSid, first);
+          void syncLeaderSurfaceFor(surfaceSid, first);
+        }
+      }
+      void observe(hookName, args);
+    });
     }
     if (constraintHost) {
       const observeConstraint = async (hookName, args) => {
