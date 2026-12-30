@@ -324,6 +324,28 @@ export function createSessionResetCompat({ ctx, config = {}, resolveBinding, fet
     const binding = await leaderBindingOf(sessionId);
     const leaderBound = Boolean(binding && binding.role === 'leader' && typeof binding.teamId === 'string' && binding.teamId);
     const teamId = leaderBound ? binding.teamId : null;
+    let inheritedCandidate = null;
+    const workspaceTeams = config?.workspaceTeamService ?? null;
+    if (!leaderBound && workspaceTeams && typeof workspaceTeams.resolveForSession === 'function') {
+      try {
+        await workspaceTeams.resolveForSession(sessionId, {});
+      } catch (error) {
+        if (error?.code === 'pending_claim') {
+          const candidates = Array.isArray(error.pendingClaim?.candidates) ? error.pendingClaim.candidates : [];
+          const archivedNow = new Set(archived);
+          const activeNow = new Set(summaries.map((row) => row?.sessionId).filter((id) => typeof id === 'string' && id));
+          const stale = candidates.filter((candidate) => candidate && typeof candidate.teamId === 'string' && candidate.teamId
+            && typeof candidate.leaderSessionId === 'string' && candidate.leaderSessionId
+            && (archivedNow.has(candidate.leaderSessionId) || !activeNow.has(candidate.leaderSessionId)));
+          const legacyStale = stale.filter((candidate) => String(candidate.teamId).startsWith('ws-'));
+          if (legacyStale.length === 1) inheritedCandidate = legacyStale[0];
+          else if (stale.length === 1 && candidates.length === 1) inheritedCandidate = stale[0];
+        }
+      }
+    }
+    const handoffActive = leaderBound || Boolean(inheritedCandidate);
+    const handoffTeamId = leaderBound ? teamId : (inheritedCandidate?.teamId ?? null);
+    const handoffFromSessionId = leaderBound ? sessionId : (inheritedCandidate?.leaderSessionId ?? null);
     const title = resetTitleOf(input.title, at);
     const titleSource = typeof input.title === 'string' && input.title.trim() ? 'request' : 'fallback-stamp';
     let workspaceId = null;
@@ -351,6 +373,8 @@ export function createSessionResetCompat({ ctx, config = {}, resolveBinding, fet
         deleted: [], failed: [], archivedOld: null, steps: [], membersNeedRespawn: planned.length > 0,
         message: leaderBound
           ? `预演：将归档旧会话 ${sessionId}（目录与内容保留，可在已归档中恢复）、新建同名会话（标题 ${JSON.stringify(title)}，preset ${JSON.stringify(agentPreset)}），删除 ${planned.length} 个该 Team 的 sub-agent 会话（不可撤销，需重新 spawn）；新会话会接任本工作区 team leader`
+          : inheritedCandidate
+            ? `预演：将归档旧会话 ${sessionId}（目录与内容保留，可在已归档中恢复）、新建同名会话（标题 ${JSON.stringify(title)}，preset ${JSON.stringify(agentPreset)}），删除 ${planned.length} 个该会话的子会话（不可撤销）；当前会话未绑定团队，但工作区面板的原 leader 会话已不在活跃会话中，新会话会接手该面板（${inheritedCandidate.teamId}）`
           : `预演：将归档旧会话 ${sessionId}（目录与内容保留，可在已归档中恢复）、新建同名会话（标题 ${JSON.stringify(title)}，preset ${JSON.stringify(agentPreset)}），删除 ${planned.length} 个该会话的子会话（不可撤销）；当前会话未接任团队 leader，重置不做 leader 交接`,
       };
     }
@@ -416,8 +440,8 @@ export function createSessionResetCompat({ ctx, config = {}, resolveBinding, fet
     }
 
     let rebound = { ok: true, skipped: true, leaderEpoch: null, teamId: null };
-    if (leaderBound) {
-      const handoff = await rebindLeader({ teamId, workspaceRoot: workspaceRoot ?? cwd, fromSessionId: sessionId, toSessionId: newSessionId });
+    if (handoffActive) {
+      const handoff = await rebindLeader({ teamId: handoffTeamId, workspaceRoot: workspaceRoot ?? cwd, fromSessionId: handoffFromSessionId, toSessionId: newSessionId });
       steps.push({ name: 'rebind-leader', ok: handoff.ok, code: handoff.ok ? null : handoff.code, message: handoff.ok ? `leader 绑定已切到新会话 ${newSessionId}` : handoff.message });
       if (!handoff.ok) {
         const rolled = await rollbackCreated();
@@ -455,10 +479,10 @@ export function createSessionResetCompat({ ctx, config = {}, resolveBinding, fet
     steps.push({ name: 'prompt', ok: promptedOk, code: promptedOk ? null : 'prompt-failed', message: promptedOk ? null : promptError });
     if (!promptedOk) {
       let revertText = '';
-      if (leaderBound) {
+      if (handoffActive) {
         let reverted = { ok: false };
         try {
-          reverted = await rebindLeader({ teamId: rebound.teamId ?? teamId, workspaceRoot: workspaceRoot ?? cwd, fromSessionId: newSessionId, toSessionId: sessionId });
+          reverted = await rebindLeader({ teamId: rebound.teamId ?? handoffTeamId, workspaceRoot: workspaceRoot ?? cwd, fromSessionId: newSessionId, toSessionId: handoffFromSessionId });
         } catch { reverted = { ok: false }; }
         steps.push({ name: 'rebind-rollback', ok: reverted.ok === true, code: reverted.ok === true ? null : (reverted.code ?? 'leader-rollback-failed'), message: reverted.ok === true ? `leader 绑定已回滚到旧会话 ${sessionId}` : (reverted.message ?? 'leader 绑定回滚失败') });
         revertText = reverted.ok === true ? 'leader 绑定已回滚到旧会话；' : 'leader 绑定回滚失败；';
@@ -467,16 +491,16 @@ export function createSessionResetCompat({ ctx, config = {}, resolveBinding, fet
       return fail('prompt-failed', `新会话已建（${newSessionId}）但首条消息投递失败：${promptError}；${revertText}${rolled.ok ? `已回滚：${rolled.message}` : `回滚未完成：${rolled.message}，需手工清理这个会话`}；旧会话未归档、成员会话一个都没删`, { target, newSessionId: rolled.ok ? null : newSessionId, rolledBack: rolled.ok, planned, kept, manifest: manifest.path, steps });
     }
 
-    if (leaderBound && typeof onMembersSync === 'function') {
+    if (handoffActive && typeof onMembersSync === 'function') {
       let syncOk = false;
       let syncCode = null;
       let syncMessage = null;
       let syncResult = null;
       try {
         syncResult = await onMembersSync({
-          teamId: rebound.teamId ?? teamId,
+          teamId: rebound.teamId ?? handoffTeamId,
           workspaceRoot: workspaceRoot ?? cwd,
-          fromSessionId: sessionId,
+          fromSessionId: handoffFromSessionId,
           toSessionId: newSessionId,
           goneSessionIds: planned.map((row) => row.sessionId),
           reason: 'session-reset',
@@ -520,10 +544,12 @@ export function createSessionResetCompat({ ctx, config = {}, resolveBinding, fet
     trace({ at: now(), kind: 'legacy_write', tool: 'session-reset', teamId, target: sessionId, newSessionId, title, deleted: deleted.length, failedDeletes: failed.length, archivedOld: archivedOld.ok });
     const closing = leaderBound
       ? `并接任本工作区 team leader。该 Team 的 ${deleted.length} 个 sub-agent 会话已删除 —— 成员需要重新 spawn。`
+      : inheritedCandidate
+        ? `并接手本工作区面板（原 leader 会话已不在活跃会话中）。该面板的 ${deleted.length} 个 sub-agent 会话已删除 —— 成员需要重新 spawn。`
       : `当前会话未接任团队 leader，未做 leader 交接与成员名册同步；已删除 ${deleted.length} 个子会话。`;
     return {
       ok: true, dryRun: false, target, newSessionId, title, agentPreset, planned, kept, delivered: true, manifest: manifest.path,
-      deleted, failed, archivedOld, leaderRebound: leaderBound ? { ok: rebound.ok, leaderEpoch: rebound.leaderEpoch ?? null, teamId: rebound.teamId ?? teamId } : { ok: true, skipped: true, leaderEpoch: null, teamId: null }, steps, membersNeedRespawn: true,
+      deleted, failed, archivedOld, leaderRebound: handoffActive ? { ok: rebound.ok, leaderEpoch: rebound.leaderEpoch ?? null, teamId: rebound.teamId ?? handoffTeamId, inherited: !leaderBound } : { ok: true, skipped: true, leaderEpoch: null, teamId: null }, steps, membersNeedRespawn: true,
       message: `${oldVerdict}；新会话 ${newSessionId} 已投递首条消息（${RESET_FIRST_MESSAGE}），${closing}`,
     };
   };

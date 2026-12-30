@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createLegacyUiBffPlugin } from '../adapter/legacy-ui-bff.js';
-import { createWorkspaceTeamService, workspaceKeyOf } from '../adapter/workspace-team.js';
+import { createWorkspaceTeamService, workspaceKeyOf, workspaceTeamIdOf } from '../adapter/workspace-team.js';
 
 const OWNER_TOKEN = 'm361-owner-secret';
 const SESSION_A = 'session-11111111-2222-3333-4444-555555555555';
@@ -141,18 +141,39 @@ test('m361: bff exposes pending claim state and claims the workspace team on con
   }
 });
 
-test('m361: bff claim endpoints report enabled=false for legacy (non session-identity) workspace team service', async () => {
+test('m361: legacy workspace claim state reports pending takeover and claim rebinds the leader on the host', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'moss-m361-bff-legacy-'));
   try {
+    const workspace = path.join(root, '项目');
+    fs.mkdirSync(workspace, { recursive: true });
+    const legacyTeamId = workspaceTeamIdOf(workspace);
+    const hostCalls = [];
+    const claimed = [];
+    const fakeHostFetch = async (url, init) => {
+      const sid = init.headers['x-moss-owner-session-id'];
+      const payload = JSON.parse(init.body);
+      hostCalls.push({ url: String(url), sid, payload });
+      if (String(url).endsWith('/v1/workspace-teams/leader-takeover')) {
+        if (payload.teamId === legacyTeamId && payload.fromSessionId === SESSION_A && sid === SESSION_B) {
+          return jsonResponse(200, { ok: true, teamId: legacyTeamId, leaderSessionId: SESSION_B, leaderEpoch: 2, previousLeaderSessionId: SESSION_A, alreadyLeader: false });
+        }
+        return jsonResponse(409, { error: { code: 'leader_changed', message: 'leader changed' } });
+      }
+      if (String(url).endsWith('/v1/workspace-teams/ensure')) {
+        return jsonResponse(409, { error: { code: 'pending_claim', message: 'workspace already has a team owned by another session' }, pendingClaim: { workspaceRoot: payload.workspaceRoot, mode: 'legacy', candidates: [{ teamId: legacyTeamId, leaderSessionId: SESSION_A, legacy: true }] } });
+      }
+      return jsonResponse(404, { error: { code: 'not_found' } });
+    };
     const registered = new Map();
-    const service = createWorkspaceTeamService({ baseUrl: 'http://127.0.0.1:39410', ownerToken: OWNER_TOKEN, fetchImpl: async () => jsonResponse(200, {}), cacheFile: path.join(root, 'workspace-teams.json'), sessionIdentity: false });
+    const service = createWorkspaceTeamService({ baseUrl: 'http://127.0.0.1:39410', ownerToken: OWNER_TOKEN, fetchImpl: fakeHostFetch, cacheFile: path.join(root, 'workspace-teams.json'), sessionIdentity: false, resolveWorkspaceRoot: () => workspace });
     const plugin = createLegacyUiBffPlugin({
       baseUrl: 'http://127.0.0.1:39410', ownerToken: OWNER_TOKEN,
-      fetchImpl: async () => jsonResponse(200, { ok: true }),
+      fetchImpl: fakeHostFetch,
       resolveBinding: async () => null,
       listManagedLeaders: async () => [],
       dshHome: root,
       workspaceTeamService: service,
+      onTeamClaimed: async (args) => { claimed.push(args); },
     });
     await plugin.apply({
       webServer: { register(route) { registered.set(route.path, route); return () => registered.delete(route.path); } },
@@ -160,10 +181,30 @@ test('m361: bff claim endpoints report enabled=false for legacy (non session-ide
     });
     const state = await callRoute(registered, 'GET', `/workspace-team/claim-state?sessionId=${SESSION_B}`);
     assert.equal(state.status, 200);
-    assert.deepEqual(state.body, { ok: true, enabled: false });
-    const claim = await callRoute(registered, 'POST', '/workspace-team/claim', { sessionId: SESSION_B, teamId: SESSION_A });
+    assert.equal(state.body.ok, true);
+    assert.equal(state.body.enabled, true);
+    assert.equal(state.body.bound, false);
+    assert.equal(state.body.pendingClaim.mode, 'legacy');
+    assert.deepEqual(state.body.pendingClaim.candidates, [{ teamId: legacyTeamId, leaderSessionId: SESSION_A, legacy: true }]);
+
+    const claim = await callRoute(registered, 'POST', '/workspace-team/claim', { sessionId: SESSION_B, teamId: legacyTeamId, workspaceRoot: workspace });
     assert.equal(claim.status, 200);
-    assert.deepEqual(claim.body, { ok: true, enabled: false });
+    assert.equal(claim.body.ok, true);
+    assert.equal(claim.body.claimed, true);
+    assert.equal(claim.body.teamId, legacyTeamId);
+    assert.equal(claim.body.migratedFrom, SESSION_A);
+    const takeover = hostCalls.find((call) => call.url.endsWith('/v1/workspace-teams/leader-takeover'));
+    assert.equal(takeover.sid, SESSION_B);
+    assert.deepEqual(takeover.payload, { workspaceRoot: workspace, teamId: legacyTeamId, fromSessionId: SESSION_A, reason: 'workspace-takeover' });
+    assert.equal(claimed.length, 1);
+    assert.equal(claimed[0].sessionId, SESSION_B);
+    assert.equal(claimed[0].teamId, legacyTeamId);
+    assert.equal(claimed[0].migratedFrom, SESSION_A);
+
+    const bound = await callRoute(registered, 'GET', `/workspace-team/claim-state?sessionId=${SESSION_B}`);
+    assert.equal(bound.status, 200);
+    assert.equal(bound.body.bound, true);
+    assert.equal(bound.body.teamId, legacyTeamId);
   } finally {
     try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* best effort */ }
   }

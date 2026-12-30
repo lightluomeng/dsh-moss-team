@@ -1765,7 +1765,7 @@ const defaultTimerSync = async (args) => {
     persistDelayMs: config.spoolPersistDelayMs, persistRetryBaseMs: config.spoolPersistRetryBaseMs, persistRetryMaxMs: config.spoolPersistRetryMaxMs,
     persistIO: config.spoolPersistIO,
   });
-  const stats = { preExecute: 0, preDeny: 0, preError: 0, postExecute: 0, preStep: 0, observation: 0, observationSkipped: 0, observationDropped: 0, toolCalls: 0, constraintShadowDenies: 0, constraintDenies: 0, constraintErrors: 0, authorityStale: 0 };
+  const stats = { preExecute: 0, preDeny: 0, preError: 0, postExecute: 0, preStep: 0, observation: 0, observationSkipped: 0, observationDropped: 0, toolCalls: 0, constraintShadowDenies: 0, constraintDenies: 0, constraintErrors: 0, authorityStale: 0, unboundPassthrough: 0 };
   const observationMaxConcurrency = Number.isInteger(config.observationMaxConcurrency) && config.observationMaxConcurrency > 0 && config.observationMaxConcurrency <= 64 ? config.observationMaxConcurrency : 4;
   const observationMaxPending = Number.isInteger(config.observationMaxPending) && config.observationMaxPending > 0 && config.observationMaxPending <= 4096 ? config.observationMaxPending : 32;
   const observationDispatcher = new ObservationDispatcher({
@@ -1798,7 +1798,16 @@ const defaultTimerSync = async (args) => {
     args: isObject(exec?.arguments) ? exec.arguments : (isObject(exec?.input) ? exec.input : {}),
   });
   const postToolOutcome = (result) => toolResultSucceeded(result);
-  const makeBindingError = (flags) => new FailClosedError('authority_unknown', '会话缺少可信团队绑定，操作未执行', { retryable: false, flags });
+  const makeBindingError = (flags) => new FailClosedError('authority_unknown', '会话缺少可信团队绑定，团队工具未执行。请在右侧 MOSS Team 面板点击「接手」接管此目录的面板，或新建团队会话；普通工具仍可使用。', { retryable: false, flags });
+  const requiresTeamBinding = (toolName) => typeof toolName === 'string' && toolName.startsWith('dmt_');
+  const unboundPassthroughWarnAt = new Map();
+  const noteUnboundPassthrough = (sessionId, toolName) => {
+    const at = Date.now();
+    if (at - (unboundPassthroughWarnAt.get(sessionId) ?? 0) < 60000) return;
+    unboundPassthroughWarnAt.set(sessionId, at);
+    if (unboundPassthroughWarnAt.size > 512) unboundPassthroughWarnAt.delete(unboundPassthroughWarnAt.keys().next().value);
+    warn('session_unbound_tool_passthrough', JSON.stringify({ sessionId: sessionId ? sessionId.slice(0, 24) : null, toolName: String(toolName || '').slice(0, 60) }));
+  };
 
   const onPreExecute = async (exec, next) => {
     stats.preExecute += 1;
@@ -1810,12 +1819,18 @@ const defaultTimerSync = async (args) => {
     let binding;
     try {
       const sessionId = sessionIdOfAgent(exec?.agent);
+      const call = toolCallOf(exec);
+      const teamScopedTool = requiresTeamBinding(call.toolName);
       binding = sessionId ? await resolveBinding(sessionId, exec) : null;
       if (binding && binding.managed === false) return typeof next === 'function' ? await next() : { kind: 'allow' };
-      if (!sessionId) throw makeBindingError(['session_missing']);
-      if (!binding) throw makeBindingError(['session_unbound']);
-      if (binding.managed !== true) throw makeBindingError(['binding_invalid']);
-      const call = toolCallOf(exec);
+      if (!sessionId || !binding || binding.managed !== true) {
+        if (!teamScopedTool) {
+          stats.unboundPassthrough += 1;
+          noteUnboundPassthrough(sessionId, call.toolName);
+          return typeof next === 'function' ? await next() : { kind: 'allow' };
+        }
+        throw makeBindingError(!sessionId ? ['session_missing'] : (!binding ? ['session_unbound'] : ['binding_invalid']));
+      }
       if (!call.toolName) throw new FailClosedError('authority_unknown', '工具调用缺少名称', { retryable: false });
       if (LEADER_REST_TOOL_NAMES.includes(call.toolName) && binding.role !== 'leader') throw new FailClosedError('forbidden', '仅受管团队 leader 可使用成员准备休息工具', { retryable: false });
       if (toolScope.enabled) {
@@ -2754,6 +2769,7 @@ const defaultTimerSync = async (args) => {
         onTeamClaimed: async ({ sessionId: toSessionId, teamId: effectiveTeamId, workspaceRoot: effectiveWorkspaceRoot, workspaceKey: effectiveWorkspaceKey, migratedFrom }) => {
           try {
             forgetLeaderCache(toSessionId);
+            if (typeof migratedFrom === 'string' && migratedFrom && migratedFrom !== toSessionId) forgetLeaderCache(migratedFrom);
             rememberLeaderCache(knownWorkspaceLeaders, toSessionId, { managed: true, teamId: effectiveTeamId, role: 'leader', workspaceRoot: effectiveWorkspaceRoot, workspaceKey: effectiveWorkspaceKey, workspaceAutoLeader: true, leaderSessionId: toSessionId });
             workspaceHookBound.delete(toSessionId + '\n' + effectiveTeamId);
             await bootstrap([{ sessionId: toSessionId, teamId: effectiveTeamId, role: 'leader' }], adapterInstanceId);

@@ -1242,7 +1242,8 @@ const readJsonObject = async req => {
       };
       const workspaceTeamService = config.workspaceTeamService ?? null;
       const handleWorkspaceTeamClaim = async (pathname, method, url, req, res) => {
-        if (!workspaceTeamService || workspaceTeamService.sessionIdentity !== true) { sendJson(res, 200, { ok: true, enabled: false }); return; }
+        if (!workspaceTeamService) { sendJson(res, 200, { ok: true, enabled: false }); return; }
+        const sessionTeams = workspaceTeamService.sessionIdentity === true;
         if (pathname === '/workspace-team/claim-state') {
           const sid = cleanSessionId(url.searchParams.get('sessionId') || '');
           if (!sid) { sendJson(res, 200, { ok: true, enabled: true, bound: false }); return; }
@@ -1291,9 +1292,54 @@ const readJsonObject = async req => {
         const workspaceRoot = typeof body.workspaceRoot === 'string' ? body.workspaceRoot.trim() : '';
         if (!sid || !validTeamId(sourceTeamId)) { sendLegacyError(res, 400, 'invalid-request', 'sessionId 与 teamId 必填', false); return; }
         try {
-          const outcome = await workspaceTeamService.claimTeam(sourceTeamId, sid, workspaceRoot ? { workspaceRoot } : {});
-          try { await config.onTeamClaimed?.({ sessionId: sid, teamId: outcome.entry.teamId, workspaceRoot: outcome.entry.workspaceRoot, workspaceKey: outcome.entry.workspaceKey, migratedFrom: outcome.migratedFrom }); } catch (error) { warn('workspace_team_claimed_callback_failed', String(error?.message ?? error).slice(0, 160)); }
-          sendJson(res, 200, { ok: true, claimed: true, teamId: outcome.entry.teamId, migratedFrom: outcome.migratedFrom, alreadyOwned: outcome.alreadyOwned });
+          if (sessionTeams) {
+            const outcome = await workspaceTeamService.claimTeam(sourceTeamId, sid, workspaceRoot ? { workspaceRoot } : {});
+            try { await config.onTeamClaimed?.({ sessionId: sid, teamId: outcome.entry.teamId, workspaceRoot: outcome.entry.workspaceRoot, workspaceKey: outcome.entry.workspaceKey, migratedFrom: outcome.migratedFrom }); } catch (error) { warn('workspace_team_claimed_callback_failed', String(error?.message ?? error).slice(0, 160)); }
+            sendJson(res, 200, { ok: true, claimed: true, teamId: outcome.entry.teamId, migratedFrom: outcome.migratedFrom, alreadyOwned: outcome.alreadyOwned });
+            return;
+          }
+          let fromSessionId = typeof body.fromSessionId === 'string' ? body.fromSessionId.trim() : '';
+          let effectiveWorkspaceRoot = workspaceRoot;
+          try {
+            const entry = await workspaceTeamService.resolveForSession(sid, {});
+            if (entry?.teamId === sourceTeamId && entry?.leaderSessionId === sid) {
+              sendJson(res, 200, { ok: true, claimed: true, teamId: entry.teamId, migratedFrom: null, alreadyOwned: true });
+              return;
+            }
+          } catch (error) {
+            if (error?.code === 'pending_claim') {
+              const candidates = Array.isArray(error.pendingClaim?.candidates) ? error.pendingClaim.candidates : [];
+              const hit = candidates.find((candidate) => candidate && String(candidate.teamId || '').toLowerCase() === sourceTeamId.toLowerCase());
+              if (!fromSessionId && typeof hit?.leaderSessionId === 'string') fromSessionId = hit.leaderSessionId.trim();
+              if (!effectiveWorkspaceRoot && typeof error.pendingClaim?.workspaceRoot === 'string') effectiveWorkspaceRoot = error.pendingClaim.workspaceRoot;
+            }
+          }
+          if (!effectiveWorkspaceRoot) { sendLegacyError(res, 409, 'workspace_root_missing', '工作区根路径未知，无法接手；请刷新面板后重试', true); return; }
+          if (!fromSessionId) { sendLegacyError(res, 409, 'leader_session_missing', '找不到原 leader 会话，无法接手；请刷新面板后重试', true); return; }
+          let response;
+          try {
+            response = await fetchImpl(`${baseUrl}/v1/workspace-teams/leader-takeover`, {
+              method: 'POST',
+              headers: { authorization: `Bearer ${ownerToken}`, 'x-moss-owner-session-id': sid, accept: 'application/json', 'content-type': 'application/json' },
+              body: JSON.stringify({ workspaceRoot: effectiveWorkspaceRoot, teamId: sourceTeamId, fromSessionId, reason: 'workspace-takeover' }),
+              signal: AbortSignal.timeout(timeoutMs),
+            });
+          } catch (error) {
+            sendLegacyError(res, 503, 'leader_takeover_unreachable', `Host 不可达：${String(error?.message ?? error).slice(0, 160)}`, true);
+            return;
+          }
+          const payload = await response.json().catch(() => null);
+          if (!response.ok || !payload || payload.ok !== true) {
+            const code = typeof payload?.error?.code === 'string' && payload.error.code ? payload.error.code : 'leader_takeover_failed';
+            const message = typeof payload?.error?.message === 'string' && payload.error.message ? payload.error.message.slice(0, 200) : code;
+            sendLegacyError(res, Number.isInteger(response.status) && response.status >= 400 && response.status < 600 ? response.status : 409, code, message, true);
+            return;
+          }
+          const claimedTeamId = typeof payload.teamId === 'string' && payload.teamId ? payload.teamId : sourceTeamId;
+          const previousLeader = typeof payload.previousLeaderSessionId === 'string' && payload.previousLeaderSessionId ? payload.previousLeaderSessionId : fromSessionId;
+          const entry = workspaceTeamService.rememberLeader({ teamId: claimedTeamId, workspaceRoot: effectiveWorkspaceRoot, sessionId: sid });
+          try { await config.onTeamClaimed?.({ sessionId: sid, teamId: entry?.teamId ?? claimedTeamId, workspaceRoot: entry?.workspaceRoot ?? effectiveWorkspaceRoot, workspaceKey: entry?.workspaceKey, migratedFrom: previousLeader }); } catch (error) { warn('workspace_team_claimed_callback_failed', String(error?.message ?? error).slice(0, 160)); }
+          sendJson(res, 200, { ok: true, claimed: true, teamId: claimedTeamId, migratedFrom: previousLeader, alreadyOwned: payload.alreadyLeader === true });
         } catch (error) {
           const status = Number.isInteger(error?.status) && error.status >= 400 && error.status < 600 ? error.status : 409;
           sendLegacyError(res, status, String(error?.code ?? 'workspace_team_claim_failed'), String(error?.message ?? error).slice(0, 200), true);

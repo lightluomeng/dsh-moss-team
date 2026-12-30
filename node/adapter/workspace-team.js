@@ -74,10 +74,12 @@ export function createWorkspaceTeamService({ baseUrl, ownerToken, sessionId: def
   const persisted = loadCache(cacheFile);
   const inFlight = new Map();
   const backoff = new Map();
+  const pendingClaims = new Map();
   const ttlMs = Number.isFinite(cacheTtlMs) && cacheTtlMs >= 0 ? cacheTtlMs : DEFAULT_CACHE_TTL_MS;
   const baseBackoffMs = Number.isFinite(errorBackoffMs) && errorBackoffMs > 0 ? errorBackoffMs : DEFAULT_ERROR_BACKOFF_MS;
   const maxBackoffMs = Number.isFinite(maxErrorBackoffMs) && maxErrorBackoffMs >= baseBackoffMs ? maxErrorBackoffMs : MAX_ERROR_BACKOFF_MS;
   const nowMs = () => { try { const value = Number(now()); return Number.isFinite(value) ? value : Date.now(); } catch { return Date.now(); } };
+  const pendingClaimTtlMs = Math.max(1000, Math.min(60000, Number.isFinite(ttlMs) && ttlMs > 0 ? ttlMs : DEFAULT_CACHE_TTL_MS));
   const stats = { ensures: 0, cacheHits: 0, coalesced: 0, refusedOtherLeader: 0, refusedBindingMismatch: 0, backoffSkips: 0, failures: 0, invalidCacheEntries: 0, forgets: 0, lastEnsureCode: null };
   const diagnosticTimes = new Map();
   const diag = (event, detail, minIntervalMs = 1000) => {
@@ -110,6 +112,29 @@ export function createWorkspaceTeamService({ baseUrl, ownerToken, sessionId: def
     stats.refusedOtherLeader += 1;
     diag('workspace_team_held_by_other', { teamId: entry.teamId, reason: 'bound_to_other_session' }, 60000);
     return true;
+  };
+  const pendingClaimError = (root, entry) => {
+    const teamId = typeof entry?.teamId === 'string' && entry.teamId ? entry.teamId : null;
+    const legacy = Boolean(teamId && teamId.startsWith('ws-'));
+    const error = workspaceError('pending_claim', 'workspace already has a team owned by another session; explicit claim is required');
+    error.status = 409;
+    error.pendingClaim = {
+      workspaceRoot: root,
+      mode: legacy ? 'legacy' : 'session',
+      candidates: teamId ? [{ teamId, leaderSessionId: typeof entry?.leaderSessionId === 'string' ? entry.leaderSessionId : null, legacy }] : [],
+    };
+    return error;
+  };
+  const rememberPendingClaim = (mapKey, error, leaderSessionId) => {
+    if (sessionTeams) return;
+    if (!error || !error.pendingClaim || !Array.isArray(error.pendingClaim.candidates) || error.pendingClaim.candidates.length === 0) return;
+    pendingClaims.set(mapKey, { until: nowMs() + pendingClaimTtlMs, error, leaderSessionId: typeof leaderSessionId === 'string' ? leaderSessionId : null });
+  };
+  const cachedPendingClaim = (mapKey) => {
+    const hit = pendingClaims.get(mapKey);
+    if (!hit) return null;
+    if (nowMs() >= hit.until) { pendingClaims.delete(mapKey); return null; }
+    return hit.error;
   };
   const postEnsure = async (workspaceRoot, sessionId, key, expectedTeamId, createNew = false) => {
     const sid = sessionId || defaultSessionId;
@@ -148,6 +173,7 @@ export function createWorkspaceTeamService({ baseUrl, ownerToken, sessionId: def
     persisted.set(cacheKey, entry);
     storeCache(cacheFile, persisted);
     backoff.delete(cacheKey);
+    pendingClaims.delete(cacheKey);
     stats.lastEnsureCode = null;
     return entry;
   };
@@ -179,6 +205,7 @@ export function createWorkspaceTeamService({ baseUrl, ownerToken, sessionId: def
     persisted.set(mapKey, entry);
     storeCache(cacheFile, persisted);
     backoff.delete(mapKey);
+    pendingClaims.delete(mapKey);
     return entry;
   };
   const forgetSession = (sessionId) => {
@@ -186,6 +213,7 @@ export function createWorkspaceTeamService({ baseUrl, ownerToken, sessionId: def
     const keys = new Set();
     for (const [key, entry] of [...memory.entries(), ...persisted.entries()]) if (entry?.leaderSessionId === sessionId) keys.add(key);
     for (const key of keys) { memory.delete(key); persisted.delete(key); }
+    for (const [key, hit] of [...pendingClaims.entries()]) if (!hit.leaderSessionId || hit.leaderSessionId === sessionId) pendingClaims.delete(key);
     const removed = keys.size;
     if (removed > 0) { stats.forgets += removed; storeCache(cacheFile, persisted); diag('workspace_team_binding_released', { sessionId, removed }, 0); }
     return removed;
@@ -208,16 +236,19 @@ export function createWorkspaceTeamService({ baseUrl, ownerToken, sessionId: def
     const mapKey = cacheKeyFor(key, sid);
     const expectedTeamId = teamIdFor(root, sid);
     const cached = memory.get(mapKey) ?? persisted.get(mapKey);
+    let staleOther = null;
     if (cached) {
       if (cached.teamId !== expectedTeamId || cached.workspaceKey !== key) {
         stats.invalidCacheEntries += 1;
         memory.delete(mapKey); persisted.delete(mapKey); storeCache(cacheFile, persisted);
         diag('workspace_team_cache_invalid', { teamId: cached.teamId }, 60000);
+      } else if (typeof cached.leaderSessionId === 'string' && cached.leaderSessionId && cached.leaderSessionId !== sid) {
+        leaderRefusal(cached, sid, key);
+        staleOther = cached;
       } else {
-        if (leaderRefusal(cached, sid, key)) return null;
         if (isFresh(cached) || (allowStaleCache && cached.leaderSessionId === sid)) {
           stats.cacheHits += 1;
-          memory.set(key, cached);
+          memory.set(mapKey, cached);
           return cached;
         }
       }
@@ -228,9 +259,16 @@ export function createWorkspaceTeamService({ baseUrl, ownerToken, sessionId: def
       diag('workspace_team_ensure_coalesced', { teamId: expectedTeamId, requesterIsFlightOwner: waiting.sessionId === sid }, 1000);
       let entry;
       try { entry = await waiting.promise; } catch (error) { throw error; }
-      if (entry?.leaderSessionId !== sid) { leaderRefusal(entry, sid, key); return null; }
+      if (entry?.leaderSessionId !== sid) {
+        leaderRefusal(entry, sid, key);
+        const pendingError = pendingClaimError(root, entry);
+        rememberPendingClaim(mapKey, pendingError, entry?.leaderSessionId);
+        throw pendingError;
+      }
       return entry;
     }
+    const pendingClaim = cachedPendingClaim(mapKey);
+    if (pendingClaim) throw pendingClaim;
     const blocked = backoff.get(mapKey);
     const at = nowMs();
     if (blocked && at < blocked.until) {
@@ -243,7 +281,16 @@ export function createWorkspaceTeamService({ baseUrl, ownerToken, sessionId: def
     try {
       return await promise;
     } catch (error) {
-      if (error?.code === 'pending_claim') throw error;
+      if (error?.code === 'pending_claim') {
+        const leader = Array.isArray(error?.pendingClaim?.candidates) ? error.pendingClaim.candidates[0]?.leaderSessionId : null;
+        rememberPendingClaim(mapKey, error, leader);
+        throw error;
+      }
+      if (error?.code === 'workspace_already_bound' && staleOther?.teamId && staleOther?.leaderSessionId && String(staleOther.leaderSessionId) !== sid) {
+        const pendingError = pendingClaimError(root, staleOther);
+        rememberPendingClaim(mapKey, pendingError, staleOther.leaderSessionId);
+        throw pendingError;
+      }
       stats.failures += 1;
       const previous = backoff.get(mapKey)?.attempts ?? 0;
       const attempts = previous + 1;
@@ -297,6 +344,7 @@ export function createWorkspaceTeamService({ baseUrl, ownerToken, sessionId: def
     persisted.set(mapKey, entry);
     storeCache(cacheFile, persisted);
     backoff.delete(mapKey);
+    pendingClaims.delete(mapKey);
     stats.claims = (stats.claims || 0) + 1;
     return { entry, migratedFrom: body.migratedFrom ?? null, alreadyOwned: body.alreadyOwned === true, rewritten: body.rewritten ?? 0 };
   };

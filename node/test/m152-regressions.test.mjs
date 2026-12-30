@@ -25,7 +25,7 @@ function leaderAuthority(sessionId, extra = {}) {
   };
 }
 
-test('m152 host plugin: unbound sessions fail with explicit binding error and never invoke leader-mode denial or Host hooks', async () => {
+test('m152 host plugin: unbound sessions pass through ordinary tools, block team tools with takeover guidance, and never invoke leader-mode denial or Host hooks', async () => {
   const handlers = new Map();
   const calls = { authority: 0, decide: 0, tool: 0 };
   const bindings = new Map([
@@ -54,11 +54,14 @@ test('m152 host plugin: unbound sessions fail with explicit binding error and ne
     const pre = handlers.get('tools/pre-execute');
     const next = async () => ({ kind: 'allow' });
     const unboundAgent = { session: { id: 's-unbound' }, ctx: { tools: {} } };
+    assert.equal((await pre({ callId: 'c-unbound', name: 'list_workspace_files', arguments: {}, agent: unboundAgent }, next)).kind, 'allow');
+    assert.equal((await pre({ callId: 'c-unbound-pwsh', name: 'pwsh', arguments: {}, agent: unboundAgent }, next)).kind, 'allow');
     await assert.rejects(
-      () => pre({ callId: 'c-unbound', name: 'list_workspace_files', arguments: {}, agent: unboundAgent }, next),
+      () => pre({ callId: 'c-unbound-dmt', name: 'dmt_list', arguments: {}, agent: unboundAgent }, next),
       error => {
         assert.equal(error.mossCode, 'authority_unknown');
         assert.match(error.message, /会话缺少可信团队绑定/);
+        assert.match(error.message, /接手/);
         assert.equal(error.message.includes('Leader 模式禁止工具调用'), false);
         return true;
       },
@@ -154,7 +157,7 @@ test('m152 legacy BFF: unbound/member read routes return explicit unavailable gu
     assert.equal(resetState.status, 200);
     assert.equal(resetState.body?.ok, true);
     assert.equal(resetState.body?.hasPreset, false);
-    assert.match(resetState.body?.reason ?? '', /未绑定团队/);
+    assert.match(resetState.body?.reason ?? '', /sessionController 不可用/);
     const memberRead = await callRoute(bff.routes, 'GET', '/tasks-summary?sessionId=sess-member');
     assert.equal(memberRead.status, 403);
     assert.equal(memberRead.body?.error?.code, 'leader-required');
@@ -200,7 +203,7 @@ test('m152 legacy client: original team model settings button is registered dire
   const manifest = JSON.parse(fs.readFileSync(path.join(nodeRoot, 'dsh-ui', 'copy-patches.json'), 'utf8'));
   assert.equal(manifest.patchedSha256, crypto.createHash('sha256').update(fs.readFileSync(sourcePath)).digest('hex'));
   assert.equal(manifest.patchedBytes, fs.statSync(sourcePath).size);
-  assert.equal(manifest.patches.length, 58);
+  assert.equal(manifest.patches.length, 60);
   assert.equal(manifest.patches[2].id, 'dsh-rc4-input-activity-registration-fallback');
   assert.equal(manifest.patches[2].textOnly, false);
   assert.equal(manifest.patches[3].id, 'dsh-rc4-team-preset-visibility-fallback');

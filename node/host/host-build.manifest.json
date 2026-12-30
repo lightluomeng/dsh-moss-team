@@ -1,14 +1,14 @@
 {
   "schema": "moss-team-host-build/v1",
   "package": "@550w/dsh-moss-team",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "runtimeIdentifier": "win-x64",
   "configuration": "Release",
   "selfContained": true,
   "split": true,
   "executablePath": "DshMossTeam.Host.exe",
   "fileCount": 8,
-  "totalBytes": 5427384,
+  "totalBytes": 5429432,
   "files": [
     {
       "path": "DshMossTeam.Audit.dll",
@@ -27,8 +27,8 @@
     },
     {
       "path": "DshMossTeam.Host.dll",
-      "bytes": 1086464,
-      "sha256": "9cc92a35259e51dc62995bd66dd36cedf8b3edb936dbcb3ed6e73a4a141f78db"
+      "bytes": 1088512,
+      "sha256": "5835102120066a132004d512be2063fc5468e4b3db677ec59e4701fb799ff43f"
     },
     {
       "path": "DshMossTeam.Host.exe",

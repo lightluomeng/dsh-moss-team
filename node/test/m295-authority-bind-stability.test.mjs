@@ -43,9 +43,13 @@ function legacyHost() {
         const root = normalizeWorkspaceRoot(body.workspaceRoot);
         const key = workspaceKeyOf(root);
         const existed = Boolean(state.leader);
-        if (!state.leader) { state.leader = sid; state.epoch = 1; state.seq = 1; }
+        if (!state.leader) { state.leader = sid; state.epoch = Math.max(1, state.epoch + 1); state.seq = Math.max(1, state.seq + 1); }
         else if (state.leader === sid) { /* refresh is read-only: no bind, no epoch/seq bump */ }
-        else { state.leader = sid; state.epoch += 1; state.seq += 1; }
+        else {
+          state.ensures.push({ sid, pending: true, leader: state.leader });
+          send(409, { error: { code: 'pending_claim', message: 'workspace already has a team owned by another session; explicit claim is required', retryable: false }, pendingClaim: { workspaceRoot: root, mode: 'legacy', candidates: [{ teamId: workspaceTeamIdOf(root), leaderSessionId: state.leader, legacy: true }] } });
+          return;
+        }
         state.ensures.push({ sid, leader: state.leader, epoch: state.epoch, seq: state.seq });
         send(200, { ok: true, teamId: workspaceTeamIdOf(root), workspaceWorkspaceKey: key, workspaceKey: key, workspaceRoot: root, dbPath: 'db', created: !existed, leaderSessionId: state.leader, leaderEpoch: state.epoch, authoritySeq: state.seq });
         return;
@@ -118,10 +122,10 @@ test('m295 workspace binding cache: one ensure per workspace, other sessions fai
     assert.equal(host.state.epoch, 1);
     for (let i = 0; i < 8; i += 1) {
       assert.equal((await service.resolveForSession('s-A')).teamId, a1.teamId);
-      assert.equal(await service.resolveForSession('s-B'), null);
-      assert.equal(await service.resolveForSession('s-C'), null);
+      await assert.rejects(() => service.resolveForSession('s-B'), error => error.code === 'pending_claim');
+      await assert.rejects(() => service.resolveForSession('s-C'), error => error.code === 'pending_claim');
     }
-    assert.equal(host.state.ensures.length, 1, 'cached leader and other sessions must not call ensure');
+    assert.equal(host.state.ensures.length, 2, 'the first refused session asks host once; later sessions reuse the short pending-claim cache');
     assert.equal(host.state.leader, 's-A');
     assert.equal(host.state.epoch, 1);
     assert.equal(service.stats().cacheHits >= 8, true);
@@ -129,11 +133,11 @@ test('m295 workspace binding cache: one ensure per workspace, other sessions fai
     clock += 30001;
     const refreshed = await service.resolveForSession('s-A');
     assert.equal(refreshed.teamId, a1.teamId);
-    assert.equal(host.state.ensures.length, 2, 'leader TTL refresh only for same verified leader');
+    assert.equal(host.state.ensures.length, 3, 'leader TTL refresh only for same verified leader');
     assert.equal(host.state.leader, 's-A');
     assert.equal(host.state.epoch, 1, 'same-leader refresh must not bump leader epoch');
-    assert.equal(await service.resolveForSession('s-B'), null);
-    assert.equal(host.state.ensures.length, 2);
+    await assert.rejects(() => service.resolveForSession('s-B'), error => error.code === 'pending_claim');
+    assert.equal(host.state.ensures.length, 4);
   } finally { host.close(); fs.rmSync(root, { recursive: true, force: true }); fs.rmSync(home, { recursive: true, force: true }); }
 });
 
@@ -147,17 +151,17 @@ test('m295 workspace binding race: concurrent sessions in one workspace share on
   await host.start();
   try {
     const service = serviceFor(host, home, root, { now: () => 5000 });
-    const results = await Promise.all(['s-A', 's-B', 's-C', 's-D'].map(sid => service.resolveForSession(sid)));
+    const results = await Promise.allSettled(['s-A', 's-B', 's-C', 's-D'].map(sid => service.resolveForSession(sid)));
     assert.equal(host.state.ensures.length, 1);
     assert.equal(host.state.epoch, 1);
-    const winners = results.filter(Boolean);
+    const winners = results.filter(item => item.status === 'fulfilled').map(item => item.value);
     assert.equal(winners.length, 1);
+    assert.equal(results.filter(item => item.status === 'rejected' && item.reason?.code === 'pending_claim').length, 3);
     assert.equal(host.state.leader, winners[0].leaderSessionId);
     assert.equal(service.stats().coalesced >= 3, true);
     for (const sid of ['s-A', 's-B', 's-C', 's-D']) {
-      const entry = await service.resolveForSession(sid);
-      if (sid === host.state.leader) assert.equal(entry.leaderSessionId, sid);
-      else assert.equal(entry, null);
+      if (sid === host.state.leader) assert.equal((await service.resolveForSession(sid)).leaderSessionId, sid);
+      else await assert.rejects(() => service.resolveForSession(sid), error => error.code === 'pending_claim');
     }
     assert.equal(host.state.ensures.length, 1);
     assert.equal(host.state.epoch, 1);
@@ -204,19 +208,25 @@ test('m295 workspace binding lifecycle: persisted binding refuses another sessio
   for (const sid of ['s-A', 's-B']) writeSession(home, sid, ws);
   await host.start();
   try {
-    const first = serviceFor(host, home, root, { now: () => 20000 });
+    let clock = 20000;
+    const first = serviceFor(host, home, root, { now: () => clock });
     assert.equal((await first.resolveForSession('s-A')).leaderSessionId, 's-A');
     assert.equal(host.state.ensures.length, 1);
-    const restarted = serviceFor(host, home, root, { now: () => 21000 });
+    clock = 21000;
+    const restarted = serviceFor(host, home, root, { now: () => clock });
     assert.equal(restarted.stats().persisted, 1);
-    assert.equal(await restarted.resolveForSession('s-B'), null);
-    assert.equal(host.state.ensures.length, 1, 'persisted leader blocks a different session even after restart');
+    await assert.rejects(() => restarted.resolveForSession('s-B'), error => error.code === 'pending_claim');
+    assert.equal(host.state.ensures.length, 2, 'persisted cache is only a hint; host refuses a different session after restart');
     assert.equal((await restarted.resolveForSession('s-A')).leaderSessionId, 's-A');
-    assert.equal(host.state.ensures.length, 1);
+    assert.equal(host.state.ensures.length, 2);
     assert.equal(restarted.forgetSession('s-A'), 1);
+    await assert.rejects(() => restarted.resolveForSession('s-B'), error => error.code === 'pending_claim');
+    assert.equal(host.state.leader, 's-A', 'forgetting the local cache never overrides the host leader');
+    host.state.leader = null;
+    clock += 30001;
     const handed = await restarted.resolveForSession('s-B');
     assert.equal(handed.leaderSessionId, 's-B');
-    assert.equal(host.state.ensures.length, 2);
+    assert.equal(host.state.ensures.length, 4);
     assert.equal(host.state.epoch, 2);
   } finally { host.close(); fs.rmSync(root, { recursive: true, force: true }); fs.rmSync(home, { recursive: true, force: true }); }
 });
@@ -290,4 +300,26 @@ test('m295 stale error keeps real MOSS_AUTHORITY_STALE code and does not mislabe
   assert.equal(harness.message.includes('Leader 模式禁止工具调用'), false);
   const policy = await surface.assertAllowed('s-current', 'run_code', { id: 's-current', session: { id: 's-current' }, ctx: {} }).catch(error => error);
   assert.equal(policy.message.includes('Leader 模式禁止工具调用'), false);
+});
+
+test('m295 stale persisted cache is only a hint: a new session recovers when the host allows rebinding', async () => {
+  const root = temp('moss-m295-recover-');
+  const workspace = path.join(root, 'shared');
+  fs.mkdirSync(workspace, { recursive: true });
+  const cacheFile = path.join(root, 'workspace-cache.json');
+  const teamId = workspaceTeamIdOf(workspace);
+  fs.writeFileSync(cacheFile, JSON.stringify({ version: 1, workspaces: { [workspaceKeyOf(workspace)]: { teamId, workspaceRoot: workspace, workspaceKey: workspaceKeyOf(workspace), leaderSessionId: 'session-old', verifiedAtMs: 1 } } }));
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push({ url, sid: init.headers['x-moss-owner-session-id'], body });
+    return { ok: true, status: 200, json: async () => ({ ok: true, teamId, workspaceRoot: body.workspaceRoot, workspaceKey: workspaceKeyOf(workspace), created: false, leaderSessionId: init.headers['x-moss-owner-session-id'], leaderEpoch: 2, authoritySeq: 1 }) };
+  };
+  const service = createWorkspaceTeamService({ baseUrl: 'http://127.0.0.1:1', ownerToken: 'owner-secret', fetchImpl, cacheFile, resolveWorkspaceRoot: () => workspace, now: () => 1000 });
+  const entry = await service.resolveForSession('s-new');
+  assert.equal(entry.leaderSessionId, 's-new');
+  assert.equal(calls.length, 1, 'stale cache must not short-circuit host authority');
+  const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+  assert.equal(cached.workspaces[workspaceKeyOf(workspace)].leaderSessionId, 's-new');
+  fs.rmSync(root, { recursive: true, force: true });
 });

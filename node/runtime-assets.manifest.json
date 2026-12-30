@@ -1,7 +1,7 @@
 {
   "schema": "moss-team-runtime-assets/v1",
   "package": "@550w/dsh-moss-team",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "canonicalTools": "contracts/tools/v1/*.params.schema.json",
   "counts": {
     "toolsParams": 33,
@@ -267,8 +267,8 @@
       },
       {
         "path": "adapter/host-plugin.js",
-        "bytes": 213378,
-        "sha256": "54ff113f3d40322a408d35f8a1e511cdb915025dc19d88eb432c847a435ade71"
+        "bytes": 214595,
+        "sha256": "42be6b8ce6729fcdf3e64ed8b0c15e40f55dc2f0f2c0478e04200d62d6a29647"
       },
       {
         "path": "adapter/http-client.js",
@@ -287,8 +287,8 @@
       },
       {
         "path": "adapter/legacy-ui-bff.js",
-        "bytes": 112992,
-        "sha256": "31348430abdc404ee86136914b33aed70e7238066f99ae808eba8b07b41a0a31"
+        "bytes": 116881,
+        "sha256": "b7648c043301614df84f2b3e30f4d702e96fb2efcc8f00dc572c382f61b32978"
       },
       {
         "path": "adapter/member-bindings.js",
@@ -367,8 +367,8 @@
       },
       {
         "path": "adapter/session-reset-compat.js",
-        "bytes": 32053,
-        "sha256": "f3206e1cc453d899fc314afad7fc6e90394127028eecc2a01ca8fab53ac05f9d"
+        "bytes": 34354,
+        "sha256": "126afa1a22fb826c29a1a91b358a7a5a0bc3f23b2ab4c8e0259bf8af9b364a7c"
       },
       {
         "path": "adapter/sync-team-timer-tool.js",
@@ -407,8 +407,8 @@
       },
       {
         "path": "adapter/workspace-team.js",
-        "bytes": 18943,
-        "sha256": "22facbfc01ac12e54c3368be6cba7eab05e2ab668bdc9df2bd9b7451800157a2"
+        "bytes": 21579,
+        "sha256": "239073f5192145641fc10898d12f1ad327769d48d6d5719fefd22ac82b4f142f"
       }
     ],
     "prompts": [
@@ -686,7 +686,7 @@
       {
         "path": "client-build.manifest.json",
         "bytes": 2252,
-        "sha256": "d97eaf05ca40aa3bed1d40d240a4d2a24934a014e5d73a4b60d06b541dca22a7"
+        "sha256": "67742dbe9d7631a9004336cc73c1bf954cc65af8592fa468a8291abb3df87e74"
       },
       {
         "path": "client-gate-plugin.js",
@@ -723,7 +723,7 @@
       {
         "path": "host/host-build.manifest.json",
         "bytes": 1902,
-        "sha256": "aeed1943ffec50d77cbb2c2d436c1fdbe564d7f8fc4e78c9676695beb83d30db"
+        "sha256": "3316062fc2a1c86ef88a93a3f50652ad603000812661a2225204d4dd7ae1ae5b"
       }
     ],
     "hostBinaries": [
@@ -747,8 +747,8 @@
       },
       {
         "path": "host/win-x64/DshMossTeam.Host.dll",
-        "bytes": 1086464,
-        "sha256": "9cc92a35259e51dc62995bd66dd36cedf8b3edb936dbcb3ed6e73a4a141f78db",
+        "bytes": 1088512,
+        "sha256": "5835102120066a132004d512be2063fc5468e4b3db677ec59e4701fb799ff43f",
         "encoding": "binary"
       },
       {

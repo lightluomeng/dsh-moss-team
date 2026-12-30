@@ -91,7 +91,7 @@ function makeWorld(options = {}) {
       return { accepted: true };
     },
   };
-  const bindings = new Map([[OLD, { managed: true, teamId: 'team-a', role: 'leader', workspaceRoot }]]);
+  const bindings = new Map(options.unboundOld ? [] : [[OLD, { managed: true, teamId: 'team-a', role: 'leader', workspaceRoot }]]);
   const fakeFetch = async (url, init = {}) => {
     const target = String(url);
     const method = String(init.method || 'GET').toUpperCase();
@@ -117,7 +117,8 @@ function makeWorld(options = {}) {
       get(name) { if (name === 'sessionController') return controller; if (name === 'workspaceRegistry') return registry; return undefined; },
       sessionController: controller, workspaceRegistry: registry,
     },
-    config: {}, resolveBinding: async (sid) => bindings.get(sid) ?? null, fetchImpl: fakeFetch, baseUrl: 'http://127.0.0.1:39410', ownerToken: OWNER_TOKEN,
+    config: options.workspaceTeamService ? { workspaceTeamService: options.workspaceTeamService } : {},
+    resolveBinding: async (sid) => bindings.get(sid) ?? null, fetchImpl: fakeFetch, baseUrl: 'http://127.0.0.1:39410', ownerToken: OWNER_TOKEN,
     dshHome, sessionsRoot, archivedSessionsRoot: archivedRoot, now: () => Date.UTC(2026, 11, 28, 12, 0, 0),
     onLeaderRebound: async (payload) => { state.rebound.push(payload); },
     onMembersSync: typeof options.onMembersSync === 'function' ? async (payload) => { state.syncCalls.push(payload); return options.onMembersSync(payload); } : undefined,
@@ -158,7 +159,7 @@ test('m303 reset compat: state probe answers for the leader, explains disabled r
   const other = await w.compat.stateOf(OTHER);
   assert.equal(other.ok, true);
   assert.equal(other.hasPreset, false);
-  assert.match(other.reason, /leader/);
+  assert.match(other.reason, /团队模式/);
   const child = await w.compat.stateOf(CHILD);
   assert.equal(child.hasPreset, false);
   const missing = await w.compat.stateOf('bad id!');
@@ -171,6 +172,44 @@ test('m303 reset compat: state probe answers for the leader, explains disabled r
   assert.equal(archived.archived, true);
   assert.equal(archived.hasPreset, false);
   assert.equal(w.state.host.length, 0, 'state probe must not touch Host');
+});
+
+test('m303 reset compat: an unbound moss-team session inherits the workspace panel when the recorded leader is stale, but not when it is active', async () => {
+  const STALE = 'session-77777777-2222-3333-4444-555555555555';
+  const pending = (leaderSessionId) => ({
+    async resolveForSession() {
+      const error = new Error('workspace already has a team owned by another session; explicit claim is required');
+      error.code = 'pending_claim';
+      error.pendingClaim = { workspaceRoot: 'unused', mode: 'legacy', candidates: [{ teamId: 'team-a', leaderSessionId, legacy: true }] };
+      throw error;
+    },
+  });
+
+  const stale = makeWorld({ unboundOld: true, workspaceTeamService: pending(STALE) });
+  const preview = await stale.compat.preview({ sessionId: OLD });
+  assert.equal(preview.ok, true);
+  assert.match(preview.message, /新会话会接手该面板/);
+  assert.equal(stale.state.host.length, 0);
+  const out = await stale.compat.execute({ sessionId: OLD, confirm: RESET_CONFIRM });
+  assert.equal(out.ok, true, JSON.stringify(out.error ?? out));
+  assert.equal(out.leaderRebound.ok, true);
+  assert.equal(out.leaderRebound.inherited, true);
+  assert.equal(out.leaderRebound.teamId, 'team-a');
+  const takeover = stale.state.host.find((call) => call.url.endsWith('/v1/workspace-teams/leader-takeover'));
+  assert.equal(takeover.body.fromSessionId, STALE);
+  assert.equal(takeover.body.teamId, 'team-a');
+  assert.equal(takeover.headers['x-moss-owner-session-id'], NEW);
+  assert.equal(stale.state.rebound[0].fromSessionId, STALE);
+  assert.equal(stale.state.rebound[0].toSessionId, NEW);
+
+  const active = makeWorld({ unboundOld: true, workspaceTeamService: pending(OTHER) });
+  const activePreview = await active.compat.preview({ sessionId: OLD });
+  assert.equal(activePreview.ok, true);
+  assert.match(activePreview.message, /重置不做 leader 交接/);
+  const activeOut = await active.compat.execute({ sessionId: OLD, confirm: RESET_CONFIRM });
+  assert.equal(activeOut.ok, true, JSON.stringify(activeOut.error ?? activeOut));
+  assert.equal(activeOut.leaderRebound.skipped, true);
+  assert.equal(active.state.host.some((call) => call.url.endsWith('/v1/workspace-teams/leader-takeover')), false);
 });
 
 test('m303 reset compat: preview lists lineage and roster sub-agent sessions as planned, honours keepSessions, and uses the requested title', async () => {
@@ -198,7 +237,7 @@ test('m303 reset compat: preview lists lineage and roster sub-agent sessions as 
 
   const notLeader = await w.compat.preview({ sessionId: OTHER });
   assert.equal(notLeader.ok, false);
-  assert.equal(notLeader.error.code, 'leader-only');
+  assert.equal(notLeader.error.code, 'team-mode-only');
 });
 
 test('m303 reset compat: execute archives the old leader, creates and names the replacement, delivers the first message, rebinds leader and deletes sub-agent sessions', async () => {

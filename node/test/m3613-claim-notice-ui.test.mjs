@@ -33,7 +33,7 @@ test('m361.3 claim notice dock is recorded as a replayable copy patch', () => {
   assert.ok(patch);
   assert.equal(patch.edits.length, 2);
   assert.equal(patch.edits.every(edit => edit.occurrences === 1), true);
-  assert.equal(manifest.patches.length, 58);
+  assert.equal(manifest.patches.length, 60);
 });
 
 test('m361.4 claim prompt is shown inside an already opened MOSS panel for unbound team sessions', () => {

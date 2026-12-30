@@ -29,13 +29,20 @@ dsh-moss-team 是 DeepSeek Harness 的团队协作插件。它把单个 DSH 会�
 
 ## 安装与支持
 
-当前正式版为 `0.4.0`，已发布到 npm `latest`；内置 Host 为未签名 win-x64 产物，随包分发，运行不依赖系统 .NET。
+当前正式版为 `0.4.1`，已发布到 npm `latest`；内置 Host 为未签名 win-x64 产物，随包分发，运行不依赖系统 .NET。
 
 - 平台：目前仅支持 Windows x64（`win32-x64`），macOS/Linux 后续通过新增平台框架子包支持。
 - 包结构：应用主包 `@550w/dsh-moss-team` 和平台框架子包 `@550w/dsh-moss-team-framework-win32-x64@1.0.0`；主包通过 `optionalDependencies` 自动安装对应平台框架。
 - 运行时：首次启动把应用 DLL/exe 与框架 DLL 合并到用户目录后运行，不要求系统预装 .NET。
 
 ## 更新说明
+
+### 0.4.1
+
+- 未绑定/待接手的会话不再拦截所有工具：只有 `dmt_*` 团队工具被拒绝并提示从右侧 MOSS Team 面板接手；`pwsh`、文件、搜索、智能体等普通工具直接放行。
+- 工作区团队缓存只作提示：旧 leader 的本地缓存不再永久拒绝新会话，由 Host 重新判定；孤立或已清空的团队可正常重新绑定。
+- 默认工作区模式支持面板接手：`pending_claim` 携带候选，面板「接手」通过 Host leader-takeover 把现有面板 leader 切到当前会话。
+- 归档/会话重置恢复：当前会话未绑定但原 leader 已不在活跃会话时，新会话自动接手面板；原 leader 仍活跃时不抢占。
 
 ### 0.4.0
 
@@ -72,9 +79,9 @@ dsh-moss-team 是 DeepSeek Harness 的团队协作插件。它把单个 DSH 会�
 
 ## 随包文档
 
-- [升级到 0.4.0](docs/upgrade-0.4.0.md)
-- [从 0.4.0 回滚](docs/rollback-0.4.0.md)
-- [已知限制与验证边界](docs/known-limitations-0.4.0.md)
+- [升级到 0.4.1](docs/upgrade-0.4.1.md)
+- [从 0.4.1 回滚](docs/rollback-0.4.1.md)
+- [已知限制与验证边界](docs/known-limitations-0.4.1.md)
 
 ## 仓库结构
 

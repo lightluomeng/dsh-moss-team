@@ -284,7 +284,24 @@ foreach (var registrationForPlan in registryForPlan.Current.Teams)
 var ensurePlan = WorkspaceTeamEnsurePlanner.Plan(options.SessionTeamIdentityEnabled, owner!.OwnerSessionId, normalized, legacyTeamId, existingCandidates, createOwnTeam);
 if (ensurePlan.Action == WorkspaceTeamClaimAction.PendingClaim || string.IsNullOrWhiteSpace(ensurePlan.TeamId))
 {
-    return Json(new { error = new { code = "pending_claim", message = "workspace already has a team owned by another session; explicit claim is required", retryable = false }, pendingClaim = new { workspaceRoot = normalized, candidates = ensurePlan.ClaimCandidates.Select(candidate => new { teamId = candidate.TeamId, leaderSessionId = candidate.LeaderSessionId, legacy = candidate.TeamId.StartsWith("ws-", StringComparison.Ordinal) }) } }, 409);
+    return PendingClaimJson(normalized, ensurePlan.ClaimCandidates.Select(candidate => new { candidate.TeamId, candidate.LeaderSessionId, Legacy = candidate.TeamId.StartsWith("ws-", StringComparison.Ordinal) }), options.SessionTeamIdentityEnabled ? "session" : "legacy");
+}
+if (ensurePlan.LegacyMode && string.Equals(ensurePlan.TeamId, legacyTeamId, StringComparison.OrdinalIgnoreCase))
+{
+    var primary = existingCandidates.FirstOrDefault(candidate => candidate is not null && candidate.Enabled
+        && string.Equals(candidate.TeamId, legacyTeamId, StringComparison.OrdinalIgnoreCase)
+        && !string.IsNullOrWhiteSpace(candidate.LeaderSessionId)
+        && !string.Equals(candidate.LeaderSessionId, owner!.OwnerSessionId, StringComparison.Ordinal));
+    if (primary is not null)
+    {
+        var pending = existingCandidates
+            .Where(candidate => candidate is not null && candidate.Enabled && !string.IsNullOrWhiteSpace(candidate.TeamId) && !string.IsNullOrWhiteSpace(candidate.LeaderSessionId))
+            .Where(candidate => !string.Equals(candidate.LeaderSessionId, owner!.OwnerSessionId, StringComparison.Ordinal))
+            .OrderByDescending(candidate => string.Equals(candidate.TeamId, legacyTeamId, StringComparison.OrdinalIgnoreCase))
+            .ThenBy(candidate => candidate.TeamId, StringComparer.Ordinal)
+            .Select(candidate => new { candidate.TeamId, candidate.LeaderSessionId, Legacy = candidate.TeamId.StartsWith("ws-", StringComparison.Ordinal) });
+        return PendingClaimJson(normalized, pending, "legacy");
+    }
 }
 var teamId = ensurePlan.TeamId!;
 var normalizedCandidate = TeamRegistryStore.NormalizeTeams(new[] { new TeamRegistration { TeamId = teamId, WorkspaceRoot = normalized } }, options.StorageFileName)[0];
@@ -305,6 +322,13 @@ catch (UnauthorizedAccessException ex) { return Error("dependency_failed", ex.Me
 catch (TimeoutException ex) { return Error("onboarding_timeout", ex.Message, 503, true); }
 catch (Exception ex) { return Error("dependency_failed", ex.Message, 503, true); }
 }
+
+    private static IResult PendingClaimJson(string workspaceRoot, IEnumerable<object> candidates, string mode) =>
+        Json(new
+        {
+            error = new { code = "pending_claim", message = "workspace already has a team owned by another session; explicit claim is required", retryable = false },
+            pendingClaim = new { workspaceRoot, mode, candidates },
+        }, 409);
 
     private static async Task<IResult> ClaimWorkspaceTeamAsync(HttpContext ctx)
     {
