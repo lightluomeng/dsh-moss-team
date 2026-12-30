@@ -1,0 +1,11 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "neg-3",
+  "outcome": "continue",
+  "source": "orleans-authority",
+  "actions": [],
+  "effects": [],
+  "extensions": {
+    "overrideOutcome": "allow"
+  }
+}

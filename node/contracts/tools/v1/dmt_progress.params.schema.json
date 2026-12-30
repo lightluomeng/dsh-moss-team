@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_progress.params.schema.json",
+  "title": "dmt_progress params (field-level frozen S0)",
+  "description": "Member changes status/refs or appends reason",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Canonical task id (old field)",
+      "minLength": 1
+    },
+    "taskId": {
+      "type": "string",
+      "description": "Alias of id; x-alias=id",
+      "minLength": 1,
+      "x-alias": "id"
+    },
+    "field": {
+      "type": "string",
+      "enum": [
+        "status",
+        "refs",
+        "reason"
+      ]
+    },
+    "value": {
+      "type": [
+        "string",
+        "number",
+        "boolean",
+        "null",
+        "array",
+        "object"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "append"
+      ],
+      "description": "Only allowed for field=reason"
+    },
+    "forceEmptyRefs": {
+      "type": "boolean",
+      "deprecated": true
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "field",
+    "value"
+  ],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_progress",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)",
+  "anyOf": [
+    {
+      "required": [
+        "id"
+      ]
+    },
+    {
+      "required": [
+        "taskId"
+      ]
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "field": {
+            "const": "status"
+          }
+        },
+        "required": [
+          "field"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    }
+  ]
+}

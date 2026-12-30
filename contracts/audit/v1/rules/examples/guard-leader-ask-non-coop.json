@@ -1,0 +1,58 @@
+{
+  "ruleId": "guard-leader-ask-non-coop",
+  "ruleVersion": "1.0.0",
+  "title": "Leader must not ask tool in non-coop mode",
+  "scope": {
+    "factTypes": [
+      "ToolCallFact"
+    ]
+  },
+  "when": {
+    "all": [
+      {
+        "eventType": "ToolCallFact"
+      },
+      {
+        "compare": {
+          "field": "toolName",
+          "op": "eq",
+          "value": "ask_user_question"
+        }
+      },
+      {
+        "compare": {
+          "field": "role",
+          "op": "eq",
+          "value": "leader"
+        }
+      },
+      {
+        "compare": {
+          "field": "contextFlags.coop",
+          "op": "eq",
+          "value": false
+        }
+      }
+    ]
+  },
+  "emit": {
+    "severity": "medium",
+    "messageCode": "GUARD_LEADER_ASK_NON_COOP",
+    "templateId": "guard.leader.ask.noncoop",
+    "effect": "deny",
+    "params": {
+      "tool": "ask_user_question"
+    }
+  },
+  "fallback": {
+    "onMissingFields": "not_evaluated",
+    "onError": "fail_closed"
+  },
+  "shadow": true,
+  "enabled": false,
+  "limits": {
+    "maxDepth": 8,
+    "maxNodes": 32,
+    "maxFindingsPerEval": 5
+  }
+}

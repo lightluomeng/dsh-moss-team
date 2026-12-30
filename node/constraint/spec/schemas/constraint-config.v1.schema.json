@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:moss-team:m129.82.1:constraint-config:v1",
+  "title": "Moss Team constraint team configuration overrides v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocolVersion", "teamId", "configRevision", "ruleSetRevision", "overrides"],
+  "properties": {
+    "protocolVersion": { "const": "1.0" },
+    "teamId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "configRevision": { "type": "integer", "minimum": 1 },
+    "ruleSetRevision": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "overrides": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ruleId"],
+        "properties": {
+          "ruleId": { "type": "string", "minLength": 5, "maxLength": 96, "pattern": "^[a-z][a-z0-9-]{1,31}(\\.[a-z][a-z0-9-]{1,31})+$" },
+          "enabled": { "type": "boolean" },
+          "shadow": { "type": "boolean" },
+          "params": { "type": "object", "maxProperties": 64 }
+        }
+      }
+    }
+  }
+}

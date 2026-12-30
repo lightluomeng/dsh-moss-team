@@ -1,0 +1,37 @@
+{
+  "recordId": "rec-1",
+  "type": "DecisionRecord",
+  "schemaVersion": "1.0.0",
+  "decidedAtMs": 1766500000000,
+  "recordedAtMs": 1766500000010,
+  "decisionId": "dec-1",
+  "teamId": "team-demo",
+  "sessionId": "session-demo",
+  "toolCallId": "call-1",
+  "outcome": "continue",
+  "policyOutcome": "allow",
+  "authoritySeq": 77,
+  "leaderEpoch": 3,
+  "role": "member",
+  "commander": null,
+  "configRevision": "cfg-1",
+  "toolsRevision": "tools-v1",
+  "policyRevision": "pol-1",
+  "ruleSetRevision": "rules-1",
+  "contextFlags": {
+    "coop": false
+  },
+  "evidenceRefs": [
+    "rule:tool-allow"
+  ],
+  "reasonCode": "allowed",
+  "messageCode": "ALLOW",
+  "templateId": "decision.allow",
+  "typedParams": {
+    "tool": "dmt_summary"
+  },
+  "retryable": false,
+  "correlationId": "corr-demo",
+  "causationId": "cmd-demo",
+  "traceId": "trace-demo"
+}

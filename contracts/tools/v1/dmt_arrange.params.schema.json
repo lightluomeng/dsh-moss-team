@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_arrange.params.schema.json",
+  "title": "dmt_arrange params (field-level frozen S0)",
+  "description": "Bind task to a member or the leader and set inprocess. Any stage (development, review and later) accepts agent=leader / lead / leader-N (leader agent names and the bound leader member/session id); assigning to the leader returns wakeHint=null because the leader is not woken via send_message.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Canonical task id (old field)",
+      "minLength": 1
+    },
+    "taskId": {
+      "type": "string",
+      "description": "Alias of id; x-alias=id",
+      "minLength": 1,
+      "x-alias": "id"
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Agent to assign: a member/member-N name, or leader/lead/leader-N (the bound leader member or session id is also accepted). Leader assignment is allowed at every stage and never produces a send_message wakeHint."
+    },
+    "reason": {
+      "type": "string"
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "agent"
+  ],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_arrange",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)",
+  "anyOf": [
+    {
+      "required": [
+        "id"
+      ]
+    },
+    {
+      "required": [
+        "taskId"
+      ]
+    }
+  ]
+}

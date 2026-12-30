@@ -1,0 +1,542 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/rules/rule.schema.json",
+  "title": "Moss Team closed declarative rule AST (finite; no eval/IO/reflection)",
+  "description": "Closed recursive AST. Every operator object has additionalProperties:false; unknown keys (eval, Function, reflection, IO, dynamic paths) fail schema. Max depth 16, nodes 128, arrays bounded; missing fields -> not_evaluated + warning, never implicit allow for deny-capable guard.",
+  "type": "object",
+  "required": [
+    "ruleId",
+    "ruleVersion",
+    "scope",
+    "when",
+    "emit"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ruleId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,63}$"
+    },
+    "ruleVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "factTypes"
+      ],
+      "properties": {
+        "factTypes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "SessionFact",
+              "TurnFact",
+              "ToolCallFact",
+              "DecisionRecord",
+              "AuditFinding",
+              "BoardFact",
+              "TeamRosterFact",
+              "PatrolFact",
+              "DiscussionFact",
+              "AuthorityContextFact"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "when": {
+      "$ref": "#/$defs/Expr"
+    },
+    "window": {
+      "type": "object",
+      "properties": {
+        "select": {
+          "enum": [
+            "atMs",
+            "recordedAtMs",
+            "feedSeq"
+          ]
+        },
+        "ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "seqSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        }
+      },
+      "additionalProperties": false
+    },
+    "groupBy": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^(eventType|type|sourceKind|toolName|toolCategory|role|outcome|phase|actor\\.(kind|id|role)|teamId|sessionId|turnId|commandId|decisionId|policyOutcome|authoritySeq|leaderEpoch|contextFlags\\.[A-Za-z][A-Za-z0-9_]{0,40}|payload(\\.[A-Za-z][A-Za-z0-9_]{0,40}){1,4})$"
+      }
+    },
+    "emit": {
+      "type": "object",
+      "required": [
+        "severity",
+        "messageCode",
+        "templateId"
+      ],
+      "properties": {
+        "severity": {
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "messageCode": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$"
+        },
+        "templateId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]{2,63}$"
+        },
+        "effect": {
+          "enum": [
+            "deny",
+            "warn",
+            "remind",
+            "audit"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Const"
+          }
+        },
+        "cooldownMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        }
+      },
+      "additionalProperties": false
+    },
+    "fallback": {
+      "type": "object",
+      "properties": {
+        "onMissingFields": {
+          "enum": [
+            "not_evaluated",
+            "warn"
+          ]
+        },
+        "onError": {
+          "enum": [
+            "fail_closed",
+            "observe",
+            "audit_only"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "shadow": {
+      "type": "boolean"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "maxFactsPerWindow": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "maxDepth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "maxGroups": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "maxFindingsPerEval": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "maxNodes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "Expr": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/All"
+        },
+        {
+          "$ref": "#/$defs/Any"
+        },
+        {
+          "$ref": "#/$defs/Not"
+        },
+        {
+          "$ref": "#/$defs/Compare"
+        },
+        {
+          "$ref": "#/$defs/InSet"
+        },
+        {
+          "$ref": "#/$defs/Exists"
+        },
+        {
+          "$ref": "#/$defs/Count"
+        },
+        {
+          "$ref": "#/$defs/Aggregate"
+        },
+        {
+          "$ref": "#/$defs/Consecutive"
+        },
+        {
+          "$ref": "#/$defs/EventType"
+        }
+      ]
+    },
+    "Const": {
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 256
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Field": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^(eventType|type|sourceKind|toolName|toolCategory|role|outcome|phase|actor\\.(kind|id|role)|teamId|sessionId|turnId|commandId|decisionId|policyOutcome|authoritySeq|leaderEpoch|contextFlags\\.[A-Za-z][A-Za-z0-9_]{0,40}|payload(\\.[A-Za-z][A-Za-z0-9_]{0,40}){1,4})$"
+    },
+    "CompareOp": {
+      "enum": [
+        "eq",
+        "ne",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "contains",
+        "startsWith",
+        "endsWith",
+        "in"
+      ]
+    },
+    "All": {
+      "type": "object",
+      "required": [
+        "all"
+      ],
+      "properties": {
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/Expr"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Any": {
+      "type": "object",
+      "required": [
+        "any"
+      ],
+      "properties": {
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/Expr"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Not": {
+      "type": "object",
+      "required": [
+        "not"
+      ],
+      "properties": {
+        "not": {
+          "$ref": "#/$defs/Expr"
+        }
+      },
+      "additionalProperties": false
+    },
+    "EventType": {
+      "type": "object",
+      "required": [
+        "eventType"
+      ],
+      "properties": {
+        "eventType": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{1,63}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Compare": {
+      "type": "object",
+      "required": [
+        "compare"
+      ],
+      "properties": {
+        "compare": {
+          "type": "object",
+          "required": [
+            "field",
+            "op",
+            "value"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Field"
+            },
+            "op": {
+              "$ref": "#/$defs/CompareOp"
+            },
+            "value": {
+              "$ref": "#/$defs/Const"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "InSet": {
+      "type": "object",
+      "required": [
+        "inSet"
+      ],
+      "properties": {
+        "inSet": {
+          "type": "object",
+          "required": [
+            "field",
+            "values"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Field"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/Const"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Exists": {
+      "type": "object",
+      "required": [
+        "exists"
+      ],
+      "properties": {
+        "exists": {
+          "type": "object",
+          "required": [
+            "field"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Field"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Count": {
+      "type": "object",
+      "required": [
+        "count"
+      ],
+      "properties": {
+        "count": {
+          "type": "object",
+          "required": [
+            "op",
+            "value"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Field"
+            },
+            "where": {
+              "$ref": "#/$defs/Expr"
+            },
+            "op": {
+              "$ref": "#/$defs/CompareOp"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Aggregate": {
+      "type": "object",
+      "required": [
+        "aggregate"
+      ],
+      "properties": {
+        "aggregate": {
+          "type": "object",
+          "required": [
+            "fn",
+            "op",
+            "value"
+          ],
+          "properties": {
+            "fn": {
+              "enum": [
+                "count",
+                "sum",
+                "avg",
+                "min",
+                "max"
+              ]
+            },
+            "field": {
+              "$ref": "#/$defs/Field"
+            },
+            "groupBy": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/Field"
+              }
+            },
+            "op": {
+              "$ref": "#/$defs/CompareOp"
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Consecutive": {
+      "type": "object",
+      "required": [
+        "consecutive"
+      ],
+      "properties": {
+        "consecutive": {
+          "type": "object",
+          "required": [
+            "field",
+            "count"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Field"
+            },
+            "equals": {
+              "$ref": "#/$defs/Const"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 1000
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "x-moss-node-kind": "Expr",
+  "x-moss-limits": {
+    "maxDepth": 16,
+    "maxNodes": 128,
+    "maxArray": 100,
+    "maxString": 256
+  },
+  "x-moss-forbidden": [
+    "eval",
+    "Function",
+    "constructor",
+    "prototype",
+    "__proto__",
+    "reflection",
+    "dynamic-compile",
+    "arbitrary-code",
+    "IO",
+    "network",
+    "shell",
+    "raw-regex-backtracking"
+  ]
+}

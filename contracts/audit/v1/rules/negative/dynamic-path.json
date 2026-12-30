@@ -1,0 +1,21 @@
+{
+  "ruleId": "bad-path",
+  "ruleVersion": "1.0.0",
+  "scope": {
+    "factTypes": [
+      "ToolCallFact"
+    ]
+  },
+  "when": {
+    "compare": {
+      "field": "payload.__proto__.x",
+      "op": "eq",
+      "value": 1
+    }
+  },
+  "emit": {
+    "severity": "low",
+    "messageCode": "BAD",
+    "templateId": "bad.path"
+  }
+}

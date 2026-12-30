@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/member.renamed.schema.json",
+  "title": "TeamEvent payloadDelta member.renamed v1",
+  "description": "Member renamed",
+  "type": "object",
+  "required": [
+    "memberId",
+    "name",
+    "previousName"
+  ],
+  "properties": {
+    "memberId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "previousName": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "member.renamed",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

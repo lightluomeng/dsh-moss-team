@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_move.params.schema.json",
+  "title": "dmt_move params (field-level frozen S0)",
+  "description": "Move sibling before/after; exactly one of beforeId/afterId",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Canonical task id (old field)",
+      "minLength": 1
+    },
+    "taskId": {
+      "type": "string",
+      "description": "Alias of id; x-alias=id",
+      "minLength": 1,
+      "x-alias": "id"
+    },
+    "beforeId": {
+      "type": "string"
+    },
+    "afterId": {
+      "type": "string"
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_move",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)",
+  "anyOf": [
+    {
+      "required": [
+        "id"
+      ]
+    },
+    {
+      "required": [
+        "taskId"
+      ]
+    }
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "beforeId"
+      ]
+    },
+    {
+      "required": [
+        "afterId"
+      ]
+    }
+  ]
+}

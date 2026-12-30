@@ -1,0 +1,61 @@
+# ===== .NET / Orleans（仅 dotnet/） =====
+/dotnet/**/bin/
+/dotnet/**/obj/
+/dotnet/**/artifacts/
+/dotnet/**/TestResults/
+/dotnet/**/*.nupkg
+/dotnet/**/*.snupkg
+/dotnet/**/*.user
+/dotnet/**/*.suo
+.vs/
+
+# ===== Node / TypeScript（仅 node/） =====
+/node/**/node_modules/
+/node/**/dist/
+/node/**/build/
+/node/**/coverage/
+/node/**/.nyc_output/
+/node/**/.cache/
+/node/**/.vite/
+/node/**/.turbo/
+/node/**/.parcel-cache/
+/node/**/*.tsbuildinfo
+/node/**/npm-debug.log*
+/node/**/yarn-debug.log*
+/node/**/yarn-error.log*
+/node/**/pnpm-debug.log*
+/node/framework/
+/node/.tmp-host-publish/
+
+# ===== 本地运行数据 / SQLite / 构建临时 =====
+.temp/
+data/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.log
+
+# ===== 环境变量 / 密钥 / 证书 =====
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+
+# ===== IDE / OS =====
+.idea/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== local moss/preview runtime =====
+.moss-team/
+.preview/

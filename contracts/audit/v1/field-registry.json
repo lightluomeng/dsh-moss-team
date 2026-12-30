@@ -1,0 +1,1109 @@
+{
+  "schemaVersion": "1.0.0",
+  "contract": "moss-team/audit/v1/field-registry",
+  "policy": {
+    "default": "lightweight typed facts",
+    "localDiagnostics": "per-tool/field explicit local debug/audit may record necessary tool params/body/diagnostics or blob refs; local only; retention/rotation/redaction configurable; never external; not forbidden by schema",
+    "rawArgsDiagnostics": {
+      "kind": "optional-local-diagnostic",
+      "storage": "local only/redacted/retention configurable",
+      "external": false
+    }
+  },
+  "common": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "factId": {
+      "type": "string",
+      "format": "id"
+    },
+    "occurredAtMs": {
+      "type": "integer",
+      "unit": "unix-epoch-ms"
+    },
+    "recordedAtMs": {
+      "type": "integer",
+      "unit": "unix-epoch-ms"
+    },
+    "atMs": {
+      "type": "integer",
+      "unit": "unix-epoch-ms"
+    },
+    "feedSeq": {
+      "type": "integer",
+      "unit": "monotonic-i64",
+      "minimum": 1,
+      "notes": "DomainFact required; DomainFactDraft forbidden"
+    },
+    "eventId": {
+      "type": "string"
+    },
+    "actor": {
+      "type": "object"
+    },
+    "teamId": {
+      "type": "string"
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "traceId": {
+      "type": "string"
+    },
+    "correlationId": {
+      "type": "string"
+    },
+    "causationId": {
+      "type": "string"
+    },
+    "commandId": {
+      "type": "string"
+    },
+    "decisionId": {
+      "type": "string"
+    },
+    "toolCallId": {
+      "type": "string"
+    },
+    "sourceKind": {
+      "type": "string",
+      "enum": [
+        "user",
+        "schedule",
+        "agent-message",
+        "tool-result",
+        "system",
+        "resume",
+        "unknown"
+      ]
+    },
+    "selfIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": "anyOf"
+        }
+      },
+      "notes": "namespaced only; additionalProperties:false in schemas"
+    },
+    "rawArgsDiagnostics": {
+      "type": "object",
+      "optional": true,
+      "notes": "optional local diagnostic field; explicit per-tool/field whitelist or local debug/audit; local only, retention/redaction configurable, never external"
+    },
+    "localDiagnosticsRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "optional": true,
+      "notes": "optional local blob ref for raw body/diagnostics"
+    }
+  },
+  "types": {
+    "SessionFact": {
+      "required": [
+        "factId",
+        "type",
+        "schemaVersion",
+        "occurredAtMs",
+        "sessionId",
+        "preset",
+        "actorKind"
+      ],
+      "fields": {
+        "factId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "occurredAtMs": {
+          "type": "integer"
+        },
+        "recordedAtMs": {
+          "type": "integer"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "preset": {
+          "type": "string"
+        },
+        "actorKind": {
+          "type": "enum",
+          "enum": [
+            "teamSession",
+            "subagent",
+            "user",
+            "system",
+            "unknown"
+          ]
+        },
+        "startedAtMs": {
+          "type": "integer"
+        },
+        "endedAtMs": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        }
+      }
+    },
+    "TurnFact": {
+      "required": [
+        "factId",
+        "type",
+        "schemaVersion",
+        "occurredAtMs",
+        "sessionId",
+        "turnId",
+        "sourceKind",
+        "selfIds",
+        "actorKind"
+      ],
+      "fields": {
+        "factId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "occurredAtMs": {
+          "type": "integer"
+        },
+        "recordedAtMs": {
+          "type": "integer"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "turnId": {
+          "type": "string"
+        },
+        "selfIds": {
+          "type": "array"
+        },
+        "sourceKind": {
+          "type": "enum",
+          "enum": [
+            "user",
+            "schedule",
+            "agent-message",
+            "tool-result",
+            "system",
+            "resume",
+            "unknown"
+          ]
+        },
+        "actorKind": {
+          "type": "string"
+        },
+        "status": {
+          "type": "enum",
+          "enum": [
+            "started",
+            "completed",
+            "failed",
+            "aborted",
+            "unknown"
+          ]
+        },
+        "parentTurnId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        }
+      }
+    },
+    "ToolCallFact": {
+      "required": [
+        "factId",
+        "type",
+        "schemaVersion",
+        "occurredAtMs",
+        "sessionId",
+        "toolCallId",
+        "toolName",
+        "toolCategory",
+        "phase",
+        "outcome"
+      ],
+      "fields": {
+        "factId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "occurredAtMs": {
+          "type": "integer"
+        },
+        "recordedAtMs": {
+          "type": "integer"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "turnId": {
+          "type": "string"
+        },
+        "toolCallId": {
+          "type": "string"
+        },
+        "toolName": {
+          "type": "string"
+        },
+        "toolCategory": {
+          "type": "enum",
+          "enum": [
+            "dmt",
+            "host-builtin",
+            "host-coupled",
+            "subagent",
+            "ptc",
+            "direct",
+            "team-reply",
+            "shell",
+            "file",
+            "web",
+            "other",
+            "unknown"
+          ]
+        },
+        "phase": {
+          "type": "enum",
+          "enum": [
+            "pre-execute",
+            "post-execute",
+            "observed",
+            "unknown"
+          ]
+        },
+        "outcome": {
+          "type": "enum",
+          "enum": [
+            "allow",
+            "deny",
+            "error",
+            "warn",
+            "continue",
+            "not-executed",
+            "unknown"
+          ]
+        },
+        "decisionId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errorCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resultSizeBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "truncatedCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "enum",
+          "enum": [
+            "orleans-authority",
+            "fail-closed",
+            "observation-spool",
+            "unknown"
+          ]
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        }
+      }
+    },
+    "DecisionRecord": {
+      "required": [
+        "recordId",
+        "type",
+        "schemaVersion",
+        "decidedAtMs",
+        "decisionId",
+        "outcome",
+        "authoritySeq",
+        "leaderEpoch",
+        "evidenceRefs"
+      ],
+      "fields": {
+        "recordId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "decidedAtMs": {
+          "type": "integer"
+        },
+        "recordedAtMs": {
+          "type": "integer"
+        },
+        "decisionId": {
+          "type": "string"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "toolCallId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outcome": {
+          "type": "enum",
+          "enum": [
+            "continue",
+            "deny",
+            "error",
+            "warn",
+            "prompt"
+          ]
+        },
+        "policyOutcome": {
+          "type": "enum",
+          "enum": [
+            "allow",
+            "deny",
+            "error",
+            "warn",
+            "not-evaluated",
+            "fail-closed"
+          ]
+        },
+        "authoritySeq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "leaderEpoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "role": {
+          "type": "string"
+        },
+        "commander": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "configRevision": {
+          "type": "string"
+        },
+        "toolsRevision": {
+          "type": "string"
+        },
+        "policyRevision": {
+          "type": "string"
+        },
+        "ruleSetRevision": {
+          "type": "string"
+        },
+        "contextFlags": {
+          "type": "object"
+        },
+        "evidenceRefs": {
+          "type": "array"
+        },
+        "reasonCode": {
+          "type": "string"
+        },
+        "messageCode": {
+          "type": "string"
+        },
+        "templateId": {
+          "type": "string"
+        },
+        "typedParams": {
+          "type": "object"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        }
+      }
+    },
+    "AuditFinding": {
+      "required": [
+        "findingId",
+        "type",
+        "schemaVersion",
+        "occurredAtMs",
+        "ruleId",
+        "ruleVersion",
+        "severity",
+        "status",
+        "subject"
+      ],
+      "fields": {
+        "findingId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "occurredAtMs": {
+          "type": "integer"
+        },
+        "recordedAtMs": {
+          "type": "integer"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "ruleId": {
+          "type": "string"
+        },
+        "ruleVersion": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "enum",
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "status": {
+          "type": "enum",
+          "enum": [
+            "open",
+            "resolved",
+            "suppressed",
+            "not-evaluated"
+          ]
+        },
+        "subject": {
+          "type": "object"
+        },
+        "evidenceRefs": {
+          "type": "array"
+        },
+        "typedParams": {
+          "type": "object"
+        },
+        "messageCode": {
+          "type": "string"
+        },
+        "templateId": {
+          "type": "string"
+        },
+        "dedupeKey": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        }
+      }
+    },
+    "BoardFact": {
+      "required": [
+        "factId",
+        "type",
+        "schemaVersion",
+        "occurredAtMs",
+        "teamId",
+        "treeRev",
+        "workNodes",
+        "inconsistencies"
+      ],
+      "fields": {
+        "factId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "occurredAtMs": {
+          "type": "integer"
+        },
+        "recordedAtMs": {
+          "type": "integer"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "treeRev": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "workNodes": {
+          "type": "array"
+        },
+        "inconsistencies": {
+          "type": "array"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        }
+      }
+    },
+    "TeamRosterFact": {
+      "required": [
+        "factId",
+        "type",
+        "schemaVersion",
+        "occurredAtMs",
+        "teamId",
+        "available",
+        "members",
+        "runningNames"
+      ],
+      "fields": {
+        "factId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "occurredAtMs": {
+          "type": "integer"
+        },
+        "recordedAtMs": {
+          "type": "integer"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "members": {
+          "type": "array"
+        },
+        "runningNames": {
+          "type": "array"
+        }
+      }
+    },
+    "PatrolFact": {
+      "required": [
+        "factId",
+        "type",
+        "schemaVersion",
+        "occurredAtMs",
+        "teamId",
+        "want",
+        "own",
+        "ownPaused",
+        "boardOpen"
+      ],
+      "fields": {
+        "factId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "occurredAtMs": {
+          "type": "integer"
+        },
+        "recordedAtMs": {
+          "type": "integer"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "want": {
+          "type": "boolean"
+        },
+        "own": {
+          "type": "boolean"
+        },
+        "ownPaused": {
+          "type": "boolean"
+        },
+        "boardOpen": {
+          "type": "boolean"
+        }
+      }
+    },
+    "DiscussionFact": {
+      "required": [
+        "factId",
+        "type",
+        "schemaVersion",
+        "occurredAtMs",
+        "teamId",
+        "counts",
+        "pending",
+        "awaitingLeader"
+      ],
+      "fields": {
+        "factId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "occurredAtMs": {
+          "type": "integer",
+          "unit": "ms"
+        },
+        "observedAtMs": {
+          "type": "integer",
+          "unit": "ms"
+        },
+        "recordedAtMs": {
+          "type": "integer",
+          "unit": "ms"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasActiveRound": {
+          "type": "boolean"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "awaitingLeader": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "closed",
+            "archived"
+          ]
+        },
+        "counts": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "AuthorityContextFact": {
+      "required": [
+        "factId",
+        "type",
+        "schemaVersion",
+        "occurredAtMs",
+        "teamId",
+        "authoritySeq",
+        "leaderEpoch",
+        "role",
+        "configRevision",
+        "toolsRevision",
+        "policyRevision",
+        "ruleSetRevision",
+        "commander",
+        "coop"
+      ],
+      "fields": {
+        "factId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "occurredAtMs": {
+          "type": "integer"
+        },
+        "recordedAtMs": {
+          "type": "integer"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "authoritySeq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "leaderEpoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "role": {
+          "type": "string"
+        },
+        "configRevision": {
+          "type": "string"
+        },
+        "toolsRevision": {
+          "type": "string"
+        },
+        "policyRevision": {
+          "type": "string"
+        },
+        "ruleSetRevision": {
+          "type": "string"
+        },
+        "commander": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "coop": {
+          "type": "object"
+        },
+        "facets": {
+          "type": "object"
+        }
+      }
+    },
+    "DomainFactDraft": {
+      "required": [
+        "factId",
+        "type",
+        "schemaVersion",
+        "eventId",
+        "eventType",
+        "typeVersion",
+        "schemaVersionOfEvent",
+        "occurredAtMs",
+        "atMs",
+        "actor",
+        "commandId",
+        "payload"
+      ],
+      "fields": {
+        "factId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "eventType": {
+          "type": "string"
+        },
+        "typeVersion": {
+          "type": "string"
+        },
+        "schemaVersionOfEvent": {
+          "type": "string"
+        },
+        "occurredAtMs": {
+          "type": "integer"
+        },
+        "atMs": {
+          "type": "integer"
+        },
+        "recordedAtMs": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "actor": {
+          "type": "object"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "commandId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "payload": {
+          "type": "object"
+        }
+      }
+    },
+    "DomainFact": {
+      "required": [
+        "factId",
+        "type",
+        "schemaVersion",
+        "eventId",
+        "eventType",
+        "typeVersion",
+        "schemaVersionOfEvent",
+        "occurredAtMs",
+        "atMs",
+        "recordedAtMs",
+        "feedSeq",
+        "actor",
+        "commandId",
+        "payload"
+      ],
+      "fields": {
+        "factId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "object"
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "eventType": {
+          "type": "string"
+        },
+        "typeVersion": {
+          "type": "string"
+        },
+        "schemaVersionOfEvent": {
+          "type": "string"
+        },
+        "occurredAtMs": {
+          "type": "integer"
+        },
+        "atMs": {
+          "type": "integer"
+        },
+        "recordedAtMs": {
+          "type": "integer"
+        },
+        "feedSeq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "actor": {
+          "type": "object"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "commandId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "payload": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "optionalLocalDiagnostics": {
+    "fields": [
+      "rawArgsDiagnostics",
+      "localDiagnosticsRef",
+      "extensions"
+    ],
+    "allowedOnAllFacts": true,
+    "localOnly": true,
+    "external": false,
+    "retentionRedactionConfigurable": true
+  },
+  "domainEvents": {
+    "discussion.updated": {
+      "schemaRef": "audit/v1/domain-events/s2/discussion.updated.schema.json",
+      "required": [
+        "round",
+        "revision",
+        "totalCount",
+        "pendingCount",
+        "awaitingLeaderCount",
+        "status"
+      ],
+      "unitFields": {
+        "round": "count",
+        "revision": "revision",
+        "totalCount": "count",
+        "pendingCount": "count",
+        "awaitingLeaderCount": "count"
+      },
+      "fields": {
+        "round": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pendingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "awaitingLeaderCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "closed",
+            "archived"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "member.role.changed",
+  "payload": {
+    "memberId": "analyst-1",
+    "role": "analyst",
+    "previousRole": "member"
+  }
+}

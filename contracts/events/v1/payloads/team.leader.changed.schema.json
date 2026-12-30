@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/team.leader.changed.schema.json",
+  "title": "TeamEvent payloadDelta team.leader.changed v1",
+  "description": "Leader changed; old deliveries superseded",
+  "type": "object",
+  "required": [
+    "sessionId",
+    "epoch",
+    "previousEpoch",
+    "reasonPreview"
+  ],
+  "properties": {
+    "sessionId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "previousEpoch": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reasonPreview": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "team.leader.changed",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

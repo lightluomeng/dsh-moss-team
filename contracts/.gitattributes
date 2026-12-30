@@ -1,0 +1,13 @@
+# Byte-exact contract assets: never apply working-tree EOL conversion.
+* -text
+# Synthetic binary/test fixtures: keep exact bytes; no diff/merge normalization.
+*.sqlite binary
+*.sqlite-wal binary
+*.sqlite-shm binary
+*.log -text
+# Explicit LF for human-readable contract sources (no CRLF conversion on checkout).
+*.json text eol=lf
+*.md text eol=lf
+*.mjs text eol=lf
+*.jsonl text eol=lf
+*.txt text eol=lf

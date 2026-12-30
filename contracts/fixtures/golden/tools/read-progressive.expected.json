@@ -1,0 +1,54 @@
+{
+  "note": "Golden type list for read tools under o3 (not old full shapes): summary/list/detail/dmt_tree/dmt_events/dmt_content_read/discussion_read/archivable/board_maintain/export",
+  "readDefaultsChanged": true,
+  "oldFullCompat": false,
+  "requiredTypes": {
+    "summary": {
+      "overview": "object",
+      "counts": "object",
+      "treeDigest": "TreeDigest",
+      "taskCards": "TaskCard[] bounded",
+      "recentEvents": "EventPreview[] top-N",
+      "more": "{taskCardsNextCursor?,eventsCursor?,omittedCount?}"
+    },
+    "list": {
+      "items": "TaskCard[]",
+      "nextCursor": "string|null",
+      "truncated": "boolean",
+      "omittedCount": "int"
+    },
+    "detail": {
+      "core": "TaskCard+state",
+      "sections": "requested only",
+      "pagination": "per section cursor"
+    },
+    "tree": {
+      "nodes": "TaskCard/TreeDigest[]",
+      "depth": "1..8",
+      "nextCursor": "string|null",
+      "hasMore": "boolean"
+    },
+    "events": {
+      "items": "EventPreview[]",
+      "nextCursor": "string|null",
+      "hasMore": "boolean"
+    },
+    "content_read": {
+      "text": "string bounded",
+      "nextOffset": "int|null",
+      "truncated": "boolean",
+      "ref": "string"
+    }
+  },
+  "truncation": {
+    "explicit": true,
+    "noSilent": true,
+    "fields": [
+      "truncated",
+      "hasMore",
+      "nextCursor",
+      "omittedCount"
+    ]
+  },
+  "budgetPolicy": "generous feature-first; P0/P1 calibrate; no hard small caps that cut features"
+}

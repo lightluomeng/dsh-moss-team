@@ -1,0 +1,12 @@
+{
+  "type": "discussion.updated",
+  "payload": {
+    "round": 2,
+    "revision": 7,
+    "totalCount": 4,
+    "pendingCount": 1,
+    "awaitingLeaderCount": 1,
+    "status": "active",
+    "mode": "discussion"
+  }
+}

@@ -1,0 +1,44 @@
+* text=auto eol=lf
+*.exe binary
+*.dll binary
+*.pdb binary
+*.node binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.tar binary
+*.7z binary
+*.pdf binary
+*.sqlite binary
+*.sqlite3 binary
+*.db binary
+contracts/tools/v1/*.params.schema.json text eol=lf
+runtime-assets.manifest.json text eol=lf
+LICENSE text eol=lf
+package.json text eol=lf
+README.md text eol=lf
+adapter/*.js text eol=lf
+constraint/*.js text eol=lf
+constraint/builtins/*.js text eol=lf
+constraint/spec/**/*.json text eol=lf
+prompts/*.md text eol=lf
+ui/*.js text eol=lf
+ui/*.md text eol=lf
+client-gate-entry.js text eol=lf
+client-gate-plugin.js text eol=lf
+cordis.patch.yml text eol=lf
+HOST-CONFIG.md text eol=lf
+host/*.js text eol=lf
+host/*.mjs text eol=lf
+host/host-build.manifest.json text eol=lf
+host/win-x64/** binary

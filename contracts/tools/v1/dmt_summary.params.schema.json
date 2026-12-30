@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_summary.params.schema.json",
+  "title": "dmt_summary params (field-level frozen S0)",
+  "description": "Progressive leader overview: counts/focus/TreeDigest/TaskCard/recentEvents top-N",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "description": "Legacy alias: active/all/single or comma statuses",
+      "x-alias": "statuses"
+    },
+    "statuses": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "todo",
+          "inprocess",
+          "completed"
+        ]
+      }
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "activeOnly": {
+      "type": "boolean"
+    },
+    "archivedOnly": {
+      "type": "boolean"
+    },
+    "updateAfter": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "parentId": {
+      "type": "string"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unblockedWithinHours": {
+      "type": "number",
+      "minimum": 0,
+      "default": 24
+    },
+    "sinceLimit": {
+      "type": "integer",
+      "default": 5,
+      "minimum": 0,
+      "maximum": 20
+    },
+    "includeFocus": {
+      "type": "boolean",
+      "description": "Include bounded focus IDs; default false",
+      "default": false
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "leader",
+          "member",
+          "reviewer"
+        ]
+      }
+    },
+    "cardsLimit": {
+      "type": "integer",
+      "description": "Task cards cap; generous initial",
+      "default": 5,
+      "minimum": 0,
+      "maximum": 15
+    },
+    "recentEventsLimit": {
+      "type": "integer",
+      "default": 5,
+      "minimum": 0,
+      "maximum": 20
+    },
+    "rootsLimit": {
+      "type": "integer",
+      "description": "TreeDigest roots cap",
+      "default": 8,
+      "minimum": 0,
+      "maximum": 20
+    },
+    "since": {
+      "type": "string",
+      "description": "Baseline ISO time",
+      "format": "date-time"
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_summary",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "progressive read params; no old-full params compatibility",
+  "allOf": [
+    {
+      "not": {
+        "required": [
+          "activeOnly",
+          "archivedOnly"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "member.added",
+  "payload": {
+    "memberId": "member-1",
+    "name": "Member One",
+    "role": "member",
+    "status": "active"
+  }
+}

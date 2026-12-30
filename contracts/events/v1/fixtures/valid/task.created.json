@@ -1,0 +1,15 @@
+{
+  "type": "task.created",
+  "payload": {
+    "taskId": "m1.2",
+    "parentId": "m1",
+    "titleShort": "实现事件契约",
+    "kind": "analysis",
+    "order": 2,
+    "weight": 3,
+    "status": "todo",
+    "stage": null,
+    "flow": "common",
+    "owner": null
+  }
+}

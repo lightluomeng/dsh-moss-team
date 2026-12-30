@@ -1,0 +1,62 @@
+{
+  "protocolVersion": "1.0",
+  "engine": "moss-team/constraint-engine",
+  "requestId": "req-pre-0001",
+  "eventId": "evt-pre-0001",
+  "trigger": "tools/pre-execute",
+  "occurredAtMs": 1766500000000,
+  "seq": 1,
+  "scope": {
+    "teamId": "team-a",
+    "roleScope": "developer",
+    "rootSessionId": "s-root-1",
+    "parentSessionId": "s-leader-1",
+    "sessionId": "s-dev-1",
+    "agentId": "agent-dev-1",
+    "memberId": "m-dev-1",
+    "turnId": 7,
+    "turnRevision": 1
+  },
+  "identity": {
+    "kind": "member",
+    "roleScope": "developer",
+    "sessionId": "s-dev-1",
+    "agentId": "agent-dev-1",
+    "memberId": "m-dev-1",
+    "leaderEpoch": 3
+  },
+  "authority": {
+    "valid": true,
+    "authoritySeq": 77,
+    "leaderEpoch": 3,
+    "leaderMode": "normal",
+    "ruleSetRevision": "moss.builtin.v1.2026-12-26",
+    "ruleSetSourceHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "policyRevision": "policy-r7",
+    "configRevision": 4
+  },
+  "capabilities": {
+    "engineProtocolVersion": "1.0",
+    "host": "fake-dsh",
+    "hostRevision": "fake-rc4-1",
+    "supports": [
+      { "type": "moss.prompt.inject", "version": 1 },
+      { "type": "moss.notify.send", "version": 1 },
+      { "type": "moss.timer.sync", "version": 1 },
+      { "type": "moss.context.archive", "version": 1 },
+      { "type": "moss.context.pruneToolResults", "version": 1 },
+      { "type": "moss.context.compact", "version": 1 },
+      { "type": "moss.member.readyToRest", "version": 1 },
+      { "type": "moss.attach.suggestPaths", "version": 1 },
+      { "type": "moss.tool.restrict", "version": 1 }
+    ]
+  },
+  "toolCall": {
+    "callId": "call-0001",
+    "toolName": "dmt_create",
+    "args": { "title": "mock task", "weight": 0 }
+  },
+  "payload": {},
+  "projection": {},
+  "options": { "dryRun": false, "traceDetail": "full" }
+}

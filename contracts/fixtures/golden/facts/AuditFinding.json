@@ -1,0 +1,25 @@
+{
+  "findingId": "find-1",
+  "type": "AuditFinding",
+  "schemaVersion": "1.0.0",
+  "occurredAtMs": 1766500000000,
+  "recordedAtMs": 1766500000010,
+  "teamId": "team-demo",
+  "sessionId": "session-demo",
+  "ruleId": "tool-failure-window",
+  "ruleVersion": "1.0.0",
+  "severity": "high",
+  "status": "open",
+  "subject": {
+    "toolName": "dmt_summary"
+  },
+  "evidenceRefs": [
+    "fact:f-tool-1"
+  ],
+  "typedParams": {
+    "windowMs": 300000
+  },
+  "messageCode": "TOOL_FAILURE_WINDOW",
+  "templateId": "audit.tool.failure.window",
+  "dedupeKey": "tool-failure-window:session-demo:dmt_summary"
+}

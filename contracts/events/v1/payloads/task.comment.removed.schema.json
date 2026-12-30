@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/task.comment.removed.schema.json",
+  "title": "TeamEvent payloadDelta task.comment.removed v1",
+  "description": "Task comment removed; preview<=120 previous only, no body",
+  "type": "object",
+  "required": [
+    "commentId",
+    "authorRef",
+    "textPreview",
+    "textLength",
+    "textSha256",
+    "editedAt",
+    "removedBy"
+  ],
+  "properties": {
+    "commentId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "authorRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "textPreview": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "textLength": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "textSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "editedAt": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "removedBy": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "task.comment.removed",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

@@ -1,0 +1,7 @@
+{
+  "type": "board.node.created",
+  "payload": {
+    "taskId": "m1",
+    "titleShort": "x"
+  }
+}

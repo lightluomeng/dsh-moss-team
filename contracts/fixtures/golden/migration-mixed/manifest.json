@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1.0.0",
+  "fixture": "migration-mixed",
+  "synthetic": true,
+  "note": "Synthetic minimal sample only. Not copied from real user workspace; no secrets/user content. Old board is test input for detection/prompt/delete allowlist only; NO importer/fidelity/fixture freeze gate.",
+  "workspaceRoot": "workspace",
+  "allowlistExact": [
+    ".moss-team/tasks.jsonl",
+    ".moss-team/tasks.meta.json",
+    ".moss-team/tasks.archived.jsonl"
+  ],
+  "allowlistNotIncluded": [
+    ".moss-team/state/*",
+    ".moss-team/config/*",
+    ".moss-team/roster.json",
+    ".moss-team/logs/*",
+    ".moss-team/attachments/*",
+    ".moss-team/materials/*",
+    ".moss-team/tasks/*",
+    ".moss-team/*.sqlite*",
+    ".moss-team/backup/*",
+    "workspace root user files"
+  ],
+  "deleteRules": {
+    "recursive": false,
+    "followSymlink": false,
+    "followJunction": false,
+    "requireWorkspaceRootValidation": true,
+    "canonicalizePaths": true,
+    "confirmationListsOnlyAllowlist": true,
+    "confirmationFields": [
+      "path",
+      "type",
+      "size"
+    ],
+    "idempotent": true,
+    "onFailure": "show per-file reason, list remaining, retryable; already deleted treated success"
+  },
+  "expectedDetection": {
+    "legacyDetected": true,
+    "incompleteCount": 1,
+    "countExplanation": "tasks.jsonl has 1 non-completed active task; archived file not counted as active incomplete",
+    "allowedFiles": [
+      {
+        "path": ".moss-team/tasks.jsonl",
+        "type": "legacy-jsonl",
+        "size": 217,
+        "sha256": "0322de581d33c69cc1b6fd901192a5038da97e4e0da9475e2013354eb89c62af"
+      },
+      {
+        "path": ".moss-team/tasks.meta.json",
+        "type": "legacy-meta-json",
+        "size": 90,
+        "sha256": "cd312cf8d629511bd978ff2423888e097ead5e4284dbdea40b16a63cd5486ef1"
+      },
+      {
+        "path": ".moss-team/tasks.archived.jsonl",
+        "type": "legacy-jsonl",
+        "size": 87,
+        "sha256": "a0222edf82a830dddfb1c95b24d9a756a656cab726cafba9d093fc64661b0b66"
+      }
+    ]
+  },
+  "expectedPrompt": "检测到 .moss-team 下存在旧格式任务数据（1 个未完成任务）。建议使用任务工具将未完成任务重新创建到新任务板；旧数据不会被自动导入。",
+  "sendRules": {
+    "confirmedByUser": true,
+    "changesBoard": false,
+    "autoExecute": false,
+    "sender": "user-or-system-suggestion",
+    "hostInterface": "trusted DSH host interface",
+    "dedupeRecord": "promptedAt/noticeId; explicit manual resend allowed"
+  },
+  "protectedFiles": [
+    {
+      "path": ".moss-team/dsh-moss-team.sqlite",
+      "sha256": "cb73dc742999c5dfe6331576dfa9e7756b1eb5b8f534a741839562b5e13cb82f",
+      "size": 51,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": ".moss-team/dsh-moss-team.sqlite-wal",
+      "sha256": "a00eced3c04a965143808a6b036f8273f6f12b7834456656a0642a5154a812d4",
+      "size": 25,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": ".moss-team/dsh-moss-team.sqlite-shm",
+      "sha256": "7f0151114581033efc37c582a29670d65648845289450fd20bdba5e65a84fdf3",
+      "size": 25,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": ".moss-team/state/old-state.json",
+      "sha256": "dc18e8583ebb1a7cc502bcc80ca430162d414112b1a21001c9d10412d4029ad2",
+      "size": 61,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": ".moss-team/config/team-config.json",
+      "sha256": "284289d1d41cd4402d3722b77796f2f476b842f946fcebf4b155174d53021608",
+      "size": 49,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": ".moss-team/roster.json",
+      "sha256": "756d255f4e0b7c1a86df4a112430404140ad60e6f825dc3896139e6404a001bb",
+      "size": 37,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": ".moss-team/logs/perf.log",
+      "sha256": "c8ac113fb322f964b880aad8e072fc53b039e0f29eea97533d5f23079b21212a",
+      "size": 19,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": ".moss-team/attachments/att-1.bin",
+      "sha256": "ee1939ca0f55437478a864621c179b40e6c366ee8c0672944f2b1c888a2f2e2d",
+      "size": 27,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": ".moss-team/materials/notes.md",
+      "sha256": "1589ff0261cb1bf8790c5f292011bdb626c28f0a42d0b748dcdcd1124db5df39",
+      "size": 53,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": ".moss-team/tasks/m0/report.md",
+      "sha256": "3c013d416d988b2f4bc011934e326823f881cde675af84b1ab4ff671c6227414",
+      "size": 37,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": ".moss-team/backup/tasks.jsonl.bak",
+      "sha256": "9a3257acbb7e2cd337932a7dab005f50eef2739dee95fe16d900d6c9e8633b91",
+      "size": 66,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": ".moss-team/user-note.txt",
+      "sha256": "9dd5ae59d0462ef26d7f301759546c50e6011ba354e2dbdaa15d4ddd995abd56",
+      "size": 53,
+      "reason": "not in allowlist; must remain byte-identical"
+    },
+    {
+      "path": "user-note.txt",
+      "sha256": "9dd5ae59d0462ef26d7f301759546c50e6011ba354e2dbdaa15d4ddd995abd56",
+      "size": 53,
+      "reason": "workspace-root user file; never delete"
+    }
+  ]
+}

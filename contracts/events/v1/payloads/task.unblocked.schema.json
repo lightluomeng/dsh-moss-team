@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/task.unblocked.schema.json",
+  "title": "TeamEvent payloadDelta task.unblocked v1",
+  "description": "Task unblocked",
+  "type": "object",
+  "required": [
+    "taskId",
+    "status",
+    "reasonPreview",
+    "ref"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "todo",
+        "inprocess",
+        "completed"
+      ]
+    },
+    "reasonPreview": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "task.unblocked",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

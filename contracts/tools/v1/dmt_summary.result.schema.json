@@ -1,0 +1,470 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_summary.result.schema.json",
+  "title": "dmt_summary result (field-level frozen S0)",
+  "description": "dmt_summary typed result envelope (data=changed-to-progressive)",
+  "type": "object",
+  "required": [
+    "ok",
+    "data"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Data"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "$ref": "common.defs.schema.json#/$defs/Error"
+    },
+    "page": {
+      "$ref": "common.defs.schema.json#/$defs/Page"
+    },
+    "hints": {
+      "type": "array",
+      "items": {
+        "$ref": "common.defs.schema.json#/$defs/Hint"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "common.defs.schema.json#/$defs/Warning"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/Data"
+          },
+          "error": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": false
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "Data": {
+      "type": "object",
+      "properties": {
+        "counts": {
+          "type": "object",
+          "properties": {
+            "todo": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inprocess": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "completed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "archived": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "todo",
+            "inprocess",
+            "completed",
+            "archived",
+            "total"
+          ],
+          "additionalProperties": false
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "live": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "removed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "completed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "active": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "containers": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "rows",
+            "live",
+            "removed",
+            "completed",
+            "active",
+            "containers"
+          ],
+          "additionalProperties": false
+        },
+        "work": {
+          "type": "object",
+          "properties": {
+            "inprocess": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "inprocess"
+          ],
+          "additionalProperties": false
+        },
+        "container": {
+          "type": "object",
+          "properties": {
+            "open": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "closed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "empty": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "open",
+            "closed",
+            "empty"
+          ],
+          "additionalProperties": false
+        },
+        "leaf": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "open": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unownedOpen": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "total",
+            "open"
+          ],
+          "additionalProperties": false
+        },
+        "aggregate": {
+          "type": "object",
+          "properties": {
+            "inProgress": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pendingReview": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "blocked": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "processed": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "inProgress",
+            "pendingReview",
+            "blocked",
+            "processed"
+          ],
+          "additionalProperties": false
+        },
+        "focus": {
+          "type": "object",
+          "properties": {
+            "needMe": {
+              "type": "array",
+              "items": {
+                "$ref": "common.defs.schema.json#/$defs/TaskCard"
+              }
+            },
+            "needUser": {
+              "type": "array",
+              "items": {
+                "$ref": "common.defs.schema.json#/$defs/TaskCard"
+              }
+            },
+            "ready": {
+              "type": "array",
+              "items": {
+                "$ref": "common.defs.schema.json#/$defs/TaskCard"
+              }
+            },
+            "waiting": {
+              "type": "array",
+              "items": {
+                "$ref": "common.defs.schema.json#/$defs/TaskCard"
+              }
+            },
+            "orphan": {
+              "type": "array",
+              "items": {
+                "$ref": "common.defs.schema.json#/$defs/TaskCard"
+              }
+            },
+            "blockedNoOwner": {
+              "type": "array",
+              "items": {
+                "$ref": "common.defs.schema.json#/$defs/TaskCard"
+              }
+            },
+            "stale": {
+              "type": "array",
+              "items": {
+                "$ref": "common.defs.schema.json#/$defs/TaskCard"
+              }
+            },
+            "justUnblocked": {
+              "type": "array",
+              "items": {
+                "$ref": "common.defs.schema.json#/$defs/TaskCard"
+              }
+            },
+            "mismatch": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "executor": {
+                    "type": "string"
+                  },
+                  "membersAvailable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "executor",
+                  "membersAvailable"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "unboarded": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "who": {
+                    "type": "string"
+                  },
+                  "lastDone": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "who"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "needMe",
+            "needUser",
+            "ready",
+            "waiting",
+            "orphan",
+            "blockedNoOwner",
+            "stale",
+            "justUnblocked",
+            "mismatch",
+            "unboarded"
+          ],
+          "additionalProperties": false
+        },
+        "treeDigest": {
+          "$ref": "common.defs.schema.json#/$defs/TreeDigest"
+        },
+        "taskCards": {
+          "type": "array",
+          "items": {
+            "$ref": "common.defs.schema.json#/$defs/TaskCard"
+          },
+          "description": "Top-N TaskCards; bounded",
+          "maxItems": 15
+        },
+        "recentEvents": {
+          "type": "array",
+          "items": {
+            "$ref": "common.defs.schema.json#/$defs/RecentEvent"
+          },
+          "description": "Top-N recent panel-visible events"
+        },
+        "more": {
+          "type": "object",
+          "properties": {
+            "taskCardsNextCursor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "eventsCursor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "omittedCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "hasMore": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "omittedCount"
+          ],
+          "additionalProperties": false
+        },
+        "nextAction": {
+          "type": "string"
+        },
+        "since": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sinceSource": {
+          "type": "string",
+          "enum": [
+            "turn-end",
+            "last-summary",
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "counts",
+        "focus",
+        "treeDigest",
+        "taskCards",
+        "recentEvents",
+        "more"
+      ],
+      "description": "Progressive summary; no full tree/events/bodies",
+      "additionalProperties": false
+    }
+  },
+  "x-moss-tool": "dmt_summary",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-result-shape": "changed-to-progressive"
+}

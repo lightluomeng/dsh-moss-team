@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_report_bug.params.schema.json",
+  "title": "dmt_report_bug params (field-level frozen S0)",
+  "description": "Report plugin defect",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "detail": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "sourceKey": {
+      "type": "string"
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "title",
+    "detail"
+  ],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_report_bug",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)"
+}

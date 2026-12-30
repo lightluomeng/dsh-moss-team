@@ -1,0 +1,45 @@
+{
+  "request": {
+    "protocolVersion": "1.0",
+    "requestId": "req-3",
+    "hookName": "tools/pre-execute",
+    "hook": "pre-execute",
+    "session": {
+      "sessionId": "session-demo",
+      "trustedTeamBinding": {
+        "teamId": "team-demo",
+        "role": "member"
+      }
+    },
+    "toolCall": {
+      "callId": "call-3",
+      "toolName": "dmt_summary",
+      "args": {}
+    },
+    "occurredAtMs": 1766500000000,
+    "seq": 3
+  },
+  "simulatedFailure": "orleans_unreachable",
+  "expectedResponse": {
+    "protocolVersion": "1.0",
+    "requestId": "req-3",
+    "outcome": "error",
+    "source": "fail-closed",
+    "error": {
+      "kind": "non-policy-error",
+      "code": "authority_unreachable",
+      "retryable": true
+    },
+    "actions": [],
+    "effects": [],
+    "extensions": {}
+  },
+  "expectations": {
+    "notDeny": true,
+    "notAllow": true,
+    "policyDecisionRecord": false,
+    "toolExecuted": false,
+    "localAllow": false
+  },
+  "note": "No local allow/LKG; no fake deny; Node only forwards error/retryable."
+}

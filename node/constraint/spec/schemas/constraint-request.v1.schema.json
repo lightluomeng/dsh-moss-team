@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:moss-team:m129.82.1:constraint-request:v1",
+  "title": "Moss Team constraint engine canonical request v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocolVersion", "requestId", "eventId", "trigger", "occurredAtMs", "seq", "scope", "identity", "authority", "capabilities", "payload", "projection"],
+  "properties": {
+    "protocolVersion": { "const": "1.0" },
+    "engine": { "const": "moss-team/constraint-engine" },
+    "requestId": { "$ref": "#/$defs/Id" },
+    "eventId": { "$ref": "#/$defs/Id" },
+    "trigger": { "$ref": "#/$defs/Trigger" },
+    "occurredAtMs": { "type": "integer", "minimum": 0 },
+    "seq": { "type": "integer", "minimum": 1 },
+    "scope": { "$ref": "#/$defs/Scope" },
+    "identity": { "$ref": "#/$defs/Identity" },
+    "authority": { "$ref": "#/$defs/Authority" },
+    "capabilities": { "$ref": "#/$defs/Capabilities" },
+    "toolCall": { "$ref": "#/$defs/ToolCall" },
+    "transport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["http-hook", "internal", "mock"] },
+        "hookName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "deadlineMs": { "type": "integer", "minimum": 1, "maximum": 30000 }
+      }
+    },
+    "payload": { "type": "object", "maxProperties": 64 },
+    "projection": { "$ref": "#/$defs/Projection" },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dryRun": { "type": "boolean" },
+        "traceDetail": { "enum": ["none", "summary", "full"] }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": { "pattern": "^x-[a-z0-9-]+$" },
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "trigger": { "enum": ["tools/pre-execute", "tools/post-execute"] } }, "required": ["trigger"] },
+      "then": { "required": ["toolCall"] }
+    }
+  ],
+  "$defs": {
+    "Id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "Trigger": { "type": "string", "minLength": 3, "maxLength": 96, "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$" },
+    "RoleScope": { "enum": ["leader", "developer", "analyst", "reviewer", "system"] },
+    "Scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["teamId", "roleScope", "rootSessionId", "parentSessionId", "sessionId", "agentId", "memberId", "turnId", "turnRevision"],
+      "properties": {
+        "teamId": { "$ref": "#/$defs/Id" },
+        "roleScope": { "$ref": "#/$defs/RoleScope" },
+        "rootSessionId": { "$ref": "#/$defs/Id" },
+        "parentSessionId": { "oneOf": [{ "$ref": "#/$defs/Id" }, { "type": "null" }] },
+        "sessionId": { "$ref": "#/$defs/Id" },
+        "agentId": { "$ref": "#/$defs/Id" },
+        "memberId": { "oneOf": [{ "$ref": "#/$defs/Id" }, { "type": "null" }] },
+        "turnId": { "type": "integer", "minimum": 0 },
+        "turnRevision": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "roleScope", "sessionId", "agentId", "memberId", "leaderEpoch"],
+      "properties": {
+        "kind": { "enum": ["leader", "member", "subagent", "member-message", "timer", "system"] },
+        "roleScope": { "$ref": "#/$defs/RoleScope" },
+        "sessionId": { "$ref": "#/$defs/Id" },
+        "agentId": { "$ref": "#/$defs/Id" },
+        "memberId": { "oneOf": [{ "$ref": "#/$defs/Id" }, { "type": "null" }] },
+        "leaderEpoch": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid", "authoritySeq", "leaderEpoch", "leaderMode", "ruleSetRevision", "ruleSetSourceHash", "policyRevision", "configRevision"],
+      "properties": {
+        "valid": { "type": "boolean" },
+        "authoritySeq": { "type": "integer", "minimum": 0 },
+        "leaderEpoch": { "type": "integer", "minimum": 0 },
+        "leaderMode": { "enum": ["normal", "commander", "hero"] },
+        "ruleSetRevision": { "$ref": "#/$defs/Revision" },
+        "ruleSetSourceHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "policyRevision": { "$ref": "#/$defs/Revision" },
+        "configRevision": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Revision": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:+-]*$" },
+    "Capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engineProtocolVersion", "supports"],
+      "properties": {
+        "engineProtocolVersion": { "const": "1.0" },
+        "host": { "type": "string", "maxLength": 80 },
+        "hostRevision": { "type": "string", "maxLength": 80 },
+        "supports": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "version"],
+            "properties": {
+              "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-zA-Z0-9-]*)+$" },
+              "version": { "type": "integer", "minimum": 1, "maximum": 1000 }
+            }
+          }
+        }
+      }
+    },
+    "ToolCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["callId", "toolName", "args"],
+      "properties": {
+        "callId": { "$ref": "#/$defs/Id" },
+        "toolName": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "args": { "type": "object", "maxProperties": 256 }
+      }
+    },
+    "Projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timer": { "type": "object" },
+        "timerSync": { "type": "object" },
+        "board": { "type": "object" },
+        "turn": { "type": "object" },
+        "member": { "type": "object" },
+        "context": { "type": "object" },
+        "discussion": { "type": "object" },
+        "roster": { "type": "object" },
+        "attachments": { "type": "object" },
+        "coop": { "type": "object" },
+        "history": { "type": "object" }
+      }
+    }
+  }
+}

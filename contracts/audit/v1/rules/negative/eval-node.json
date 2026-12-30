@@ -1,0 +1,17 @@
+{
+  "ruleId": "bad-eval",
+  "ruleVersion": "1.0.0",
+  "scope": {
+    "factTypes": [
+      "ToolCallFact"
+    ]
+  },
+  "when": {
+    "eval": "1+1"
+  },
+  "emit": {
+    "severity": "low",
+    "messageCode": "BAD",
+    "templateId": "bad.eval"
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "cases": [
+    {
+      "name": "too-many-tags",
+      "schema": "AttachmentWriteRequest",
+      "value": {
+        "operation": "complete",
+        "taskId": "m0",
+        "name": "report.md",
+        "mime": "text/markdown",
+        "size": 12,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tags": [
+          "t0",
+          "t1",
+          "t2",
+          "t3",
+          "t4",
+          "t5",
+          "t6",
+          "t7",
+          "t8"
+        ],
+        "allowNewTags": true
+      }
+    },
+    {
+      "name": "tag-too-long-33-codepoints",
+      "schema": "AttachmentWriteRequest",
+      "value": {
+        "operation": "complete",
+        "taskId": "m0",
+        "name": "report.md",
+        "mime": "text/markdown",
+        "size": 12,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tags": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ],
+        "allowNewTags": true
+      }
+    },
+    {
+      "name": "invalid-operation",
+      "schema": "AttachmentWriteRequest",
+      "value": {
+        "operation": "copy",
+        "taskId": "m0",
+        "name": "report.md",
+        "mime": "text/markdown",
+        "size": 12,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tags": [
+          "review",
+          "docs"
+        ],
+        "allowNewTags": true
+      }
+    },
+    {
+      "name": "unknown-extra-field",
+      "schema": "AttachmentWriteRequest",
+      "value": {
+        "operation": "complete",
+        "taskId": "m0",
+        "name": "report.md",
+        "mime": "text/markdown",
+        "size": 12,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tags": [
+          "review",
+          "docs"
+        ],
+        "allowNewTags": true,
+        "legacyRoute": true
+      }
+    },
+    {
+      "name": "response-more-than-8-tags",
+      "schema": "AttachmentMeta",
+      "value": {
+        "attachmentId": "att-demo",
+        "taskId": "m0",
+        "name": "report.md",
+        "mime": "text/markdown",
+        "size": 12,
+        "version": 2,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tags": [
+          {
+            "tagId": "t0",
+            "label": "t0"
+          },
+          {
+            "tagId": "t1",
+            "label": "t1"
+          },
+          {
+            "tagId": "t2",
+            "label": "t2"
+          },
+          {
+            "tagId": "t3",
+            "label": "t3"
+          },
+          {
+            "tagId": "t4",
+            "label": "t4"
+          },
+          {
+            "tagId": "t5",
+            "label": "t5"
+          },
+          {
+            "tagId": "t6",
+            "label": "t6"
+          },
+          {
+            "tagId": "t7",
+            "label": "t7"
+          },
+          {
+            "tagId": "t8",
+            "label": "t8"
+          }
+        ],
+        "status": "ready",
+        "createdAt": "2026-12-24T18:00:00+08:00",
+        "updatedAt": "2026-12-24T18:00:00+08:00"
+      }
+    },
+    {
+      "name": "response-tag-33",
+      "schema": "AttachmentMeta",
+      "value": {
+        "attachmentId": "att-demo",
+        "taskId": "m0",
+        "name": "report.md",
+        "mime": "text/markdown",
+        "size": 12,
+        "version": 2,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tags": [
+          {
+            "tagId": "x",
+            "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        ],
+        "status": "ready",
+        "createdAt": "2026-12-24T18:00:00+08:00",
+        "updatedAt": "2026-12-24T18:00:00+08:00"
+      }
+    },
+    {
+      "name": "patch-more-than-8",
+      "schema": "AttachmentTagsPatchRequest",
+      "value": {
+        "expectedVersion": 1,
+        "tags": [
+          "t0",
+          "t1",
+          "t2",
+          "t3",
+          "t4",
+          "t5",
+          "t6",
+          "t7",
+          "t8"
+        ]
+      }
+    },
+    {
+      "name": "error-unknown-code",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "legacy_migration_required",
+          "http": 422,
+          "message": "old route"
+        }
+      }
+    }
+  ]
+}

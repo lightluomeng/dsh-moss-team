@@ -1,0 +1,15 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "neg-6",
+  "outcome": "deny",
+  "source": "orleans-authority",
+  "reasonCode": "x",
+  "actions": [
+    {
+      "kind": "injectContext",
+      "content": "override allow"
+    }
+  ],
+  "effects": [],
+  "extensions": {}
+}

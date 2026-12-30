@@ -1,0 +1,18 @@
+{
+  "factId": "f-roster-1",
+  "type": "TeamRosterFact",
+  "schemaVersion": "1.0.0",
+  "occurredAtMs": 1766500000000,
+  "recordedAtMs": 1766500000010,
+  "teamId": "team-demo",
+  "available": true,
+  "members": [
+    {
+      "name": "developer-1",
+      "role": "member"
+    }
+  ],
+  "runningNames": [
+    "developer-1"
+  ]
+}

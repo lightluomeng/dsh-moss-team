@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:moss-team:m129.82.1:constraint-result:v1",
+  "title": "Moss Team constraint engine result v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocolVersion", "requestId", "outcome", "source", "matched", "skipped", "actions", "warnings", "trace", "replayed"],
+  "properties": {
+    "protocolVersion": { "const": "1.0" },
+    "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "outcome": { "enum": ["continue", "deny", "prompt", "warn", "error"] },
+    "source": { "enum": ["engine", "cache-replay", "dry-run", "fail-closed"] },
+    "replayed": { "type": "boolean" },
+    "matched": { "type": "array", "maxItems": 100, "uniqueItems": true, "items": { "type": "string", "minLength": 5, "maxLength": 96 } },
+    "skipped": { "type": "array", "maxItems": 1000, "items": { "$ref": "#/$defs/Skipped" } },
+    "actions": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/ActionResult" } },
+    "warnings": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/Warning" } },
+    "error": { "$ref": "#/$defs/Error" },
+    "trace": { "$ref": "#/$defs/Trace" },
+    "extensions": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": { "pattern": "^x-[a-z0-9-]+$" },
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "outcome": { "const": "error" } }, "required": ["outcome"] }, "then": { "required": ["error"] } },
+    { "if": { "properties": { "source": { "const": "dry-run" } }, "required": ["source"] }, "then": { "properties": { "actions": { "items": { "properties": { "status": { "const": "planned" } } } } } } }
+  ],
+  "$defs": {
+    "Skipped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "reason"],
+      "properties": {
+        "ruleId": { "type": "string", "minLength": 5, "maxLength": 96 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "remainingMs": { "type": "integer", "minimum": 0 },
+        "remainingTurns": { "type": "integer", "minimum": 0 },
+        "missing": { "type": "array", "maxItems": 32, "items": { "type": "string", "maxLength": 128 } }
+      }
+    },
+    "ActionResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "ruleVersion", "actionId", "type", "version", "params", "idempotencyKey", "status", "attempts"],
+      "properties": {
+        "ruleId": { "type": "string", "minLength": 5, "maxLength": 96 },
+        "ruleVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "actionId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-zA-Z0-9-]*)+$" },
+        "version": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "params": { "type": "object", "maxProperties": 64 },
+        "idempotencyKey": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "status": { "enum": ["planned", "applied", "noop", "replayed", "skipped", "failed", "timeout", "unsupported"] },
+        "receiptId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "originalReceiptId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "attempts": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "reasonCode": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "retryable": { "type": "boolean" },
+        "atMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$" },
+        "ruleId": { "type": "string", "maxLength": 96 },
+        "actionId": { "type": "string", "maxLength": 64 },
+        "message": { "type": "string", "maxLength": 300 },
+        "details": { "type": "object", "maxProperties": 32 }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "retryable", "source"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$" },
+        "message": { "type": "string", "maxLength": 300 },
+        "retryable": { "type": "boolean" },
+        "source": { "enum": ["fail-closed", "engine"] },
+        "details": { "type": "object", "maxProperties": 32 }
+      }
+    },
+    "Evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "op", "ok"],
+      "properties": {
+        "field": { "type": "string", "minLength": 3, "maxLength": 256 },
+        "op": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "expected": {},
+        "actual": {},
+        "ok": { "type": "boolean" },
+        "missing": { "type": "boolean" },
+        "missingReason": { "type": "string", "maxLength": 96 }
+      }
+    },
+    "Throttle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "key"],
+      "properties": {
+        "decision": { "enum": ["allowed", "suppressed_cooldown", "suppressed_dedupe"] },
+        "key": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "remainingMs": { "type": "integer", "minimum": 0 },
+        "remainingTurns": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "RuleTrace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "ruleVersion", "status", "evidence"],
+      "properties": {
+        "ruleId": { "type": "string", "minLength": 5, "maxLength": 96 },
+        "ruleVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "status": { "enum": ["matched", "not_matched", "skipped", "error", "shadow_matched"] },
+        "priority": { "type": "integer" },
+        "disposition": { "enum": ["continue", "warn", "prompt", "deny"] },
+        "severity": { "enum": ["info", "low", "medium", "high", "critical"] },
+        "reasonCode": { "type": "string", "maxLength": 64 },
+        "autoExecutable": { "type": "boolean" },
+        "shadow": { "type": "boolean" },
+        "actionIds": { "type": "array", "maxItems": 32, "items": { "type": "string", "maxLength": 64 } },
+        "evidence": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/Evidence" } },
+        "throttle": { "$ref": "#/$defs/Throttle" },
+        "reason": { "type": "string", "maxLength": 96 }
+      }
+    },
+    "Trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trigger", "scopeKey", "ruleSetRevision", "ruleSetSourceHash", "configRevision", "authoritySeq", "leaderEpoch", "evaluatedCount", "selectedRuleIds", "rules", "decision"],
+      "properties": {
+        "trigger": { "type": "string", "minLength": 3, "maxLength": 96 },
+        "scopeKey": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ruleSetRevision": { "oneOf": [{ "type": "string", "maxLength": 128 }, { "type": "null" }] },
+        "ruleSetSourceHash": { "oneOf": [{ "type": "string", "maxLength": 71 }, { "type": "null" }] },
+        "configRevision": { "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }] },
+        "authoritySeq": { "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }] },
+        "leaderEpoch": { "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }] },
+        "evaluatedCount": { "type": "integer", "minimum": 0 },
+        "selectedRuleIds": { "type": "array", "maxItems": 256, "uniqueItems": true, "items": { "type": "string", "maxLength": 96 } },
+        "rules": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/RuleTrace" } },
+        "decision": { "enum": ["executed", "dry-run", "replayed", "rejected"] }
+      }
+    }
+  }
+}

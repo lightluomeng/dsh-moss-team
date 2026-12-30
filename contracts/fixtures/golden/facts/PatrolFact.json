@@ -1,0 +1,12 @@
+{
+  "factId": "f-patrol-1",
+  "type": "PatrolFact",
+  "schemaVersion": "1.0.0",
+  "occurredAtMs": 1766500000000,
+  "recordedAtMs": 1766500000010,
+  "teamId": "team-demo",
+  "want": true,
+  "own": true,
+  "ownPaused": false,
+  "boardOpen": true
+}

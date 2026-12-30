@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/task.delay.cleared.schema.json",
+  "title": "TeamEvent payloadDelta task.delay.cleared v1",
+  "description": "Task delay cleared",
+  "type": "object",
+  "required": [
+    "taskId",
+    "previous",
+    "reasonPreview"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reasonPreview": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "task.delay.cleared",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

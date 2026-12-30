@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_block.params.schema.json",
+  "title": "dmt_block params (field-level frozen S0)",
+  "description": "Block task with reason/waitFor/preTask",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Canonical task id (old field)",
+      "minLength": 1
+    },
+    "taskId": {
+      "type": "string",
+      "description": "Alias of id; x-alias=id",
+      "minLength": 1,
+      "x-alias": "id"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "waitFor": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "user",
+          "leader",
+          "member"
+        ]
+      }
+    },
+    "preTask": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "reason"
+  ],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_block",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)",
+  "anyOf": [
+    {
+      "required": [
+        "id"
+      ]
+    },
+    {
+      "required": [
+        "taskId"
+      ]
+    }
+  ]
+}

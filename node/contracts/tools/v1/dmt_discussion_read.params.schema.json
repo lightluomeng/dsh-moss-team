@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_discussion_read.params.schema.json",
+  "title": "dmt_discussion_read params (field-level frozen S0)",
+  "description": "Read discussion board current/archived round",
+  "type": "object",
+  "properties": {
+    "round": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "includeArchived": {
+      "type": "boolean",
+      "default": false
+    },
+    "includeRequests": {
+      "type": "boolean",
+      "default": true
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_discussion_read",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "progressive read params; no old-full params compatibility"
+}

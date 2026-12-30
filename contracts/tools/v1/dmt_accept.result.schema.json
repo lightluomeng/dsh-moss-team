@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_accept.result.schema.json",
+  "title": "dmt_accept result (field-level frozen S0)",
+  "description": "dmt_accept typed result envelope (data=write-receipt-core+light)",
+  "type": "object",
+  "required": [
+    "ok",
+    "data"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Data"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "$ref": "common.defs.schema.json#/$defs/Error"
+    },
+    "page": {
+      "$ref": "common.defs.schema.json#/$defs/Page"
+    },
+    "hints": {
+      "type": "array",
+      "items": {
+        "$ref": "common.defs.schema.json#/$defs/Hint"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "common.defs.schema.json#/$defs/Warning"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/Data"
+          },
+          "error": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": false
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "Data": {
+      "type": "object",
+      "properties": {
+        "commandId": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "aliasedTo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "submit",
+            null
+          ],
+          "description": "submit when flow-in alias; null for signature path"
+        },
+        "acceptId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "reviewed": {
+          "type": "object",
+          "properties": {
+            "signed": {
+              "type": "boolean"
+            },
+            "eventId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "by": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "comment": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "signed",
+            "eventId",
+            "by",
+            "comment"
+          ],
+          "additionalProperties": false
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ignoredParams": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fromStatus": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "toStatus": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "flow": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changedIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "common.defs.schema.json#/$defs/Warning"
+          }
+        }
+      },
+      "required": [
+        "commandId",
+        "taskId",
+        "aliasedTo",
+        "acceptId",
+        "accepted",
+        "reviewed"
+      ],
+      "description": "Accept result: flow-in aliasedTo=submit or signature branch",
+      "additionalProperties": false
+    }
+  },
+  "x-moss-tool": "dmt_accept",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-result-shape": "write-receipt-core+light"
+}

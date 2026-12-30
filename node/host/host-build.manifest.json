@@ -1,0 +1,64 @@
+{
+  "schema": "moss-team-host-build/v1",
+  "package": "@550w/dsh-moss-team",
+  "version": "0.3.1-rc.3",
+  "runtimeIdentifier": "win-x64",
+  "configuration": "Release",
+  "selfContained": true,
+  "split": true,
+  "executablePath": "DshMossTeam.Host.exe",
+  "fileCount": 8,
+  "totalBytes": 5274296,
+  "files": [
+    {
+      "path": "DshMossTeam.Audit.dll",
+      "bytes": 610816,
+      "sha256": "4da4007d381d8e0f1abf2f1e60a1230b77b837e33aac9487fd59973273da4694"
+    },
+    {
+      "path": "DshMossTeam.Hooks.dll",
+      "bytes": 346112,
+      "sha256": "836c612a046696ae35e7648c25dc3c896defe8c7f850b843e0de92847de30411"
+    },
+    {
+      "path": "DshMossTeam.Host.deps.json",
+      "bytes": 77406,
+      "sha256": "9b55c29cf637fe71ea7f2839fc65a5899e49c5476d6cadb9b018d59bfac9655c"
+    },
+    {
+      "path": "DshMossTeam.Host.dll",
+      "bytes": 1086464,
+      "sha256": "577b1e1db9a8b3d6c01084ff453e1e02651f30d705835e5474716205dea2ad90"
+    },
+    {
+      "path": "DshMossTeam.Host.exe",
+      "bytes": 162304,
+      "sha256": "1ecdf66519f9ed53bad173446b21d25fcc1d8672ecd92a2eb9ceb7d7fcb90605"
+    },
+    {
+      "path": "DshMossTeam.Host.runtimeconfig.json",
+      "bytes": 549,
+      "sha256": "d00b3f51b6ac952171b65d1dd0f238f25a2ff02022a3c972c53a4592be66fb92"
+    },
+    {
+      "path": "DshMossTeam.Host.staticwebassets.endpoints.json",
+      "bytes": 53,
+      "sha256": "c1686417e8d5c31bba969f12b6f3d2b35e6609adb5ca42f212261a3a02771aac"
+    },
+    {
+      "path": "DshMossTeam.Platform.dll",
+      "bytes": 2990592,
+      "sha256": "baa6e053954795ea71dc3fa6012d8605bff37e0118eabb877ed20a72817e82dc"
+    }
+  ],
+  "framework": {
+    "package": "@550w/dsh-moss-team-framework-win32-x64",
+    "version": "1.0.0",
+    "manifest": "framework-manifest.json",
+    "runtimeIdentifier": "win-x64",
+    "tfm": "net10.0",
+    "runtimeVersion": "10.0.12",
+    "fileCount": 384,
+    "totalBytes": 127796907
+  }
+}

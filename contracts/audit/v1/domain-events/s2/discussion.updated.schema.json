@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/domain-events/discussion.updated.schema.json",
+  "title": "discussion.updated payload v1 (audit DomainFact)",
+  "description": "Typed DomainFact payload projected from TeamEvent discussion.updated via audited whitelist. Counts/summary only; no answers/items/options/body/preview; mode is optional on TeamEvent but not projected into DomainFact v1.",
+  "type": "object",
+  "required": [
+    "round",
+    "revision",
+    "totalCount",
+    "pendingCount",
+    "awaitingLeaderCount",
+    "status"
+  ],
+  "properties": {
+    "round": {
+      "type": "integer",
+      "minimum": 1,
+      "unit": "count"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "unit": "revision"
+    },
+    "totalCount": {
+      "type": "integer",
+      "minimum": 0,
+      "unit": "count"
+    },
+    "pendingCount": {
+      "type": "integer",
+      "minimum": 0,
+      "unit": "count"
+    },
+    "awaitingLeaderCount": {
+      "type": "integer",
+      "minimum": 0,
+      "unit": "count"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "closed",
+        "archived"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

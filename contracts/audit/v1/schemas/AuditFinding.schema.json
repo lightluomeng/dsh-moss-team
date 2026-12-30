@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/schemas/AuditFinding.schema.json",
+  "title": "AuditFinding",
+  "description": "Rule finding (typed, versioned; optional local evidence refs; no eval/IO)",
+  "type": "object",
+  "required": [
+    "findingId",
+    "type",
+    "schemaVersion",
+    "occurredAtMs",
+    "ruleId",
+    "ruleVersion",
+    "severity",
+    "status",
+    "subject"
+  ],
+  "properties": {
+    "findingId": {
+      "type": "string"
+    },
+    "type": {
+      "const": "AuditFinding"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "occurredAtMs": {
+      "type": "integer"
+    },
+    "recordedAtMs": {
+      "type": "integer"
+    },
+    "teamId": {
+      "type": "string"
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "ruleId": {
+      "type": "string"
+    },
+    "ruleVersion": {
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "status": {
+      "enum": [
+        "open",
+        "resolved",
+        "suppressed",
+        "not-evaluated"
+      ]
+    },
+    "subject": {
+      "type": "object"
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "typedParams": {
+      "type": "object"
+    },
+    "messageCode": {
+      "type": "string"
+    },
+    "templateId": {
+      "type": "string"
+    },
+    "dedupeKey": {
+      "type": "string"
+    },
+    "correlationId": {
+      "type": "string"
+    },
+    "causationId": {
+      "type": "string"
+    },
+    "traceId": {
+      "type": "string"
+    },
+    "extensions": {
+      "type": "object",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "Namespaced extension allowlist"
+    },
+    "rawArgsDiagnostics": {
+      "type": "object",
+      "description": "Optional local diagnostic only (per-tool/field whitelist or explicit local debug/audit); local storage, retention/redaction configurable, never external; schema does not forbid it"
+    },
+    "localDiagnosticsRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional local blob ref for raw body/diagnostics"
+    },
+    "actor": {
+      "type": "object"
+    },
+    "sourceSeq": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-optional-local-diagnostics": [
+    "rawArgsDiagnostics",
+    "localDiagnosticsRef",
+    "extensions"
+  ],
+  "x-moss-policy": "default lightweight; per-tool/field explicit local debug/audit may record necessary params/body/diagnostics locally with retention/redaction optional, never external"
+}

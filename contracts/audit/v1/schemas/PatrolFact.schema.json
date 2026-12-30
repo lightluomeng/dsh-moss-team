@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/schemas/PatrolFact.schema.json",
+  "title": "PatrolFact",
+  "description": "Patrol fact",
+  "type": "object",
+  "required": [
+    "factId",
+    "type",
+    "schemaVersion",
+    "occurredAtMs",
+    "teamId",
+    "want",
+    "own",
+    "ownPaused",
+    "boardOpen"
+  ],
+  "properties": {
+    "factId": {
+      "type": "string"
+    },
+    "type": {
+      "const": "PatrolFact"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "occurredAtMs": {
+      "type": "integer"
+    },
+    "recordedAtMs": {
+      "type": "integer"
+    },
+    "teamId": {
+      "type": "string"
+    },
+    "want": {
+      "type": "boolean"
+    },
+    "own": {
+      "type": "boolean"
+    },
+    "ownPaused": {
+      "type": "boolean"
+    },
+    "boardOpen": {
+      "type": "boolean"
+    },
+    "extensions": {
+      "type": "object",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "Namespaced extension allowlist"
+    },
+    "rawArgsDiagnostics": {
+      "type": "object",
+      "description": "Optional local diagnostic only (per-tool/field whitelist or explicit local debug/audit); local storage, retention/redaction configurable, never external; schema does not forbid it"
+    },
+    "localDiagnosticsRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional local blob ref for raw body/diagnostics"
+    },
+    "actor": {
+      "type": "object"
+    },
+    "sourceSeq": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-optional-local-diagnostics": [
+    "rawArgsDiagnostics",
+    "localDiagnosticsRef",
+    "extensions"
+  ],
+  "x-moss-policy": "default lightweight; per-tool/field explicit local debug/audit may record necessary params/body/diagnostics locally with retention/redaction optional, never external"
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_board_init.params.schema.json",
+  "title": "dmt_board_init params (field-level frozen S0)",
+  "description": "Init/take over board; leader or unbound bootstrap",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Root node title. On an empty board a root is created only when title is given explicitly; without title the call initializes board metadata only."
+    },
+    "weight": {
+      "type": "integer",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 5
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "scenario",
+        "module",
+        "analysis",
+        "impl",
+        "report",
+        "project",
+        "iteration"
+      ],
+      "default": "scenario"
+    },
+    "takeOver": {
+      "type": "boolean",
+      "default": false
+    },
+    "confirm": {
+      "type": "string",
+      "enum": [
+        "takeover"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_board_init",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "takeOver": {
+            "const": true
+          }
+        },
+        "required": [
+          "takeOver"
+        ]
+      },
+      "then": {
+        "required": [
+          "confirm",
+          "reason"
+        ]
+      }
+    }
+  ]
+}

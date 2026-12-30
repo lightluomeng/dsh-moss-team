@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/domain-events/task.field.changed.schema.json",
+  "title": "task.field.changed payload v1",
+  "description": "Typed per-eventType DomainFact payload; no raw content by default; optional local diagnostics may be stored via local refs only",
+  "type": "object",
+  "required": [
+    "taskId",
+    "field",
+    "changedAtMs"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string"
+    },
+    "field": {
+      "enum": [
+        "title",
+        "brief",
+        "detail",
+        "outcome",
+        "status",
+        "agent",
+        "kind",
+        "weight",
+        "refs",
+        "reason",
+        "delayedUntil",
+        "mailbox",
+        "stage",
+        "flow"
+      ]
+    },
+    "changedAtMs": {
+      "type": "integer",
+      "unit": "ms"
+    },
+    "valuePreview": {
+      "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ]
+    },
+    "by": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

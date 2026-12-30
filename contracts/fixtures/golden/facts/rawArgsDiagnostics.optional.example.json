@@ -1,0 +1,11 @@
+{
+  "note": "Optional local diagnostic field example; only with explicit per-tool/field local debug/audit switch; local only, redact/retain configurable, never external; NOT required and NOT forbidden by schema",
+  "toolCallId": "call-demo",
+  "rawArgsDiagnostics": {
+    "toolName": "dmt_change",
+    "fields": {
+      "field": "title"
+    },
+    "capturedAtMs": 1766500000000
+  }
+}

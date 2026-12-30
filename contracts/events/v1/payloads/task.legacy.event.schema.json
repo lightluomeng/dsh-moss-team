@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/task.legacy.event.schema.json",
+  "title": "TeamEvent payloadDelta task.legacy.event v1",
+  "description": "Legacy-only historical registry marker; NO importer/old event import/new writes forbidden",
+  "type": "object",
+  "required": [
+    "legacyType",
+    "legacySummaryPreview",
+    "legacyRef"
+  ],
+  "properties": {
+    "legacyType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "legacySummaryPreview": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "legacyRef": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "task.legacy.event",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

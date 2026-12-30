@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "contractsVersion": "s0-1.2.0",
+  "state": "S0-candidate-clean-clone-pending",
+  "designBaseline": "tasks/m129.15/design-v8.md",
+  "approvedBy": "m129.16 reviewer-1 pass",
+  "subcontracts": {
+    "coverage": "1.1.0",
+    "tools": "1.1.0",
+    "audit": "1.1.0",
+    "rules": "1.1.0",
+    "hooks": "1.1.0",
+    "fixtures": "1.0.0",
+    "http": "1.1.0"
+  },
+  "s0Gate": "S0-GATE-REPORT.json",
+  "s0Checklist": "S0-GATE.md",
+  "generatedBy": "analyst-1 m129.17",
+  "pending": {
+    "S0": "clean clone validator PASS required before release; reviewer-1 verify new commit",
+    "S1": [
+      "DSH supported API for disabling leader input on health not ready",
+      "DSH trusted host interface for confirmed user/system prompt send to leader"
+    ]
+  },
+  "supersedes": "294d3fa (generic tool placeholders; historical only)",
+  "m129_22_review": "S0-B1–B5 fixed in this candidate; reviewer-1 verify",
+  "report": "S0-GATE-REPORT.json is generated at runtime, gitignored and excluded from FREEZE-MANIFEST.json (no self-reference)",
+  "m129_24_fix": "R1-R4: manifest/clean-clone, ignored synthetic fixtures force-added, .gitattributes byte rules, R06 field-level schema/negative-validation",
+  "eventsContractVersion": "1.1.0",
+  "eventsContract": "moss-team/events/v1",
+  "s2Increments": [
+    "events/v1 registry + 50 payloads (m129.58); S0 contracts frozen s0-1.2.0 unchanged",
+    "audit/v1 DomainFact discussion.updated + DiscussionFact summary + whitelist (m129.60)",
+    "events/v1 1.1.0 analyst role enum addendum (m129.68)"
+  ],
+  "s0CheckCount": 20,
+  "s0Boundary": "18 S0 checks preserved; +1 events/v1 S2 increment; clean-clone PASS 19/0",
+  "auditS2Revision": "domain-events registry 1.2.0 + whitelist 1.0.0 + DiscussionFact additive",
+  "eventsRoleAddendum": "m129.68: member.added.role and member.role.changed.role/previousRole add analyst; producer m129.67 pending"
+}

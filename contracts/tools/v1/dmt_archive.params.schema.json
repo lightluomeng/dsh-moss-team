@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_archive.params.schema.json",
+  "title": "dmt_archive params (field-level frozen S0)",
+  "description": "Archive whole root subtree or dry-run candidates",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "taskId": {
+      "type": "string",
+      "description": "Alias of id",
+      "x-alias": "id"
+    },
+    "days": {
+      "type": "integer",
+      "default": 7,
+      "minimum": 0
+    },
+    "reason": {
+      "type": "string"
+    },
+    "dryRun": {
+      "type": "boolean",
+      "default": false
+    },
+    "confirm": {
+      "type": "string",
+      "enum": [
+        "archive"
+      ]
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_archive",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)",
+  "allOf": [
+    {
+      "if": {
+        "not": {
+          "properties": {
+            "dryRun": {
+              "const": true
+            }
+          },
+          "required": [
+            "dryRun"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "confirm"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "id"
+            ]
+          },
+          {
+            "required": [
+              "taskId"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

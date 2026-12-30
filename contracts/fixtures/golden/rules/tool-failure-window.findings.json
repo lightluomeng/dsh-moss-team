@@ -1,0 +1,14 @@
+{
+  "inputFacts": [
+    "ToolCallFact"
+  ],
+  "expectedFindings": [
+    {
+      "ruleId": "tool-failure-window",
+      "severity": "high",
+      "subjectKey": "session-demo:dmt_summary",
+      "messageCode": "TOOL_FAILURE_WINDOW"
+    }
+  ],
+  "note": "Use synthetic facts only; no user prompt/body."
+}

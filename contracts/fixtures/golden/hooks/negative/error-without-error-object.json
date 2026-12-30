@@ -1,0 +1,9 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "neg-4",
+  "outcome": "error",
+  "source": "fail-closed",
+  "actions": [],
+  "effects": [],
+  "extensions": {}
+}

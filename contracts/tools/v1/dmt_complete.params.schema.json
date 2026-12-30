@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_complete.params.schema.json",
+  "title": "dmt_complete params (field-level frozen S0)",
+  "description": "Compatibility alias of dmt_submit; old optional params retained",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Canonical task id (old field)",
+      "minLength": 1
+    },
+    "taskId": {
+      "type": "string",
+      "description": "Alias of id; x-alias=id",
+      "minLength": 1,
+      "x-alias": "id"
+    },
+    "comment": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "next": {
+      "type": "string",
+      "enum": [
+        "leader",
+        "member",
+        "user"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "forceEmptyRefs": {
+      "type": "boolean",
+      "deprecated": true
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_complete",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)",
+  "anyOf": [
+    {
+      "required": [
+        "id"
+      ]
+    },
+    {
+      "required": [
+        "taskId"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,588 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/http/v1/attachments.schema.json",
+  "title": "R06 attachments upload/add tags field-level HTTP contract",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "contract",
+    "decisionRef",
+    "routes",
+    "tagLibrary",
+    "validation"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.2.0"
+    },
+    "contract": {
+      "const": "moss-team/http/v1/attachments"
+    },
+    "decisionRef": {
+      "const": "decision:round1-r06-upload-tags"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "routes": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/Route"
+      }
+    },
+    "tagLibrary": {
+      "type": "object",
+      "required": [
+        "storage",
+        "normalization",
+        "unknownTagPolicy",
+        "permissions",
+        "events",
+        "audit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "storage": {
+          "type": "string"
+        },
+        "normalization": {
+          "type": "string"
+        },
+        "unknownTagPolicy": {
+          "type": "string"
+        },
+        "permissions": {
+          "type": "string"
+        },
+        "events": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "enum": [
+              "attachment.completed",
+              "attachment.version.added",
+              "attachment.tags.changed"
+            ]
+          }
+        },
+        "audit": {
+          "type": "string"
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "atomicity",
+        "errorCodes",
+        "oldLibrary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "atomicity": {
+          "type": "string"
+        },
+        "errorCodes": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "string"
+          }
+        },
+        "oldLibrary": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Tag": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "description": "Raw tag label or tagId; server NFC/trim/collapse spaces/dedupe by case-insensitive key preserving first order; max 8 items; label max 32 Unicode code points"
+    },
+    "TagRef": {
+      "type": "object",
+      "required": [
+        "tagId",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tagId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      }
+    },
+    "AttachmentMeta": {
+      "type": "object",
+      "required": [
+        "attachmentId",
+        "taskId",
+        "name",
+        "mime",
+        "size",
+        "version",
+        "sha256",
+        "tags"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "attachmentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/TagRef"
+          }
+        },
+        "status": {
+          "enum": [
+            "uploading",
+            "ready",
+            "failed",
+            "deleted"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "x-moss-tags-rules": "max 8; label <=32 Unicode code points; NFC/trim/collapse/dedupe by case-insensitive key"
+    },
+    "AttachmentWriteRequest": {
+      "type": "object",
+      "required": [
+        "operation",
+        "taskId",
+        "name",
+        "mime",
+        "size"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "enum": [
+            "init",
+            "upload",
+            "complete",
+            "add"
+          ]
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "contentBase64": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "default": [],
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Tag"
+          }
+        },
+        "allowNewTags": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "upload",
+                  "complete",
+                  "add"
+                ]
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "contentBase64"
+                ]
+              },
+              {
+                "required": [
+                  "sha256"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "AttachmentTagsPatchRequest": {
+      "type": "object",
+      "required": [
+        "expectedVersion",
+        "tags"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Tag"
+          }
+        }
+      }
+    },
+    "AttachmentReadQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "TagSuggestionsQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "q": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20
+        }
+      }
+    },
+    "TagSuggestionsResponse": {
+      "type": "object",
+      "required": [
+        "items",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/TagRef"
+          }
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "http",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "invalid_tags",
+                "tags_forbidden",
+                "invalid_attachment",
+                "version_conflict",
+                "forbidden",
+                "not_found",
+                "retired"
+              ]
+            },
+            "http": {
+              "enum": [
+                400,
+                403,
+                404,
+                409,
+                410,
+                422
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "offendingTags": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "string"
+              }
+            },
+            "retryable": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "Route": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "method",
+            "path",
+            "operation",
+            "permission",
+            "request",
+            "response",
+            "errors"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "const": "POST"
+            },
+            "path": {
+              "const": "/v1/teams/{teamId}/attachments"
+            },
+            "operation": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "init",
+                  "upload",
+                  "complete",
+                  "add"
+                ]
+              }
+            },
+            "permission": {
+              "type": "string"
+            },
+            "request": {
+              "$ref": "#/$defs/AttachmentWriteRequest"
+            },
+            "response": {
+              "$ref": "#/$defs/AttachmentMeta"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ErrorResponse"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "method",
+            "path",
+            "permission",
+            "request",
+            "response",
+            "errors"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "const": "PATCH"
+            },
+            "path": {
+              "const": "/v1/teams/{teamId}/attachments/{attachmentId}/tags"
+            },
+            "permission": {
+              "type": "string"
+            },
+            "request": {
+              "$ref": "#/$defs/AttachmentTagsPatchRequest"
+            },
+            "response": {
+              "$ref": "#/$defs/AttachmentMeta"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ErrorResponse"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "method",
+            "path",
+            "permission",
+            "request",
+            "response",
+            "errors"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "const": "GET"
+            },
+            "path": {
+              "const": "/v1/teams/{teamId}/attachments/{attachmentId}"
+            },
+            "permission": {
+              "type": "string"
+            },
+            "request": {
+              "$ref": "#/$defs/AttachmentReadQuery"
+            },
+            "response": {
+              "$ref": "#/$defs/AttachmentMeta"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ErrorResponse"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "method",
+            "path",
+            "permission",
+            "request",
+            "response",
+            "errors"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "const": "GET"
+            },
+            "path": {
+              "const": "/v1/teams/{teamId}/attachments/tag-suggestions"
+            },
+            "permission": {
+              "type": "string"
+            },
+            "request": {
+              "$ref": "#/$defs/TagSuggestionsQuery"
+            },
+            "response": {
+              "$ref": "#/$defs/TagSuggestionsResponse"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ErrorResponse"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "method",
+            "path",
+            "retired",
+            "note"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "const": "RETIRED"
+            },
+            "path": {
+              "const": "/tasks-attachment-tags"
+            },
+            "retired": {
+              "const": true
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

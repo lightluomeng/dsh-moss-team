@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_agent_archive.result.schema.json",
+  "title": "dmt_agent_archive result (field-level frozen S0)",
+  "description": "dmt_agent_archive typed result envelope (data=write-receipt-core+light)",
+  "type": "object",
+  "required": [
+    "ok",
+    "data"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Data"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "$ref": "common.defs.schema.json#/$defs/Error"
+    },
+    "page": {
+      "$ref": "common.defs.schema.json#/$defs/Page"
+    },
+    "hints": {
+      "type": "array",
+      "items": {
+        "$ref": "common.defs.schema.json#/$defs/Hint"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "common.defs.schema.json#/$defs/Warning"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/Data"
+          },
+          "error": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": false
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "Data": {
+      "type": "object",
+      "properties": {
+        "commandId": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "archive",
+            "status",
+            "cancel"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "archived",
+            "queued",
+            "already_archived",
+            "not_found",
+            "cancelled"
+          ]
+        },
+        "deferred": {
+          "type": "boolean"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "archivedOld": {
+          "type": "boolean"
+        },
+        "queued": {
+          "type": "boolean"
+        },
+        "details": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "commandId",
+        "sessionId",
+        "action",
+        "status",
+        "deferred"
+      ],
+      "description": "Host-retained agent archive result",
+      "additionalProperties": false
+    }
+  },
+  "x-moss-tool": "dmt_agent_archive",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-result-shape": "write-receipt-core+light"
+}

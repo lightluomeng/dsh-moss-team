@@ -1,0 +1,13 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "neg-2",
+  "outcome": "continue",
+  "source": "orleans-authority",
+  "actions": [
+    {
+      "kind": "allowTool"
+    }
+  ],
+  "effects": [],
+  "extensions": {}
+}

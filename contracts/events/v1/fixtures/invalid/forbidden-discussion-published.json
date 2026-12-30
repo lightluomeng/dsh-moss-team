@@ -1,0 +1,6 @@
+{
+  "type": "discussion.published",
+  "payload": {
+    "round": 1
+  }
+}

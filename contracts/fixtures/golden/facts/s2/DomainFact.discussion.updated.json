@@ -1,0 +1,30 @@
+{
+  "factId": "f-fact-disc-1",
+  "type": "DomainFact",
+  "schemaVersion": "1.0.0",
+  "eventId": "evt-disc-1",
+  "eventType": "discussion.updated",
+  "typeVersion": "1.0.0",
+  "schemaVersionOfEvent": "1.0.0",
+  "occurredAtMs": 1766500000000,
+  "atMs": 1766500000000,
+  "recordedAtMs": 1766500000010,
+  "feedSeq": 1002,
+  "actor": {
+    "kind": "member",
+    "id": "member-demo"
+  },
+  "teamId": "team-demo",
+  "commandId": "cmd-disc-1",
+  "correlationId": "corr-disc-1",
+  "causationId": "cmd-disc-1",
+  "traceId": "trace-disc-1",
+  "payload": {
+    "round": 2,
+    "revision": 4,
+    "totalCount": 5,
+    "pendingCount": 2,
+    "awaitingLeaderCount": 1,
+    "status": "active"
+  }
+}

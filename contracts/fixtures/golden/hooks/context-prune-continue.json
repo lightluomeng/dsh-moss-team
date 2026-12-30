@@ -1,0 +1,113 @@
+{
+  "request": {
+    "protocolVersion": "1.0",
+    "requestId": "prune-req-1",
+    "hookName": "context/prune",
+    "hook": "context-prune",
+    "session": {
+      "sessionId": "sess-leader",
+      "trustedTeamBinding": {
+        "teamId": "team1",
+        "role": "leader"
+      }
+    },
+    "toolCall": {
+      "callId": "prune-turn-7",
+      "toolName": "context/prune",
+      "args": {
+        "turn": 7,
+        "candidates": [
+          {
+            "ref": "msg:tool:1",
+            "toolName": "dmt_list",
+            "producedTurn": 7,
+            "sizeBytes": 1200
+          },
+          {
+            "ref": "msg:tool:2",
+            "toolName": "dmt_list",
+            "producedTurn": 6,
+            "sizeBytes": 900
+          },
+          {
+            "ref": "msg:tool:3",
+            "toolName": "read",
+            "producedTurn": 1,
+            "sizeBytes": 20480
+          }
+        ]
+      }
+    },
+    "occurredAtMs": 1798192000000,
+    "seq": 1,
+    "idempotencyKey": "prune-req-1"
+  },
+  "expectedResponse": {
+    "protocolVersion": "1.0",
+    "requestId": "prune-req-1",
+    "outcome": "continue",
+    "source": "orleans-authority",
+    "reasonCode": "prune",
+    "authority": {
+      "authoritySeq": 3,
+      "leaderEpoch": 2
+    },
+    "actions": [
+      {
+        "kind": "moss.context.replaceToolResult",
+        "refs": [
+          "msg:tool:2",
+          "msg:tool:3"
+        ],
+        "template": "moss.pruned.tool-result.v1",
+        "version": 1,
+        "decisionId": "prune-0123456789abcdef01234567",
+        "policyRevision": 0,
+        "reason": "age>=keepTurns",
+        "reasons": [
+          {
+            "ref": "msg:tool:2",
+            "toolName": "dmt_list",
+            "producedTurn": 6,
+            "ageTurns": 1,
+            "keepTurns": 1
+          },
+          {
+            "ref": "msg:tool:3",
+            "toolName": "read",
+            "producedTurn": 1,
+            "ageTurns": 6,
+            "keepTurns": 5
+          }
+        ],
+        "required": true,
+        "decidedAtMs": 1798192000000
+      },
+      {
+        "kind": "moss.context.pruneToolResults",
+        "decisionId": "prune-0123456789abcdef01234567",
+        "refs": [
+          "msg:tool:2",
+          "msg:tool:3"
+        ],
+        "policyRevision": 0,
+        "defaultTurns": 5,
+        "pruned": 2,
+        "kept": 1,
+        "generation": 0
+      }
+    ],
+    "effects": [],
+    "extensions": {
+      "x-moss-context-prune": {
+        "decisionId": "prune-0123456789abcdef01234567",
+        "policyRevision": 0,
+        "placeholderTemplate": "moss.pruned.tool-result.v1",
+        "version": 1,
+        "pruned": 2,
+        "kept": 1,
+        "reason": "age>=keepTurns"
+      }
+    }
+  }
+}

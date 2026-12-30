@@ -1,0 +1,262 @@
+{
+  "schemaVersion": "1.2.0",
+  "contract": "moss-team/http/v1/attachments",
+  "decisionRef": "decision:round1-r06-upload-tags",
+  "summary": "R06 add/upload attachment with tags; field-level request/response/route/tags contract; old tag-library route retired",
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/v1/teams/{teamId}/attachments",
+      "operation": [
+        "init",
+        "upload",
+        "complete",
+        "add"
+      ],
+      "permission": "authenticated team user with attach permission; server checks role/leaderEpoch/task; tags editable by uploader/editor",
+      "request": {
+        "operation": "complete",
+        "taskId": "m0",
+        "name": "report.md",
+        "mime": "text/markdown",
+        "size": 12,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tags": [
+          "review",
+          "docs"
+        ],
+        "allowNewTags": true
+      },
+      "response": {
+        "attachmentId": "att-demo",
+        "taskId": "m0",
+        "name": "report.md",
+        "mime": "text/markdown",
+        "size": 12,
+        "version": 2,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tags": [
+          {
+            "tagId": "review",
+            "label": "review"
+          },
+          {
+            "tagId": "docs",
+            "label": "docs"
+          }
+        ],
+        "status": "ready",
+        "createdAt": "2026-12-24T18:00:00+08:00",
+        "updatedAt": "2026-12-24T18:00:00+08:00"
+      },
+      "errors": [
+        {
+          "error": {
+            "code": "invalid_tags",
+            "http": 422,
+            "message": "too many tags or label >32 Unicode code points or unknown tag not allowed",
+            "offendingTags": [
+              "review"
+            ],
+            "retryable": false
+          }
+        },
+        {
+          "error": {
+            "code": "tags_forbidden",
+            "http": 403,
+            "message": "actor lacks attach/update tag permission",
+            "retryable": false
+          }
+        },
+        {
+          "error": {
+            "code": "version_conflict",
+            "http": 409,
+            "message": "expectedVersion mismatch",
+            "retryable": false
+          }
+        },
+        {
+          "error": {
+            "code": "invalid_attachment",
+            "http": 400,
+            "message": "missing file/metadata",
+            "retryable": false
+          }
+        }
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/teams/{teamId}/attachments/{attachmentId}/tags",
+      "permission": "uploader/editor with tag update permission; version CAS",
+      "request": {
+        "expectedVersion": 2,
+        "tags": [
+          "review"
+        ]
+      },
+      "response": {
+        "attachmentId": "att-demo",
+        "taskId": "m0",
+        "name": "report.md",
+        "mime": "text/markdown",
+        "size": 12,
+        "version": 3,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tags": [
+          {
+            "tagId": "review",
+            "label": "review"
+          }
+        ],
+        "status": "ready",
+        "createdAt": "2026-12-24T18:00:00+08:00",
+        "updatedAt": "2026-12-24T18:00:00+08:00"
+      },
+      "errors": [
+        {
+          "error": {
+            "code": "invalid_tags",
+            "http": 422,
+            "message": "too many tags or label >32 Unicode code points or unknown tag not allowed",
+            "offendingTags": [
+              "review"
+            ],
+            "retryable": false
+          }
+        },
+        {
+          "error": {
+            "code": "tags_forbidden",
+            "http": 403,
+            "message": "actor lacks attach/update tag permission",
+            "retryable": false
+          }
+        },
+        {
+          "error": {
+            "code": "version_conflict",
+            "http": 409,
+            "message": "expectedVersion mismatch",
+            "retryable": false
+          }
+        },
+        {
+          "error": {
+            "code": "invalid_attachment",
+            "http": 400,
+            "message": "missing file/metadata",
+            "retryable": false
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/teams/{teamId}/attachments/{attachmentId}",
+      "permission": "team read",
+      "request": {},
+      "response": {
+        "attachmentId": "att-demo",
+        "taskId": "m0",
+        "name": "report.md",
+        "mime": "text/markdown",
+        "size": 12,
+        "version": 2,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tags": [
+          {
+            "tagId": "review",
+            "label": "review"
+          },
+          {
+            "tagId": "docs",
+            "label": "docs"
+          }
+        ],
+        "status": "ready",
+        "createdAt": "2026-12-24T18:00:00+08:00",
+        "updatedAt": "2026-12-24T18:00:00+08:00"
+      },
+      "errors": [
+        {
+          "error": {
+            "code": "tags_forbidden",
+            "http": 403,
+            "message": "actor lacks attach/update tag permission",
+            "retryable": false
+          }
+        },
+        {
+          "error": {
+            "code": "invalid_attachment",
+            "http": 400,
+            "message": "missing file/metadata",
+            "retryable": false
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/teams/{teamId}/attachments/tag-suggestions",
+      "permission": "team read",
+      "request": {
+        "q": "rev",
+        "limit": 20
+      },
+      "response": {
+        "items": [
+          {
+            "tagId": "review",
+            "label": "review"
+          }
+        ],
+        "version": 1
+      },
+      "errors": [
+        {
+          "error": {
+            "code": "tags_forbidden",
+            "http": 403,
+            "message": "actor lacks attach/update tag permission",
+            "retryable": false
+          }
+        }
+      ]
+    },
+    {
+      "method": "RETIRED",
+      "path": "/tasks-attachment-tags",
+      "retired": true,
+      "note": "old standalone tag-library route not implemented / 410 retired; old tag library optional read-only inventory only; no import/mapping/copy"
+    }
+  ],
+  "tagLibrary": {
+    "storage": "AttachmentTagGrain per team (derived suggestions/vocabulary) {tags:[{tagId,label,normalizedKey,aliases[],usageCount,updatedAt}],version}; attachment authoritative labels in AttachmentGrain.labels",
+    "normalization": "Unicode NFC; trim; collapse internal whitespace; case-insensitive normalizedKey dedupe preserving first order; max 8 tags per attachment; label max 32 Unicode code points",
+    "unknownTagPolicy": "resolve existing tagId/label/alias; authorized uploader with allowNewTags(default true) may auto-create canonical tagId+label; otherwise 422 invalid_tags with offendingTags; concurrent same normalizedKey idempotent/merge; never raw full text/path",
+    "permissions": "leader/member with attach/update permission; reviewer read per policy; server authoritative; old tag library optional read-only inventory only, no import/mapping/old route",
+    "events": [
+      "attachment.completed",
+      "attachment.version.added",
+      "attachment.tags.changed"
+    ],
+    "audit": "actor/teamId/attachmentId/action/tagIds; local debug optional by whitelist"
+  },
+  "validation": {
+    "atomicity": "AttachmentGrain metadata+tags saved in same explicit save/transaction; tag vocabulary final-consistent; failure before commit leaves no attachment/tags/event half-write",
+    "errorCodes": [
+      "invalid_tags(422)",
+      "tags_forbidden(403)",
+      "invalid_attachment(400)",
+      "version_conflict(409)",
+      "forbidden(403)",
+      "not_found(404)",
+      "retired(410)"
+    ],
+    "oldLibrary": "optional read-only inventory only; no import/mapping/dry-run/route"
+  }
+}

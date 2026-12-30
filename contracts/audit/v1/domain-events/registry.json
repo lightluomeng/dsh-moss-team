@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "1.2.0",
+  "contract": "moss-team/audit/v1/domain-events",
+  "events": {
+    "task.created": {
+      "schemaRef": "audit/v1/domain-events/task.created.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "taskId",
+        "kind",
+        "status",
+        "weight"
+      ],
+      "unitFields": {},
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "task.field.changed": {
+      "schemaRef": "audit/v1/domain-events/task.field.changed.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "taskId",
+        "field",
+        "changedAtMs"
+      ],
+      "unitFields": {
+        "changedAtMs": "ms"
+      },
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "task.comment.added": {
+      "schemaRef": "audit/v1/domain-events/task.comment.added.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "taskId",
+        "commentId",
+        "textLength"
+      ],
+      "unitFields": {
+        "textLength": "code-points"
+      },
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "task.blocked": {
+      "schemaRef": "audit/v1/domain-events/task.blocked.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "taskId",
+        "status",
+        "blockedBy",
+        "waitFor"
+      ],
+      "unitFields": {},
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "task.unblocked": {
+      "schemaRef": "audit/v1/domain-events/task.unblocked.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "taskId",
+        "status",
+        "unblockedBy",
+        "reason"
+      ],
+      "unitFields": {},
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "task.submitted": {
+      "schemaRef": "audit/v1/domain-events/task.submitted.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "taskId",
+        "status",
+        "stage"
+      ],
+      "unitFields": {},
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "task.accepted": {
+      "schemaRef": "audit/v1/domain-events/task.accepted.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "taskId",
+        "accepted",
+        "reviewed"
+      ],
+      "unitFields": {},
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "task.reopened": {
+      "schemaRef": "audit/v1/domain-events/task.reopened.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "taskId",
+        "fromStage",
+        "toStage",
+        "status",
+        "reason"
+      ],
+      "unitFields": {},
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "task.removed": {
+      "schemaRef": "audit/v1/domain-events/task.removed.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "taskId",
+        "removed"
+      ],
+      "unitFields": {},
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "task.archived": {
+      "schemaRef": "audit/v1/domain-events/task.archived.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "rootId",
+        "archivedCount",
+        "reason"
+      ],
+      "unitFields": {},
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "attachment.completed": {
+      "schemaRef": "audit/v1/domain-events/attachment.completed.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "attachmentId",
+        "taskId",
+        "size",
+        "sha256",
+        "mime",
+        "tagIds"
+      ],
+      "unitFields": {
+        "size": "bytes"
+      },
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "attachment.tags.changed": {
+      "schemaRef": "audit/v1/domain-events/attachment.tags.changed.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "attachmentId",
+        "tagIds",
+        "version"
+      ],
+      "unitFields": {},
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    },
+    "discussion.updated": {
+      "schemaRef": "audit/v1/domain-events/s2/discussion.updated.schema.json",
+      "schemaVersion": "1.0.0",
+      "typeVersion": "1.0.0",
+      "required": [
+        "round",
+        "revision",
+        "totalCount",
+        "pendingCount",
+        "awaitingLeaderCount",
+        "status"
+      ],
+      "unitFields": {
+        "round": "count",
+        "revision": "revision",
+        "totalCount": "count",
+        "pendingCount": "count",
+        "awaitingLeaderCount": "count"
+      },
+      "optionalLocalDiagnostics": [
+        "rawArgsDiagnostics",
+        "localTranscriptRef",
+        "rawOutputRef"
+      ]
+    }
+  },
+  "additions": [
+    "discussion.updated (S2 additive typed DomainFact payload/whitelist; m129.60)"
+  ]
+}

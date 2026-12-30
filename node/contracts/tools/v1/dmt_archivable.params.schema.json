@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_archivable.params.schema.json",
+  "title": "dmt_archivable params (field-level frozen S0)",
+  "description": "List purge/delete candidates older than days",
+  "type": "object",
+  "properties": {
+    "days": {
+      "type": "integer",
+      "default": 7,
+      "minimum": 0
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_archivable",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "progressive read params; no old-full params compatibility"
+}

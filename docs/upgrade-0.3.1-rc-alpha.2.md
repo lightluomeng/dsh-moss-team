@@ -1,0 +1,38 @@
+# 升级到 @550w/dsh-moss-team 0.3.1-rc-alpha.2
+
+> `0.3.1-rc-alpha.2` 是评估版预发布，发布在 npm 的 `eval` dist-tag 下，不是 `latest`；不切换 live，不修改主实例。`0.3.1-rc.1` 的文档保留为历史基线，不描述本版变更。
+
+## 1. 候选事实
+
+- 应用主包 `@550w/dsh-moss-team@0.3.1-rc-alpha.2` + 平台框架子包 `@550w/dsh-moss-team-framework-win32-x64@1.0.0`；主包通过 `optionalDependencies` 自动安装框架子包，沿用 `./adapter/host-plugin.js` 与统一 `./client`。
+- 内置 Host 为未签名 win-x64 自包含产物，拆分为应用层（主包 `host/win-x64`，8 文件）与框架层（子包 384 文件，含 .NET 10 运行时和第三方依赖）；首次启动合并到用户目录后运行，不依赖系统 .NET；当前仅支持 `win32-x64`。Windows SmartScreen/AV/EDR 行为由分发方评估。
+- 本版为预发布候选；实际 tarball 的大小、SHA-256 与验证范围见候选验证说明，不在随包文档写入会自失效的自身哈希。
+
+## 2. 本版变更
+
+- **平台框架子包拆分**：主包声明 `os:["win32"]`、`cpu:["x64"]`，应用 DLL/exe 留在主包，.NET 运行时与第三方库进 `@550w/dsh-moss-team-framework-win32-x64@1.0.0`；`host/runtime.mjs` 校验双方 manifest 后合并到 `~/.dsh/moss-team/host/runtime/win-x64/<app>-<fw>/`。应用代码更新不重发框架子包；更新 NuGet/运行时/TFM 时才升框架子包版本并发布。
+- **DSH 0.4.0-rc.1 兼容**：`engines.dsh` 与全部 `@deepseek-ai/*` peers 为 `^0.3.0-rc.1 || ^0.4.0-rc.1`；保留 `engines.node >=24`、React `^18.2.0` 与原有 0.3 范围，不声明 0.5。包内 `./client`、工具 schema 与 Host 路由契约不变。
+- **预设条件禁用两行**：`moss-team` 预设在 `workflow-ptc`（`@deepseek-ai/dsh-workflow-ptc`）与 `tool-workflow`（`@deepseek-ai/dsh-tool-workflow`）上保留原行与原配置，新增按 `profileContext.runtimeVersion` 判定的 `disabled: !!js`。仅有效的 `>= 0.4` semver 会禁用两行；`runtimeVersion` 缺失（0.3.x/rc.4/rc.5）或格式不符时两行保持启用。条件只作用于这两行，不放宽工具授权、角色/预设守卫或约束。
+- **团队能力保留**：`moss-team` 仍暴露 36 个 `dmt_*`（33 固定工具 + 3 个 leader-only `dmt_rest_list`/`dmt_rest_set`/`dmt_rest_clear`）；成员、审阅者与 standard/未知预设看不到 leader-only 工具，standard 仍零 `dmt_*`。
+- **无准备休息前端入口**：统一 client 不渲染准备休息按钮、面板、tooltip、挂件，也不自动请求成员协作/准备休息状态；准备休息只由上述 leader-only 工具查询和修改，复用既有 `readyToRest` 与 member 下一回合开始时的归档清除约束。
+- **authority 回退收紧**：默认约束 authority 的 primary `policyRevision` 仅当为 `undefined`/`null`/`''` 时才回退到 `toolPolicyRevision`；primary 存在但非法即使备值合法也 `AUTHORITY_INVALID`。数值 revision 仅接受非负安全整数并精确转换为十进制字符串；字符串 revision 保持非空且不超过 128 字符。仅 `normalizeAuthorityPolicyRevision`/`normalizeDefaultConstraintAuthority` 两处变化，不改 authorizer、角色、epoch 或约束规则。
+
+## 3. 按当前 DSH 版本升级
+
+1. 记录当前 DSH 版本、已装 MOSS 版本与 tarball 哈希；备份隔离 `DSH_HOME`、profile 的 manifest/配置、工作区任务与附件目录。不要打印或复制凭据。
+2. 停自有旧实例，确认自有 Host 端口释放；不要影响其它运行实例。
+3. 在隔离 profile 用 DSH `plugin --profile <隔离profile> add <0.3.1-rc-alpha.2 tgz>` 安装。0.3.x 环境沿用 rc.1 的 Host/配置；0.4.0-rc.1 环境应直接通过包声明兼容门，不依赖逐版本豁免。若隔离模板中与本包无关的基础包被 0.4 兼容门拦截，仅可对该外部包使用 DSH 官方精确版本豁免并单独记录；不得豁免被测 MOSS 包。
+4. 核对 `pluginManager/listBundles`：`@550w/dsh-moss-team@0.3.1-rc-alpha.2` 为 `installed:true`、`enabled:true`、`official:false`、可移除；`pluginInventory/list` 的包行与预设行 `fiberPhase:"active"`、无 diagnostic；`agentPresets/list` 中 `moss-team` 的 `broken` 为空，`standard` 在列。
+5. 核对 `moss-team` 与 `standard` 会话均可创建；在绑定 leader/工作区的隔离实例中，经统一 client 或授权 BFF 检查任务读写、leader 非降级、`authority` 字段（运行时 numeric `toolPolicyRevision` 应规范化）与工具面；`standard` 不出现 `dmt_*`。
+6. 0.4.0-rc.1 下两行 workflow 由条件禁用，团队成员的委派由 `tool-team-member` 承担；不期待已移除的 workflow/PTC 工具存在。0.3.x 下两行仍启用。
+7. 回滚见 [rollback-0.3.1-rc-alpha.2.md](rollback-0.3.1-rc-alpha.2.md)；已知边界见 [known-limitations-0.3.1-rc-alpha.2.md](known-limitations-0.3.1-rc-alpha.2.md)。
+
+## 4. 验证与发布边界
+
+| 项 | 判据 | 证据范围 |
+| --- | --- | --- |
+| 身份与声明 | 版本 `0.3.1-rc-alpha.2`、声明范围、条件行形状、资产/客户端/打包清单一致 | 包门禁、运行时资产同步、串行 Node 测试 |
+| DSH 安装/预设/会话 | 0.4 不豁免可安装；0.3 rc.4/rc.5 条件表达式正常；预设健康 | 隔离候选验证说明 |
+| Host/路由/工具/UI | 独立 Host 凭据与端口下授权路由、任务板、leader 工具面、无休息 UI | 隔离验证范围与未验边界以候选验证说明为准 |
+
+自动化、隔离 stub 或宿主探针不等同于生产多用户、真实供应商模型质量或主实例升级验收。未验项不构成发布声明；发布、切换 `latest` 与主实例升级须另行批准。

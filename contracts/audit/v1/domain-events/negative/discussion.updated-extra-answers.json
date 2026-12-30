@@ -1,0 +1,14 @@
+{
+  "round": 2,
+  "revision": 4,
+  "totalCount": 5,
+  "pendingCount": 2,
+  "awaitingLeaderCount": 1,
+  "status": "active",
+  "answers": [
+    {
+      "itemId": "q1",
+      "answer": "secret"
+    }
+  ]
+}

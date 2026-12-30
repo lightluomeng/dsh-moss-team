@@ -1,0 +1,41 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "req-pre-0001",
+  "outcome": "deny",
+  "source": "engine",
+  "replayed": false,
+  "matched": ["moss.guard.tool.args.create-weight-range"],
+  "skipped": [],
+  "actions": [],
+  "warnings": [],
+  "trace": {
+    "trigger": "tools/pre-execute",
+    "scopeKey": "dev-scope-hash-example",
+    "ruleSetRevision": "moss.builtin.v1.2026-12-26",
+    "ruleSetSourceHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "configRevision": 4,
+    "authoritySeq": 77,
+    "leaderEpoch": 3,
+    "evaluatedCount": 1,
+    "selectedRuleIds": ["moss.guard.tool.args.create-weight-range"],
+    "rules": [
+      {
+        "ruleId": "moss.guard.tool.args.create-weight-range",
+        "ruleVersion": "1.0.0",
+        "status": "matched",
+        "priority": 100,
+        "disposition": "deny",
+        "severity": "high",
+        "reasonCode": "TOOL_ARG_WEIGHT_OUT_OF_RANGE",
+        "autoExecutable": true,
+        "shadow": false,
+        "actionIds": [],
+        "evidence": [
+          { "field": "toolCall.toolName", "op": "eq", "expected": "dmt_create", "actual": "dmt_create", "ok": true },
+          { "field": "toolCall.args.weight", "op": "lt", "expected": 1, "actual": 0, "ok": true }
+        ]
+      }
+    ],
+    "decision": "executed"
+  }
+}

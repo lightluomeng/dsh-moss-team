@@ -1,0 +1,11 @@
+{
+  "type": "schedule.job.fired",
+  "payload": {
+    "jobId": "job-1",
+    "kind": "delayedTask",
+    "dueAt": "2026-12-24T15:00:00.000Z",
+    "firedAt": "2026-12-24T15:00:00.123Z",
+    "result": "delivered",
+    "body": "not allowed"
+  }
+}

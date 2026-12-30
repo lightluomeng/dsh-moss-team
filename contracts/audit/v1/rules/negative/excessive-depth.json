@@ -1,0 +1,51 @@
+{
+  "ruleId": "bad-depth",
+  "ruleVersion": "1.0.0",
+  "scope": {
+    "factTypes": [
+      "ToolCallFact"
+    ]
+  },
+  "when": {
+    "not": {
+      "not": {
+        "not": {
+          "not": {
+            "not": {
+              "not": {
+                "not": {
+                  "not": {
+                    "not": {
+                      "not": {
+                        "not": {
+                          "not": {
+                            "not": {
+                              "not": {
+                                "not": {
+                                  "not": {
+                                    "not": {
+                                      "eventType": "ToolCallFact"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "emit": {
+    "severity": "low",
+    "messageCode": "BAD",
+    "templateId": "bad.depth"
+  }
+}

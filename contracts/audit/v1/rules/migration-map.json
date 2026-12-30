@@ -1,0 +1,497 @@
+{
+  "schemaVersion": "1.1.0",
+  "source": "Copilots/.dsh-moss-team/moss-team-workflow.json roles.*.constraints + turnRules/patrol/compaction/archive/bugReport/commanderMode + design-v8 §7.2/§16.5 discussion/guard",
+  "entryCount": 15,
+  "requiredFields": [
+    "id",
+    "legacySource",
+    "legacyRole",
+    "legacyKind",
+    "facts",
+    "fields",
+    "units",
+    "windows",
+    "effect",
+    "level",
+    "templateId",
+    "migrationStatus",
+    "fallback"
+  ],
+  "entries": [
+    {
+      "id": "audit-board-not-empty",
+      "legacyRole": "leader",
+      "legacySource": "workflow.roles.leader.constraints",
+      "legacyKind": "event",
+      "legacyEffect": "remind",
+      "legacyLevel": "wake",
+      "legacyWhen": "locals.idle.length > 0 && !tools.wrote",
+      "legacyTools": [],
+      "facts": [
+        "BoardFact",
+        "TurnFact",
+        "ToolCallFact"
+      ],
+      "fields": [
+        "board.workNodes",
+        "tools.wroteBoard",
+        "tools.sentMessage"
+      ],
+      "units": [
+        "none"
+      ],
+      "windows": [],
+      "effect": "remind",
+      "level": "wake",
+      "templateId": "audit.board.not.empty",
+      "migrationStatus": "manual-mapping-required",
+      "fallback": "not_evaluated+warn; never implicit allow",
+      "newRule": null,
+      "notes": "legacy JS expression is evidence only; runtime uses finite declarative AST/typed facts; no JS eval"
+    },
+    {
+      "id": "audit-board-members-mismatch",
+      "legacyRole": "leader",
+      "legacySource": "workflow.roles.leader.constraints",
+      "legacyKind": "state",
+      "legacyEffect": "remind",
+      "legacyLevel": "wake",
+      "legacyWhen": "(board.inconsistencies['executor-missing'].count > 0) || (board.inconsistencies['executor-single'].count > 0) || locals.noExecutor.length > 0 || locals.inprocessNobodyRunning.length > 0 || locals.todoRunning.length > 0",
+      "legacyTools": [],
+      "facts": [
+        "BoardFact",
+        "TeamRosterFact"
+      ],
+      "fields": [
+        "board.inconsistencies.executor-missing",
+        "board.inconsistencies.executor-single",
+        "teamRoster.available",
+        "teamRoster.runningNames"
+      ],
+      "units": [
+        "count"
+      ],
+      "windows": [],
+      "effect": "remind",
+      "level": "wake",
+      "templateId": "audit.roster.mismatch",
+      "migrationStatus": "manual-mapping-required",
+      "fallback": "roster unavailable -> not_evaluated + warning; no false mismatch",
+      "newRule": null,
+      "notes": "legacy JS expression is evidence only; runtime uses finite declarative AST/typed facts; no JS eval"
+    },
+    {
+      "id": "audit-patrol-mismatch",
+      "legacyRole": "leader",
+      "legacySource": "workflow.roles.leader.constraints",
+      "legacyKind": "state",
+      "legacyEffect": "remind",
+      "legacyLevel": "wake",
+      "legacyWhen": "turn.role !== 'member' && ((patrol.want === true && patrol.own === 0 && patrol.ownPaused === 0) || (patrol.want === false && patrol.own > 0))",
+      "legacyTools": [],
+      "facts": [
+        "PatrolFact",
+        "AuthorityContextFact"
+      ],
+      "fields": [
+        "patrol.want",
+        "patrol.own",
+        "patrol.ownPaused",
+        "turn.role"
+      ],
+      "units": [
+        "count"
+      ],
+      "windows": [],
+      "effect": "remind",
+      "level": "wake",
+      "templateId": "audit.patrol.mismatch",
+      "migrationStatus": "mapped-typed-fact",
+      "fallback": "missing patrol facts -> not_evaluated + warn",
+      "newRule": null,
+      "notes": "legacy JS expression is evidence only; runtime uses finite declarative AST/typed facts; no JS eval"
+    },
+    {
+      "id": "audit-without-write-or-reply-to-member",
+      "legacyRole": "leader",
+      "legacySource": "workflow.roles.leader.constraints",
+      "legacyKind": "state",
+      "legacyEffect": "remind",
+      "legacyLevel": "wake",
+      "legacyWhen": "turn.source === 'agent-message' && tools.wroteBoard === false && tools.sentMessage === false",
+      "legacyTools": [],
+      "facts": [
+        "TurnFact",
+        "ToolCallFact"
+      ],
+      "fields": [
+        "turn.sourceKind",
+        "tools.wroteBoard",
+        "tools.sentMessage"
+      ],
+      "units": [
+        "none"
+      ],
+      "windows": [],
+      "effect": "remind",
+      "level": "wake",
+      "templateId": "audit.turn.no.write.reply",
+      "migrationStatus": "mapped-typed-fact",
+      "fallback": "sourceKind unknown -> not_evaluated",
+      "newRule": null,
+      "notes": "legacy JS expression is evidence only; runtime uses finite declarative AST/typed facts; no JS eval"
+    },
+    {
+      "id": "audit-discussion-awaiting-leader",
+      "legacyRole": "leader",
+      "legacySource": "workflow.roles.leader.constraints",
+      "legacyKind": "state",
+      "legacyEffect": "remind",
+      "legacyLevel": "wake",
+      "legacyWhen": "turn.role === 'leader' && discussion.available === true && discussion.hasActiveRound === true && discussion.total > 0 && discussion.pending === 0 && discussion.awaitingLeader > 0",
+      "legacyTools": [],
+      "facts": [
+        "DiscussionFact",
+        "AuthorityContextFact"
+      ],
+      "fields": [
+        "role",
+        "discussion.available",
+        "discussion.hasActiveRound",
+        "discussion.total",
+        "discussion.pending",
+        "discussion.awaitingLeader"
+      ],
+      "units": [
+        "count"
+      ],
+      "windows": [],
+      "effect": "remind",
+      "level": "wake",
+      "templateId": "audit.discussion.awaiting.leader",
+      "migrationStatus": "mapped-typed-fact",
+      "fallback": "discussion unavailable -> not_evaluated",
+      "newRule": null,
+      "notes": "legacy JS expression is evidence only; runtime uses finite declarative AST/typed facts; no JS eval"
+    },
+    {
+      "id": "guard-leader-ask-non-coop",
+      "legacyRole": "leader",
+      "legacySource": "workflow.roles.leader.constraints",
+      "legacyKind": "when",
+      "legacyEffect": "deny",
+      "legacyLevel": null,
+      "legacyWhen": "!coop.enabled",
+      "legacyTools": [
+        "ask_user_question"
+      ],
+      "facts": [
+        "ToolCallFact",
+        "AuthorityContextFact"
+      ],
+      "fields": [
+        "toolName",
+        "role",
+        "contextFlags.coop"
+      ],
+      "units": [
+        "none"
+      ],
+      "windows": [],
+      "effect": "deny",
+      "level": "deny",
+      "templateId": "guard.leader.ask.noncoop",
+      "migrationStatus": "migrated-example",
+      "fallback": "missing coop/role authority -> fail_closed (never local allow)",
+      "newRule": "guard-leader-ask-non-coop",
+      "notes": "legacy JS expression is evidence only; runtime uses finite declarative AST/typed facts; no JS eval"
+    },
+    {
+      "id": "turnRules.repeatGapTurns",
+      "legacySource": "workflow.turnRules.repeatGapTurns",
+      "legacyKind": "policy",
+      "legacyEffect": "remind",
+      "facts": [
+        "TurnFact"
+      ],
+      "fields": [
+        "sourceKind",
+        "occurredAtMs",
+        "turnId"
+      ],
+      "units": [
+        "ms",
+        "turns"
+      ],
+      "windows": [
+        {
+          "turns": 10,
+          "max": 3,
+          "cooldownTurns": 3
+        }
+      ],
+      "effect": "remind",
+      "level": "wake",
+      "templateId": "audit.turn.repeat",
+      "migrationStatus": "mapped-typed-fact",
+      "fallback": "turn facts missing -> not_evaluated",
+      "newRule": null,
+      "legacyRole": "system",
+      "legacyWhen": null,
+      "legacyTools": [],
+      "notes": "workflow/design policy mapping; no arbitrary JS"
+    },
+    {
+      "id": "turnRules.window.cooldown",
+      "legacySource": "workflow.turnRules.window",
+      "legacyKind": "window",
+      "legacyEffect": "warn",
+      "facts": [
+        "TurnFact"
+      ],
+      "fields": [
+        "occurredAtMs",
+        "sessionId",
+        "sourceKind"
+      ],
+      "units": [
+        "ms",
+        "turns"
+      ],
+      "windows": [
+        {
+          "select": "atMs",
+          "turns": 10,
+          "max": 3,
+          "cooldownTurns": 3,
+          "repeatGapTurns": 1
+        }
+      ],
+      "effect": "warn",
+      "level": "audit",
+      "templateId": "audit.turn.window",
+      "migrationStatus": "mapped-typed-fact",
+      "fallback": "missing timestamps -> not_evaluated",
+      "newRule": null,
+      "legacyRole": "system",
+      "legacyWhen": null,
+      "legacyTools": [],
+      "notes": "workflow/design policy mapping; no arbitrary JS"
+    },
+    {
+      "id": "patrol.promptText",
+      "legacySource": "workflow.patrol.promptText",
+      "legacyKind": "config",
+      "legacyEffect": "prompt",
+      "facts": [
+        "PatrolFact"
+      ],
+      "fields": [
+        "patrol.want",
+        "patrol.own",
+        "patrol.ownPaused",
+        "patrol.boardOpen"
+      ],
+      "units": [
+        "count"
+      ],
+      "windows": [],
+      "effect": "prompt",
+      "level": "patrol",
+      "templateId": "patrol.prompt",
+      "migrationStatus": "config-only",
+      "fallback": "host prompt; no deny",
+      "newRule": null,
+      "legacyRole": "system",
+      "legacyWhen": null,
+      "legacyTools": [],
+      "notes": "workflow/design policy mapping; no arbitrary JS"
+    },
+    {
+      "id": "compaction.everyTurns",
+      "legacySource": "workflow.compaction.everyTurns/byAgent",
+      "legacyKind": "host-maintenance",
+      "legacyEffect": "maintenance",
+      "facts": [
+        "SessionFact",
+        "TurnFact",
+        "AuthorityContextFact"
+      ],
+      "fields": [
+        "sessionId",
+        "sourceKind",
+        "modelPolicyRevision"
+      ],
+      "units": [
+        "turns"
+      ],
+      "windows": [
+        {
+          "everyTurns": 25
+        }
+      ],
+      "effect": "maintenance",
+      "level": "warn",
+      "templateId": "host.compaction.due",
+      "migrationStatus": "host-retained-split",
+      "fallback": "DSH host executes; Orleans audits policy/config only",
+      "newRule": null,
+      "legacyRole": "system",
+      "legacyWhen": null,
+      "legacyTools": [],
+      "notes": "workflow/design policy mapping; no arbitrary JS"
+    },
+    {
+      "id": "archive.everyTurns",
+      "legacySource": "workflow.archive.everyTurns/maxPerSession/roles",
+      "legacyKind": "host-maintenance",
+      "legacyEffect": "maintenance",
+      "facts": [
+        "SessionFact",
+        "TurnFact",
+        "AuthorityContextFact"
+      ],
+      "fields": [
+        "sessionId",
+        "sourceKind",
+        "role"
+      ],
+      "units": [
+        "turns",
+        "count"
+      ],
+      "windows": [
+        {
+          "everyTurns": 5,
+          "maxPerSession": 20
+        }
+      ],
+      "effect": "maintenance",
+      "level": "warn",
+      "templateId": "host.archive.due",
+      "migrationStatus": "host-retained-split",
+      "fallback": "Node/DSH archive provider; Orleans records state/audit if applicable",
+      "newRule": null,
+      "legacyRole": "system",
+      "legacyWhen": null,
+      "legacyTools": [],
+      "notes": "workflow/design policy mapping; no arbitrary JS"
+    },
+    {
+      "id": "bugReport.parentId",
+      "legacySource": "workflow.bugReport.parentId",
+      "legacyKind": "config",
+      "legacyEffect": "routing",
+      "facts": [
+        "AuditFinding"
+      ],
+      "fields": [
+        "teamId",
+        "resolvedBy"
+      ],
+      "units": [
+        "none"
+      ],
+      "windows": [],
+      "effect": "audit",
+      "level": "info",
+      "templateId": "bug.report.routing",
+      "migrationStatus": "config-only",
+      "fallback": "fixed config; no eval",
+      "newRule": null,
+      "legacyRole": "system",
+      "legacyWhen": null,
+      "legacyTools": [],
+      "notes": "workflow/design policy mapping; no arbitrary JS"
+    },
+    {
+      "id": "commanderMode.toolWhitelist",
+      "legacySource": "workflow.commanderMode.toolWhitelist",
+      "legacyKind": "policy",
+      "legacyEffect": "deny",
+      "facts": [
+        "AuthorityContextFact",
+        "ToolCallFact"
+      ],
+      "fields": [
+        "commander",
+        "toolName",
+        "role",
+        "toolsRevision"
+      ],
+      "units": [
+        "none"
+      ],
+      "windows": [],
+      "effect": "deny",
+      "level": "deny",
+      "templateId": "guard.commander.whitelist",
+      "migrationStatus": "mapped-typed-fact",
+      "fallback": "authority unavailable -> fail_closed non-policy error",
+      "newRule": null,
+      "legacyRole": "system",
+      "legacyWhen": null,
+      "legacyTools": [],
+      "notes": "workflow/design policy mapping; no arbitrary JS"
+    },
+    {
+      "id": "roles.leader.toolPolicyMode.blacklist",
+      "legacySource": "workflow.roles.leader.toolPolicyMode/toolBlacklist",
+      "legacyKind": "policy",
+      "legacyEffect": "deny",
+      "facts": [
+        "AuthorityContextFact",
+        "ToolCallFact"
+      ],
+      "fields": [
+        "role",
+        "toolName",
+        "toolCategory"
+      ],
+      "units": [
+        "none"
+      ],
+      "windows": [],
+      "effect": "deny",
+      "level": "deny",
+      "templateId": "guard.role.tool.policy",
+      "migrationStatus": "mapped-typed-fact",
+      "fallback": "missing role/tool policy -> fail_closed",
+      "newRule": null,
+      "legacyRole": "system",
+      "legacyWhen": null,
+      "legacyTools": [],
+      "notes": "workflow/design policy mapping; no arbitrary JS"
+    },
+    {
+      "id": "discussion.state",
+      "legacySource": "design-v8 §7.2 / old discussion model constraints",
+      "legacyKind": "state",
+      "legacyEffect": "remind",
+      "facts": [
+        "DiscussionFact",
+        "AuthorityContextFact"
+      ],
+      "fields": [
+        "discussion.total",
+        "discussion.pending",
+        "discussion.awaitingLeader",
+        "role"
+      ],
+      "units": [
+        "count"
+      ],
+      "windows": [],
+      "effect": "remind",
+      "level": "wake",
+      "templateId": "audit.discussion.state",
+      "migrationStatus": "mapped-typed-fact",
+      "fallback": "not_evaluated + warn if unavailable",
+      "newRule": null,
+      "legacyRole": "system",
+      "legacyWhen": null,
+      "legacyTools": [],
+      "notes": "workflow/design policy mapping; no arbitrary JS"
+    }
+  ]
+}

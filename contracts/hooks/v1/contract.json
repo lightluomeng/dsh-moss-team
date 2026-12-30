@@ -1,0 +1,185 @@
+{
+  "schemaVersion": "1.1.0",
+  "contract": "moss-team/hooks/v1",
+  "protocolVersion": "1.0",
+  "designRef": "tasks/m129.15/design-v8.md",
+  "transport": "HTTP Node adapter <-> Orleans; DSH hook pre-execute/post-execute",
+  "endpoints": {
+    "preExecute": "POST /v1/hooks/tools/pre-execute",
+    "postExecute": "POST /v1/hooks/tools/post-execute",
+    "catchAll": "POST /v1/hooks/{hookName}",
+    "pendingDeliveries": "GET /v1/adapter/pending-deliveries",
+    "ack": "POST /v1/adapter/ack",
+    "healthLive": "GET /health/live",
+    "healthReady": "GET /health/ready"
+  },
+  "envelope": {
+    "request": {
+      "required": [
+        "protocolVersion",
+        "requestId",
+        "hookName",
+        "hook",
+        "session",
+        "occurredAtMs",
+        "seq"
+      ],
+      "fields": {
+        "protocolVersion": "1.0",
+        "requestId": "string",
+        "hookName": "string",
+        "hook": "pre-execute|post-execute|...",
+        "session": "{sessionId,trustedTeamBinding?}",
+        "toolCall": "optional pre/post hook tool call {callId,toolName,args?}; required for tools/pre-execute and tools/post-execute",
+        "occurredAtMs": "i64 ms",
+        "seq": "i64 monotonic per session"
+      }
+    },
+    "response": {
+      "required": [
+        "protocolVersion",
+        "requestId",
+        "outcome",
+        "actions",
+        "effects",
+        "extensions"
+      ],
+      "fields": {
+        "outcome": "continue|deny|prompt|warn|error",
+        "authoritativeOnlyFromOrleans": true,
+        "errorKind": "policy-error|non-policy-error|retryable",
+        "source": "orleans-authority|fail-closed",
+        "reasonCode": "optional string",
+        "messageCode": "optional string",
+        "durationMs": "optional integer ms",
+        "error": "typed Error when outcome=error (policy-error|non-policy-error)",
+        "authority": "optional {authoritySeq,leaderEpoch} from Orleans snapshot",
+        "protocolVersion": "1.0",
+        "requestId": "string",
+        "actions": "Action[] allowlist",
+        "effects": "Effect[] allowlist",
+        "extensions": "Extensions namespaced x-*"
+      }
+    }
+  },
+  "outcomes": {
+    "continue": "Only authoritative allow from Orleans; may carry warn/inject observation effects",
+    "deny": "Authoritative policy refusal only; never synthesized from unavailable/timeout/error",
+    "prompt": "Prompt/warn request to host (not a tool allow)",
+    "warn": "Non-blocking observation warning",
+    "error": "Error; never mapped to deny/allow; carries code/source/retryable/flags; non-policy fail-closed source=fail-closed"
+  },
+  "actions": {
+    "schema": "actions[] allowlist; additionalProperties:false per Action; deny outcome cannot be overridden by actions/effects/extensions",
+    "allowedKinds": [
+      "injectContext",
+      "emitAuditFinding",
+      "requestApproval",
+      "none",
+      "moss.context.replaceToolResult",
+      "moss.context.pruneToolResults"
+    ],
+    "forbidOverrideOnDeny": true,
+    "contextPrune": {
+      "owner": "orleans",
+      "hook": "context/prune",
+      "actionKinds": [
+        "moss.context.replaceToolResult",
+        "moss.context.pruneToolResults"
+      ],
+      "placeholderTemplates": [
+        "moss.pruned.tool-result.v1"
+      ],
+      "placeholderVersion": 1,
+      "policy": {
+        "defaultTurns": 5,
+        "snapshotTools": {
+          "dmt_summary": 1,
+          "dmt_list": 1,
+          "dmt_detail": 1,
+          "dmt_archivable": 1,
+          "dmt_board_maintain": 1
+        }
+      },
+      "failSafe": "keep",
+      "audit": "orleans-ledger"
+    }
+  },
+  "extensions": {
+    "namespacedOnly": true,
+    "pattern": "^x-[a-z0-9-]+$",
+    "unknownNonNamespacedKeys": "rejected by schema",
+    "cannotOverrideOutcome": true,
+    "unknownOptionalExtensions": "ignored only if namespaced and explicitly optional in protocol version; never changes outcome"
+  },
+  "errors": {
+    "nonPolicyError": {
+      "mustNotMasqueradeAsDeny": true,
+      "codes": [
+        "authority_unreachable",
+        "authority_timeout",
+        "authority_unavailable",
+        "authority_unknown",
+        "authority_stale",
+        "health_not_ready",
+        "hook_protocol_unsupported"
+      ],
+      "httpStatus": [
+        500,
+        502,
+        503,
+        504
+      ],
+      "retryablePolicy": "per code; Node may forward error and mark retryable; never retry authoritative deny",
+      "forbidPolicyDecisionRecord": true,
+      "forbidAllow": true
+    },
+    "policyError": {
+      "httpStatus": 200,
+      "outcome": "error",
+      "notDeny": true
+    }
+  },
+  "failSafe": {
+    "orleansUnreachable": "managed team tool/decision/key write -> return non-policy error to DSH/agent and stop execution; never local allow/deny/LKG/old cache/old snapshot",
+    "leaderUI": "if /health/ready fails/unknown -> disable leader input via supported DSH host interface; verify S1; if unsupported block and report",
+    "observationSpool": "observation-only events may persist in local spool with explicit warning; never participates in admission/execution authorization",
+    "nonTeam": "trusted local session→team binding/descriptor unmanaged passthrough; unbound/ambiguous/former-team -> fail-closed"
+  },
+  "limits": {
+    "maxRequestBytes": 1048576,
+    "maxResponseBytes": 1048576,
+    "deadlineMs": 3000,
+    "connectTimeoutMs": 500,
+    "healthProbeIntervalMs": 2000,
+    "healthStableSuccesses": 2
+  },
+  "idempotency": {
+    "requestId": "unique; duplicate returns same result for TTL",
+    "seq": "per session monotonic; duplicate/out-of-order observed events spool/dedupe; never reuse seq for admission",
+    "authority": "decision includes authoritySeq/leaderEpoch; stale authority -> error not allow"
+  },
+  "capabilities": {
+    "versionNegotiation": true,
+    "deprecatedFeatures": "supported windows per contract; old debug/sense aliases removed, not hooks compatibility",
+    "extensions": [
+      "x-moss-warn"
+    ],
+    "observationOutcomes": [
+      "warn",
+      "continue"
+    ],
+    "contextPrune": {
+      "protocol": "context-prune/1",
+      "hook": "context/prune",
+      "actionKinds": [
+        "moss.context.replaceToolResult",
+        "moss.context.pruneToolResults"
+      ],
+      "templates": [
+        "moss.pruned.tool-result.v1"
+      ],
+      "version": 1
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "ruleId": "bad-io",
+  "ruleVersion": "1.0.0",
+  "scope": {
+    "factTypes": [
+      "ToolCallFact"
+    ]
+  },
+  "when": {
+    "all": [
+      {
+        "io": {
+          "read": "/etc/passwd"
+        }
+      }
+    ]
+  },
+  "emit": {
+    "severity": "low",
+    "messageCode": "BAD",
+    "templateId": "bad.io"
+  }
+}

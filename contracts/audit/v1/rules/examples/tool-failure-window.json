@@ -1,0 +1,56 @@
+{
+  "ruleId": "tool-failure-window",
+  "ruleVersion": "1.0.0",
+  "title": "Tool failures in rolling window",
+  "scope": {
+    "factTypes": [
+      "ToolCallFact"
+    ]
+  },
+  "when": {
+    "any": [
+      {
+        "compare": {
+          "field": "outcome",
+          "op": "eq",
+          "value": "error"
+        }
+      },
+      {
+        "compare": {
+          "field": "outcome",
+          "op": "eq",
+          "value": "deny"
+        }
+      }
+    ]
+  },
+  "window": {
+    "select": "atMs",
+    "ms": 300000
+  },
+  "groupBy": [
+    "sessionId",
+    "toolName"
+  ],
+  "emit": {
+    "severity": "high",
+    "messageCode": "TOOL_FAILURE_WINDOW",
+    "templateId": "audit.tool.failure.window",
+    "effect": "warn",
+    "params": {
+      "windowMs": 300000
+    }
+  },
+  "fallback": {
+    "onMissingFields": "warn",
+    "onError": "observe"
+  },
+  "shadow": true,
+  "enabled": false,
+  "limits": {
+    "maxFactsPerWindow": 1000,
+    "maxGroups": 64,
+    "maxFindingsPerEval": 10
+  }
+}

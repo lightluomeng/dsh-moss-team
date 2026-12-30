@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/coverage/matrix.schema.json",
+  "title": "Moss Team coverage matrix (156 oldEntry + M01-M10 + iterationAcceptance)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "contract",
+    "source",
+    "counts",
+    "oldEntry",
+    "newAcceptance",
+    "iterationAcceptance"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "contract": {
+      "type": "string",
+      "const": "moss-team/coverage/matrix"
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "old",
+        "oldCount",
+        "design"
+      ],
+      "properties": {
+        "old": {
+          "type": "string"
+        },
+        "oldCount": {
+          "type": "integer",
+          "minimum": 156
+        },
+        "design": {
+          "type": "string"
+        },
+        "review": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "oldEntry",
+        "newAcceptance",
+        "total"
+      ],
+      "properties": {
+        "oldEntry": {
+          "type": "integer",
+          "minimum": 156
+        },
+        "newAcceptance": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 166
+        },
+        "iterationAcceptance": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "grandTotal": {
+          "type": "integer",
+          "minimum": 166
+        }
+      },
+      "additionalProperties": false
+    },
+    "oldEntry": {
+      "type": "array",
+      "minItems": 156,
+      "maxItems": 156,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "newAcceptance": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/mItem"
+      }
+    },
+    "iterationAcceptance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/iterationItem"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "legacyEvidence",
+        "oldBehavior",
+        "newLanding",
+        "status",
+        "phase",
+        "decisionRef",
+        "designRef",
+        "testRef",
+        "notes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[TRHUD][0-9]{2}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legacyEvidence": {
+          "type": "string"
+        },
+        "oldBehavior": {
+          "type": "string"
+        },
+        "newLanding": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "covered",
+            "partial",
+            "to-design",
+            "confirmed-drop",
+            "redesigned",
+            "host-retained",
+            "signed",
+            "superseded"
+          ]
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "S0",
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ]
+        },
+        "decisionRef": {
+          "type": "string",
+          "minLength": 3
+        },
+        "designRef": {
+          "type": "string",
+          "minLength": 3
+        },
+        "testRef": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "mItem": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "legacyEvidence",
+        "oldBehavior",
+        "newLanding",
+        "status",
+        "phase",
+        "decisionRef",
+        "designRef",
+        "testRef",
+        "notes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^M(0[1-9]|10)$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "legacyEvidence": {
+          "type": "string"
+        },
+        "oldBehavior": {
+          "type": "string"
+        },
+        "newLanding": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "const": "signed"
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "S0",
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ]
+        },
+        "decisionRef": {
+          "type": "string"
+        },
+        "designRef": {
+          "type": "string"
+        },
+        "testRef": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "iterationItem": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "checklistRef",
+        "newLanding",
+        "status",
+        "phase",
+        "evidence",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^IA-[0-9]{2}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checklistRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "newLanding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "partial",
+            "blocked",
+            "not-run"
+          ]
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "S0",
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ]
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

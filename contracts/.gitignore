@@ -1,0 +1,8 @@
+# Generated validation output; never part of the frozen manifest (avoids self-reference).
+S0-GATE-REPORT.json
+# Local contract scope only: synthetic migration fixtures required for clean-clone validation.
+# These are test placeholders under contracts/fixtures, NOT production DB/WAL/log files and contain no real data.
+!fixtures/golden/migration-mixed/workspace/.moss-team/dsh-moss-team.sqlite
+!fixtures/golden/migration-mixed/workspace/.moss-team/dsh-moss-team.sqlite-wal
+!fixtures/golden/migration-mixed/workspace/.moss-team/dsh-moss-team.sqlite-shm
+!fixtures/golden/migration-mixed/workspace/.moss-team/logs/perf.log

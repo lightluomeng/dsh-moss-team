@@ -1,0 +1,27 @@
+{
+  "factId": "f-fact-1",
+  "type": "DomainFact",
+  "schemaVersion": "1.0.0",
+  "eventId": "evt-1",
+  "eventType": "task.comment.added",
+  "typeVersion": "1.0.0",
+  "schemaVersionOfEvent": "1.0.0",
+  "occurredAtMs": 1766500000000,
+  "atMs": 1766500000000,
+  "recordedAtMs": 1766500000010,
+  "feedSeq": 1001,
+  "actor": {
+    "kind": "member",
+    "id": "member-demo"
+  },
+  "teamId": "team-demo",
+  "commandId": "cmd-demo",
+  "correlationId": "corr-demo",
+  "causationId": "cmd-demo",
+  "traceId": "trace-demo",
+  "payload": {
+    "taskId": "m0.1",
+    "commentId": "c-1",
+    "textLength": 5
+  }
+}

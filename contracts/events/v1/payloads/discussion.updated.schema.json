@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/discussion.updated.schema.json",
+  "title": "TeamEvent payloadDelta discussion.updated v1",
+  "description": "Discussion round/answers/status counts; no bodies/answers",
+  "type": "object",
+  "required": [
+    "round",
+    "revision",
+    "totalCount",
+    "pendingCount",
+    "awaitingLeaderCount",
+    "status"
+  ],
+  "properties": {
+    "round": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "totalCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "pendingCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "awaitingLeaderCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "closed",
+        "archived"
+      ]
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "discussion",
+        "review"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "discussion.updated",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

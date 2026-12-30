@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_detail.params.schema.json",
+  "title": "dmt_detail params (field-level frozen S0)",
+  "description": "Single task core + explicitly requested sections",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Canonical task id (old field)",
+      "minLength": 1
+    },
+    "taskId": {
+      "type": "string",
+      "description": "Alias of id; x-alias=id",
+      "minLength": 1,
+      "x-alias": "id"
+    },
+    "limit": {
+      "type": "integer",
+      "description": "Per-section page size",
+      "default": 20,
+      "minimum": 1,
+      "maximum": 50
+    },
+    "cursor": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "core",
+          "detail",
+          "tree",
+          "events",
+          "comments",
+          "attachments",
+          "children",
+          "refs",
+          "reviews"
+        ]
+      },
+      "description": "Explicit sections to return; core always"
+    },
+    "include": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "detail",
+          "tree",
+          "events",
+          "comments",
+          "attachments",
+          "children",
+          "refs",
+          "reviews"
+        ]
+      },
+      "description": "Alias for additional sections",
+      "x-alias": "sections"
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_detail",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "progressive read params; no old-full params compatibility",
+  "anyOf": [
+    {
+      "required": [
+        "id"
+      ]
+    },
+    {
+      "required": [
+        "taskId"
+      ]
+    }
+  ]
+}

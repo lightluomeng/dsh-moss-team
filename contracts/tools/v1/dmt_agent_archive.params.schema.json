@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_agent_archive.params.schema.json",
+  "title": "dmt_agent_archive params (field-level frozen S0)",
+  "description": "Host-coupled session context archive (Node/DSH executes; Orleans audits)",
+  "type": "object",
+  "properties": {
+    "sessionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "defer": {
+      "type": "boolean",
+      "default": false
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "archive",
+        "status",
+        "cancel"
+      ],
+      "default": "archive"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "manual-quality"
+      ],
+      "default": "manual"
+    },
+    "reasonCode": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "sessionId"
+  ],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_agent_archive",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)"
+}

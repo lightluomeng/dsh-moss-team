@@ -1,0 +1,17 @@
+{
+  "factId": "f-disc-1",
+  "type": "DiscussionFact",
+  "schemaVersion": "1.0.0",
+  "occurredAtMs": 1766500000000,
+  "observedAtMs": 1766500000000,
+  "recordedAtMs": 1766500000010,
+  "teamId": "team-demo",
+  "available": true,
+  "hasActiveRound": true,
+  "round": 2,
+  "revision": 4,
+  "total": 5,
+  "awaitingLeader": 1,
+  "status": "active",
+  "counts": null
+}

@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "moss.perf@1",
+  "title": "moss.perf@1 local debug performance window record",
+  "description": "One NDJSON line summarising a debug performance window per (module, op, outcome). Local-only diagnostics; never contains prompt/message/tool argument/result content, secrets or raw paths.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "module",
+    "atMs",
+    "windowMs",
+    "op",
+    "outcome",
+    "count",
+    "errors",
+    "timeout",
+    "retries",
+    "queueDepth",
+    "p50Ms",
+    "p95Ms",
+    "p99Ms",
+    "maxMs",
+    "sampleCount",
+    "bytes",
+    "rows",
+    "backpressure"
+  ],
+  "properties": {
+    "schema": {
+      "const": "moss.perf@1"
+    },
+    "module": {
+      "enum": [
+        "debug-hook",
+        "tool-http",
+        "http",
+        "grain",
+        "tx",
+        "sqlite",
+        "longpoll",
+        "outbox",
+        "segment",
+        "projection",
+        "migration",
+        "resource"
+      ]
+    },
+    "atMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "windowMs": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 60000
+    },
+    "op": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:/-]{1,64}$"
+    },
+    "outcome": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,48}$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "errors": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timeout": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "retries": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "queueDepth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "p50Ms": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "p95Ms": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "p99Ms": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "maxMs": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "percentilesReason": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "sampleCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "backpressure": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "correlationId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{12}$"
+    },
+    "commandId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{12}$"
+    },
+    "toolName": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "hookName": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "grainType": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workingSetBytes": {
+          "type": "integer"
+        },
+        "gcHeapBytes": {
+          "type": "integer"
+        },
+        "threadPoolThreads": {
+          "type": "integer"
+        },
+        "gcGen0": {
+          "type": "integer"
+        },
+        "gcGen1": {
+          "type": "integer"
+        },
+        "gcGen2": {
+          "type": "integer"
+        },
+        "rssBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "heapUsedBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "heapTotalBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "externalBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cpuPercent": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "cpuUserMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cpuSystemMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cpuIntervalMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cpuProcessorTimeMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cpuCores": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "eluUtilization": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "eventLoopDelayP95Ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "eventLoopDelayMaxMs": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "eventLoopDelayReason": {
+          "enum": [
+            "histogram",
+            "not-monitored"
+          ]
+        }
+      }
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 64
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "requests": [
+    {
+      "operation": "complete",
+      "taskId": "m0",
+      "name": "report.md",
+      "mime": "text/markdown",
+      "size": 12,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tags": [
+        "review",
+        "docs"
+      ],
+      "allowNewTags": true
+    },
+    {
+      "expectedVersion": 2,
+      "tags": [
+        "review"
+      ]
+    }
+  ],
+  "responses": [
+    {
+      "attachmentId": "att-demo",
+      "taskId": "m0",
+      "name": "report.md",
+      "mime": "text/markdown",
+      "size": 12,
+      "version": 2,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tags": [
+        {
+          "tagId": "review",
+          "label": "review"
+        },
+        {
+          "tagId": "docs",
+          "label": "docs"
+        }
+      ],
+      "status": "ready",
+      "createdAt": "2026-12-24T18:00:00+08:00",
+      "updatedAt": "2026-12-24T18:00:00+08:00"
+    },
+    {
+      "items": [
+        {
+          "tagId": "review",
+          "label": "review"
+        }
+      ],
+      "version": 1
+    }
+  ]
+}

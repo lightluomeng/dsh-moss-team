@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/attachment.indexed.schema.json",
+  "title": "TeamEvent payloadDelta attachment.indexed v1",
+  "description": "Attachment indexed; metadata only, no body; tagIds optional R06 projection <=8",
+  "type": "object",
+  "required": [
+    "attachmentId",
+    "ownerTaskId",
+    "name",
+    "mime",
+    "size",
+    "sha256",
+    "version",
+    "status"
+  ],
+  "properties": {
+    "attachmentId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "ownerTaskId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "mime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "uploading",
+        "ready",
+        "failed",
+        "deleted"
+      ]
+    },
+    "tagIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "attachment.indexed",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

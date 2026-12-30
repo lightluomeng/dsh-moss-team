@@ -1,0 +1,9 @@
+{
+  "type": "member.added",
+  "payload": {
+    "memberId": "m1",
+    "name": "Owner Candidate",
+    "role": "owner",
+    "status": "active"
+  }
+}

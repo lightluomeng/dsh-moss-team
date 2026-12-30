@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "1.0.0",
+  "contract": "moss-team/audit/v1/domain-events/projection-status",
+  "sourceRefs": [
+    "contracts/events/v1/registry.json",
+    "contracts/audit/v1/domain-events/registry.json",
+    "tasks/m129.59/outbox-contract.md §6.3.1/§11"
+  ],
+  "counts": {
+    "teamEvents": 50,
+    "projectionReady": 5,
+    "existingAuditNotReady": 6,
+    "noAuditSchema": 39
+  },
+  "ready": [
+    "task.created",
+    "task.field.changed",
+    "task.comment.added",
+    "task.removed",
+    "discussion.updated"
+  ],
+  "existingAuditNotReady": [
+    {
+      "teamEvent": "task.blocked",
+      "auditEventType": "task.blocked",
+      "requiredAuditFieldsMissing": [
+        "status",
+        "blockedBy"
+      ],
+      "fallback": "not_evaluated + fail-safe warning; no loose DomainFact, no preview/body substitution, no fabricated fields"
+    },
+    {
+      "teamEvent": "task.unblocked",
+      "auditEventType": "task.unblocked",
+      "requiredAuditFieldsMissing": [
+        "unblockedBy",
+        "reason"
+      ],
+      "fallback": "not_evaluated + fail-safe warning; no loose DomainFact, no preview/body substitution, no fabricated fields"
+    },
+    {
+      "teamEvent": "task.submitted",
+      "auditEventType": "task.submitted",
+      "requiredAuditFieldsMissing": [
+        "status",
+        "stage"
+      ],
+      "fallback": "not_evaluated + fail-safe warning; no loose DomainFact, no preview/body substitution, no fabricated fields"
+    },
+    {
+      "teamEvent": "task.accepted",
+      "auditEventType": "task.accepted",
+      "requiredAuditFieldsMissing": [
+        "accepted",
+        "reviewed"
+      ],
+      "fallback": "not_evaluated + fail-safe warning; no loose DomainFact, no preview/body substitution, no fabricated fields"
+    },
+    {
+      "teamEvent": "task.reopened",
+      "auditEventType": "task.reopened",
+      "requiredAuditFieldsMissing": [
+        "status",
+        "reason"
+      ],
+      "fallback": "not_evaluated + fail-safe warning; no loose DomainFact, no preview/body substitution, no fabricated fields"
+    },
+    {
+      "teamEvent": "task.archived",
+      "auditEventType": "task.archived",
+      "requiredAuditFieldsMissing": [
+        "rootId",
+        "archivedCount",
+        "reason"
+      ],
+      "fallback": "not_evaluated + fail-safe warning; no loose DomainFact, no preview/body substitution, no fabricated fields"
+    }
+  ],
+  "noAuditSchema": [
+    "team.created",
+    "team.renamed",
+    "team.feature.changed",
+    "team.archived",
+    "team.board.initialized",
+    "team.leader.changed",
+    "member.added",
+    "member.renamed",
+    "member.role.changed",
+    "member.session.bound",
+    "member.session.unbound",
+    "member.archived",
+    "task.agent.assigned",
+    "task.agent.unassigned",
+    "task.started",
+    "task.progressed",
+    "task.stage.changed",
+    "task.reviewed",
+    "task.delay.set",
+    "task.delay.cleared",
+    "task.comment.updated",
+    "task.comment.removed",
+    "task.moved",
+    "task.reparented",
+    "task.unarchived",
+    "task.restored",
+    "task.legacy.event",
+    "commander.changed",
+    "coop.changed",
+    "config.changed",
+    "attachment.indexed",
+    "attachment.version.added",
+    "attachment.status.changed",
+    "schedule.job.created",
+    "schedule.job.fired",
+    "schedule.job.cancelled",
+    "turn.started",
+    "turn.summary.recorded",
+    "schema.migrated"
+  ],
+  "auditOnlyNotTeamEvents": [
+    "attachment.completed",
+    "attachment.tags.changed"
+  ],
+  "s2BuiltinRules": [
+    {
+      "ruleId": "audit-discussion-awaiting-leader",
+      "factType": "DiscussionFact",
+      "source": "discussion.updated -> DomainFact(discussion.updated) -> DiscussionFact summary",
+      "fields": [
+        "available",
+        "hasActiveRound",
+        "round",
+        "revision",
+        "total",
+        "pending",
+        "awaitingLeader",
+        "status"
+      ],
+      "status": "ready"
+    },
+    {
+      "ruleId": "discussion.state",
+      "factType": "DiscussionFact",
+      "source": "discussion.updated -> DomainFact(discussion.updated) -> DiscussionFact summary",
+      "fields": [
+        "available",
+        "hasActiveRound",
+        "round",
+        "revision",
+        "total",
+        "pending",
+        "awaitingLeader",
+        "status"
+      ],
+      "status": "ready"
+    }
+  ],
+  "note": "Only five whitelist-ready TeamEvents project to typed DomainFact. Other audit facts (BoardFact/TeamRosterFact/PatrolFact/TurnFact/ToolCallFact/AuthorityContextFact/SessionFact/AuditFinding) are sourced by their own typed producers, not by projecting whole TeamEvents. attachment.* and six existing-audit-not-ready task.* stay not_evaluated; any future mapping requires change review."
+}

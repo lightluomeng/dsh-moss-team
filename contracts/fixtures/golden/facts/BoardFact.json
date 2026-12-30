@@ -1,0 +1,17 @@
+{
+  "factId": "f-board-1",
+  "type": "BoardFact",
+  "schemaVersion": "1.0.0",
+  "occurredAtMs": 1766500000000,
+  "recordedAtMs": 1766500000010,
+  "teamId": "team-demo",
+  "treeRev": 12,
+  "workNodes": [
+    {
+      "id": "m0",
+      "status": "todo",
+      "agent": null
+    }
+  ],
+  "inconsistencies": []
+}

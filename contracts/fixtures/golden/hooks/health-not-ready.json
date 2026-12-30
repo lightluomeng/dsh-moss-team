@@ -1,0 +1,21 @@
+{
+  "live": {
+    "status": "alive"
+  },
+  "ready": {
+    "status": "unhealthy",
+    "httpStatus": 503,
+    "code": "schema_upgrade_in_progress",
+    "retryable": true,
+    "reason": "normal DB schema upgrade/maintenance",
+    "checkedAtMs": 1766500000000
+  },
+  "leaderInput": {
+    "disabled": true,
+    "reason": "Orleans service unavailable/not ready",
+    "retryable": true,
+    "hostInterface": "MUST be verified in S1; if unsupported block/report"
+  },
+  "managedTools": "non-policy error fail-closed, not deny/allow",
+  "nonTeam": "trusted binding unmanaged passthrough unaffected"
+}

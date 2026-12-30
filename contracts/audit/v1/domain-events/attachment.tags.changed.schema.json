@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/domain-events/attachment.tags.changed.schema.json",
+  "title": "attachment.tags.changed payload v1",
+  "description": "Typed per-eventType DomainFact payload; no raw content by default; optional local diagnostics may be stored via local refs only",
+  "type": "object",
+  "required": [
+    "attachmentId",
+    "tagIds",
+    "version"
+  ],
+  "properties": {
+    "attachmentId": {
+      "type": "string"
+    },
+    "taskId": {
+      "type": "string"
+    },
+    "tagIds": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string"
+      }
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false
+}

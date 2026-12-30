@@ -1,0 +1,7 @@
+{
+  "type": "discussion.updated",
+  "payload": {
+    "round": 1,
+    "status": "active"
+  }
+}

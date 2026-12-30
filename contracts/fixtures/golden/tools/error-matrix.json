@@ -1,0 +1,60 @@
+{
+  "note": "typed error samples; non-policy fail-closed is error not deny/allow",
+  "cases": [
+    {
+      "code": "authority_unavailable",
+      "layer": "node/orleans",
+      "outcome": "error",
+      "source": "fail-closed",
+      "retryable": true,
+      "notPolicyDeny": true,
+      "toolExecuted": false
+    },
+    {
+      "code": "authority_stale",
+      "layer": "node/orleans",
+      "outcome": "error",
+      "source": "fail-closed",
+      "retryable": true
+    },
+    {
+      "code": "authority_timeout",
+      "outcome": "error",
+      "source": "fail-closed",
+      "retryable": true
+    },
+    {
+      "code": "invalid-params",
+      "layer": "tool",
+      "outcome": "error",
+      "source": "validation",
+      "retryable": false
+    },
+    {
+      "code": "forbidden",
+      "layer": "orleans",
+      "outcome": "deny",
+      "source": "policy",
+      "retryable": false
+    },
+    {
+      "code": "not-found",
+      "outcome": "error",
+      "source": "not_found",
+      "retryable": false
+    },
+    {
+      "code": "conflict",
+      "outcome": "error",
+      "source": "conflict",
+      "retryable": false
+    },
+    {
+      "code": "legacy_format_detected",
+      "outcome": "continue",
+      "source": "prompt",
+      "retryable": false,
+      "note": "suggestion only, never auto-execute/import/delete"
+    }
+  ]
+}

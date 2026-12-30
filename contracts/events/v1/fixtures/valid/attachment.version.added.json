@@ -1,0 +1,17 @@
+{
+  "type": "attachment.version.added",
+  "payload": {
+    "attachmentId": "att-1",
+    "ownerTaskId": "m1.2",
+    "name": "report.md",
+    "mime": "text/markdown",
+    "size": 1280,
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "version": 2,
+    "status": "ready",
+    "tagIds": [
+      "review",
+      "docs"
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/team.archived.schema.json",
+  "title": "TeamEvent payloadDelta team.archived v1",
+  "description": "Team archived",
+  "type": "object",
+  "required": [
+    "status",
+    "archivedAt",
+    "reasonPreview"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "archived"
+      ]
+    },
+    "archivedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reasonPreview": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "team.archived",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

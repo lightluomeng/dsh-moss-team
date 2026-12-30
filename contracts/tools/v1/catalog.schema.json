@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Moss Team tools v1 catalog (30 old + 3 new fixed DSH methods)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "contract",
+    "policy",
+    "tools",
+    "changedDefaults",
+    "contractVersion"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.1.0"
+    },
+    "contract": {
+      "const": "moss-team/tools/v1"
+    },
+    "policy": {
+      "type": "object"
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 33,
+      "maxItems": 33,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "methodName",
+          "id",
+          "description",
+          "kind",
+          "tier",
+          "compatibility",
+          "roles",
+          "defaults",
+          "pagination",
+          "hints",
+          "truncation",
+          "budget",
+          "errors",
+          "audit",
+          "paramsSchemaRef",
+          "resultSchemaRef",
+          "fields",
+          "paramsRequired",
+          "paramsProperties",
+          "resultDataRequired"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^dmt_[a-z_]+$"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^(T[0-9]{2}|N[0-9]+)$"
+          },
+          "kind": {
+            "enum": [
+              "read",
+              "write"
+            ]
+          },
+          "tier": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "compatibility": {
+            "type": "object",
+            "required": [
+              "policy",
+              "changedDefaults"
+            ],
+            "properties": {
+              "policy": {
+                "const": "o3"
+              },
+              "oldFullResponseCompatible": {
+                "const": false
+              },
+              "coreCompatible": {
+                "type": "boolean"
+              },
+              "changedDefaults": {
+                "type": "string"
+              }
+            }
+          },
+          "budget": {
+            "type": "object"
+          },
+          "errors": {
+            "type": "object"
+          },
+          "fields": {
+            "type": "object",
+            "required": [
+              "params",
+              "result"
+            ],
+            "properties": {
+              "params": {
+                "type": "array",
+                "minItems": 3
+              },
+              "result": {
+                "type": "object",
+                "required": [
+                  "data"
+                ],
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "minItems": 3
+                  },
+                  "dataRequired": {
+                    "type": "array"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "changedDefaults": {
+      "type": "array",
+      "minItems": 30,
+      "maxItems": 30
+    },
+    "contractVersion": {
+      "const": "1.1.0"
+    },
+    "toolsFrozen": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

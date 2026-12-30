@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/schemas/ToolCallFact.schema.json",
+  "title": "ToolCallFact",
+  "description": "Tool call fact: team-reply is a first-class toolCategory; category enum; observation vs admission distinguished",
+  "type": "object",
+  "required": [
+    "factId",
+    "type",
+    "schemaVersion",
+    "occurredAtMs",
+    "sessionId",
+    "toolCallId",
+    "toolName",
+    "toolCategory",
+    "phase",
+    "outcome"
+  ],
+  "properties": {
+    "factId": {
+      "type": "string"
+    },
+    "type": {
+      "const": "ToolCallFact"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "occurredAtMs": {
+      "type": "integer"
+    },
+    "recordedAtMs": {
+      "type": "integer"
+    },
+    "teamId": {
+      "type": "string"
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "turnId": {
+      "type": "string"
+    },
+    "toolCallId": {
+      "type": "string"
+    },
+    "toolName": {
+      "type": "string"
+    },
+    "toolCategory": {
+      "enum": [
+        "dmt",
+        "host-builtin",
+        "host-coupled",
+        "subagent",
+        "ptc",
+        "direct",
+        "team-reply",
+        "shell",
+        "file",
+        "web",
+        "other",
+        "unknown"
+      ]
+    },
+    "phase": {
+      "enum": [
+        "pre-execute",
+        "post-execute",
+        "observed",
+        "unknown"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "allow",
+        "deny",
+        "error",
+        "warn",
+        "continue",
+        "not-executed",
+        "unknown"
+      ]
+    },
+    "decisionId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "errorCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resultSizeBytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "truncatedCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source": {
+      "enum": [
+        "orleans-authority",
+        "fail-closed",
+        "observation-spool",
+        "unknown"
+      ]
+    },
+    "correlationId": {
+      "type": "string"
+    },
+    "causationId": {
+      "type": "string"
+    },
+    "traceId": {
+      "type": "string"
+    },
+    "extensions": {
+      "type": "object",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "Namespaced extension allowlist"
+    },
+    "rawArgsDiagnostics": {
+      "type": "object",
+      "description": "Optional local diagnostic only (per-tool/field whitelist or explicit local debug/audit); local storage, retention/redaction configurable, never external; schema does not forbid it"
+    },
+    "localDiagnosticsRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional local blob ref for raw body/diagnostics"
+    },
+    "actor": {
+      "type": "object"
+    },
+    "sourceSeq": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-optional-local-diagnostics": [
+    "rawArgsDiagnostics",
+    "localDiagnosticsRef",
+    "extensions"
+  ],
+  "x-moss-policy": "default lightweight; per-tool/field explicit local debug/audit may record necessary params/body/diagnostics locally with retention/redaction optional, never external"
+}

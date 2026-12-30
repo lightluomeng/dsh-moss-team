@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/task.field.changed.schema.json",
+  "title": "TeamEvent payloadDelta task.field.changed v1",
+  "description": "Task field changed; previews only",
+  "type": "object",
+  "required": [
+    "taskId",
+    "changed"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "changed": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "enum": [
+            "title",
+            "brief",
+            "detail",
+            "outcome",
+            "status",
+            "agent",
+            "kind",
+            "weight",
+            "refs",
+            "reason",
+            "delayedUntil",
+            "mailbox",
+            "stage",
+            "flow"
+          ]
+        },
+        "valuePreview": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 120
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "oldPreview": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 120
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "field",
+        "valuePreview"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "task.field.changed",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DshMossTeam.Hooks</AssemblyName>
+    <RootNamespace>DshMossTeam.Hooks</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Platform\DshMossTeam.Platform.csproj" />
+    <EmbeddedResource Include="ConstraintRuleSet.v1.schema.json" LogicalName="DshMossTeam.Hooks.ConstraintRuleSet.v1.schema.json" />
+    <EmbeddedResource Include="ConstraintRuleSet.builtin.json" LogicalName="DshMossTeam.Hooks.ConstraintRuleSet.builtin.json" />
+    <InternalsVisibleTo Include="DshMossTeam.Hooks.Tests" />
+  </ItemGroup>
+</Project>

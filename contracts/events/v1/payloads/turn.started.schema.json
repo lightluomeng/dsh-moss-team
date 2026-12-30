@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/turn.started.schema.json",
+  "title": "TeamEvent payloadDelta turn.started v1",
+  "description": "Turn started; no step/tool details",
+  "type": "object",
+  "required": [
+    "turnId",
+    "sessionId",
+    "sessionTurnNo",
+    "turnSeq",
+    "roleAtStart",
+    "leaderEpochAtStart",
+    "status"
+  ],
+  "properties": {
+    "turnId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "sessionTurnNo": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "turnSeq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "roleAtStart": {
+      "type": "string",
+      "enum": [
+        "leader",
+        "member",
+        "reviewer",
+        "analyst",
+        "system",
+        "unknown"
+      ]
+    },
+    "leaderEpochAtStart": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "closed",
+        "aborted",
+        "failed",
+        "unknown"
+      ]
+    },
+    "stepCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "toolCallCount": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "turn.started",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/schemas/SessionFact.schema.json",
+  "title": "SessionFact",
+  "description": "DSH session lifecycle fact (selective projection; raw log in DSH)",
+  "type": "object",
+  "required": [
+    "factId",
+    "type",
+    "schemaVersion",
+    "occurredAtMs",
+    "sessionId",
+    "preset",
+    "actorKind"
+  ],
+  "properties": {
+    "factId": {
+      "type": "string"
+    },
+    "type": {
+      "const": "SessionFact"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "occurredAtMs": {
+      "type": "integer"
+    },
+    "recordedAtMs": {
+      "type": "integer"
+    },
+    "teamId": {
+      "type": "string"
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "preset": {
+      "type": "string"
+    },
+    "actorKind": {
+      "enum": [
+        "teamSession",
+        "subagent",
+        "user",
+        "system",
+        "unknown"
+      ]
+    },
+    "startedAtMs": {
+      "type": "integer"
+    },
+    "endedAtMs": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "correlationId": {
+      "type": "string"
+    },
+    "causationId": {
+      "type": "string"
+    },
+    "traceId": {
+      "type": "string"
+    },
+    "extensions": {
+      "type": "object",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "Namespaced extension allowlist"
+    },
+    "rawArgsDiagnostics": {
+      "type": "object",
+      "description": "Optional local diagnostic only (per-tool/field whitelist or explicit local debug/audit); local storage, retention/redaction configurable, never external; schema does not forbid it"
+    },
+    "localDiagnosticsRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional local blob ref for raw body/diagnostics"
+    },
+    "actor": {
+      "type": "object"
+    },
+    "sourceSeq": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-optional-local-diagnostics": [
+    "rawArgsDiagnostics",
+    "localDiagnosticsRef",
+    "extensions"
+  ],
+  "x-moss-policy": "default lightweight; per-tool/field explicit local debug/audit may record necessary params/body/diagnostics locally with retention/redaction optional, never external"
+}

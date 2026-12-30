@@ -1,0 +1,622 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/hooks/v1/envelope.schema.json",
+  "title": "Hooks v1 request/response envelope",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Request"
+    },
+    {
+      "$ref": "#/$defs/Response"
+    }
+  ],
+  "$defs": {
+    "HookError": {
+      "type": "object",
+      "required": [
+        "kind",
+        "code",
+        "retryable"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "policy-error",
+            "non-policy-error"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "details": {
+          "type": "object"
+        }
+      }
+    },
+    "Request": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "requestId",
+        "hookName",
+        "hook",
+        "session",
+        "occurredAtMs",
+        "seq"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "protocolVersion": {
+          "const": "1.0"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hookName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hook": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session": {
+          "type": "object",
+          "required": [
+            "sessionId"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sessionId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "trustedTeamBinding": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "teamId",
+                    "role"
+                  ],
+                  "properties": {
+                    "teamId": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "enum": [
+                        "leader",
+                        "member",
+                        "reviewer"
+                      ]
+                    },
+                    "memberId": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "toolCall": {
+          "type": "object",
+          "required": [
+            "callId",
+            "toolName"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "callId": {
+              "type": "string"
+            },
+            "toolName": {
+              "type": "string"
+            },
+            "args": {
+              "type": "object"
+            }
+          }
+        },
+        "occurredAtMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "hook": {
+                "enum": [
+                  "pre-execute",
+                  "post-execute"
+                ]
+              }
+            },
+            "required": [
+              "hook"
+            ]
+          },
+          "then": {
+            "required": [
+              "toolCall"
+            ]
+          }
+        }
+      ]
+    },
+    "Response": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "requestId",
+        "outcome",
+        "actions",
+        "effects",
+        "extensions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "protocolVersion": {
+          "const": "1.0"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "enum": [
+            "continue",
+            "deny",
+            "prompt",
+            "warn",
+            "error"
+          ]
+        },
+        "source": {
+          "enum": [
+            "orleans-authority",
+            "fail-closed"
+          ]
+        },
+        "reasonCode": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "messageCode": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/HookError"
+            }
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Action"
+          }
+        },
+        "effects": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "authority": {
+          "type": "object",
+          "required": [
+            "authoritySeq",
+            "leaderEpoch"
+          ],
+          "properties": {
+            "authoritySeq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "leaderEpoch": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "error"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "error"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "deny"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "const": "orleans-authority"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "deny"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "maxItems": 0
+              },
+              "source": {
+                "const": "orleans-authority"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "deny"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "maxItems": 0
+              },
+              "source": {
+                "const": "orleans-authority"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "injectContext"
+            },
+            "target": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "finding"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "emitAuditFinding"
+            },
+            "finding": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "requestApproval"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "reasonCode": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "none"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "refs",
+            "template",
+            "version",
+            "decisionId",
+            "required"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "moss.context.replaceToolResult"
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 512,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            },
+            "template": {
+              "enum": [
+                "moss.pruned.tool-result.v1"
+              ]
+            },
+            "version": {
+              "const": 1
+            },
+            "decisionId": {
+              "type": "string",
+              "pattern": "^prune-[a-f0-9]{24}$"
+            },
+            "policyRevision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "reasons": {
+              "type": "array",
+              "maxItems": 512,
+              "items": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "toolName",
+                  "producedTurn",
+                  "ageTurns",
+                  "keepTurns"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string"
+                  },
+                  "toolName": {
+                    "type": "string"
+                  },
+                  "producedTurn": {
+                    "type": "integer"
+                  },
+                  "ageTurns": {
+                    "type": "integer"
+                  },
+                  "keepTurns": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "decidedAtMs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "decisionId",
+            "refs",
+            "policyRevision",
+            "pruned",
+            "kept"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "moss.context.pruneToolResults"
+            },
+            "decisionId": {
+              "type": "string",
+              "pattern": "^prune-[a-f0-9]{24}$"
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 512,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            },
+            "policyRevision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "defaultTurns": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pruned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "kept": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "Effect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "recordAudit"
+            },
+            "factRef": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "emitMetric"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "notify"
+            },
+            "channel": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Extensions": {
+      "type": "object",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

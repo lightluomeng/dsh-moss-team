@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_purge.params.schema.json",
+  "title": "dmt_purge params (field-level frozen S0)",
+  "description": "Purge removed rows older than days; days=0 requires confirm purge-all",
+  "type": "object",
+  "properties": {
+    "days": {
+      "type": "integer",
+      "default": 7,
+      "minimum": 0
+    },
+    "confirm": {
+      "type": "string",
+      "enum": [
+        "purge-all"
+      ]
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_purge",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "days": {
+            "const": 0
+          }
+        },
+        "required": [
+          "days"
+        ]
+      },
+      "then": {
+        "required": [
+          "confirm"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "moss-team-client-build/v1",
+  "package": "@550w/dsh-moss-team",
+  "version": "0.3.1-rc.3",
+  "moduleId": "@550w/dsh-moss-team",
+  "product": {
+    "path": "client-unified.js",
+    "bytes": 1028092,
+    "sha256": "721094e5bb28e668ce51c5096bd1cc66826beda30732e801402799b66f78cf5a",
+    "moduleRegistrations": 1,
+    "loader": "window.__ModuleLoader__.load"
+  },
+  "sources": [
+    {
+      "role": "gate",
+      "path": "client-gate-entry.js",
+      "bytes": 33925,
+      "sha256": "08e78b37442969ec10aac90d3a133565c90e8ce376d90c5598cfce7e7ecb7e99",
+      "sourceModuleId": "@moss-team/dsh-adapter",
+      "packaged": false
+    },
+    {
+      "role": "legacy-ui",
+      "path": "dsh-ui/legacy-client.js",
+      "bytes": 992019,
+      "sha256": "b3d663eb97b7c3388f3aacb85f2c2f7af20e6a694e34f17fae869639f276e3a8",
+      "sourceModuleId": "@550w/dsh-moss-team",
+      "packaged": false,
+      "provenance": "dsh-ui/copy-patches.json",
+      "provenancePatchedSha256": "b3d663eb97b7c3388f3aacb85f2c2f7af20e6a694e34f17fae869639f276e3a8",
+      "provenancePatches": 57,
+      "provenanceEdits": 190
+    }
+  ],
+  "builder": {
+    "path": "scripts/build-client.mjs",
+    "sha256": "110275b4f5606e6c51dffcc3f9f60e7232ce97b4840aea68c05acfb824084d3e"
+  },
+  "runtime": {
+    "exports": [
+      "name",
+      "inject",
+      "apply",
+      "__test"
+    ],
+    "inject": [
+      "slots",
+      "sidebarRight",
+      "sidebarRightTabs",
+      "sessions",
+      "conversation"
+    ],
+    "applyOrder": [
+      "legacy-ui",
+      "client-gate"
+    ],
+    "legacyInject": [
+      "slots",
+      "sidebarRight",
+      "sidebarRightTabs",
+      "sessions"
+    ],
+    "gateInject": [
+      "conversation",
+      "sessions",
+      "slots",
+      "sidebarRightTabs"
+    ],
+    "capabilityMarkers": {
+      "legacy": [
+        "const KIND = \"moss-tasks\"",
+        "rightTabs.register({",
+        "DISCUSSION_ACTION_HINTS",
+        "data-moss-task-row",
+        "data-moss-discussion-action",
+        "TeamModelSettingsButton",
+        "MOSS_DISCUSSION_CSS"
+      ],
+      "gate": [
+        "function createGate",
+        "leader-sessions",
+        "/moss-team/client/health",
+        "/moss-team/client/authority",
+        "__MOSS_CLIENT_GATE__"
+      ]
+    }
+  }
+}

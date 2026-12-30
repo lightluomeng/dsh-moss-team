@@ -1,0 +1,5 @@
+node/dsh-ui/legacy-client.js -text
+docs/** text eol=lf
+node/docs/** text eol=lf
+node/README.md text eol=lf
+node/runtime-assets.manifest.json text eol=lf

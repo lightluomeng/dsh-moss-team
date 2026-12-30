@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/domain-events/task.accepted.schema.json",
+  "title": "task.accepted payload v1",
+  "description": "Typed per-eventType DomainFact payload; no raw content by default; optional local diagnostics may be stored via local refs only",
+  "type": "object",
+  "required": [
+    "taskId",
+    "accepted",
+    "reviewed"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string"
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "aliasedTo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "submit",
+        null
+      ]
+    },
+    "reviewed": {
+      "type": "boolean"
+    },
+    "acceptId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outcome": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,12 @@
+{
+  "type": "task.comment.added",
+  "payload": {
+    "commentId": "c-1",
+    "authorRef": "member:analyst-1",
+    "textPreview": "简短评论预览（≤120）",
+    "textLength": 12,
+    "textSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "editedAt": null,
+    "removedBy": null
+  }
+}

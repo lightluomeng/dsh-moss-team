@@ -1,0 +1,11 @@
+{
+  "type": "member.added",
+  "payload": {
+    "memberId": "analyst-1",
+    "name": "Analyst One",
+    "role": "analyst",
+    "status": "active",
+    "sessionId": null,
+    "reasonPreview": null
+  }
+}

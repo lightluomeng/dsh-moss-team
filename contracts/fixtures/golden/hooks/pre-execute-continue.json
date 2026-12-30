@@ -1,0 +1,36 @@
+{
+  "request": {
+    "protocolVersion": "1.0",
+    "requestId": "req-1",
+    "hookName": "tools/pre-execute",
+    "hook": "pre-execute",
+    "session": {
+      "sessionId": "session-demo",
+      "trustedTeamBinding": {
+        "teamId": "team-demo",
+        "role": "member"
+      }
+    },
+    "toolCall": {
+      "callId": "call-1",
+      "toolName": "dmt_summary",
+      "args": {}
+    },
+    "occurredAtMs": 1766500000000,
+    "seq": 1
+  },
+  "response": {
+    "protocolVersion": "1.0",
+    "requestId": "req-1",
+    "outcome": "continue",
+    "source": "orleans-authority",
+    "reasonCode": "allowed",
+    "actions": [],
+    "effects": [],
+    "extensions": {},
+    "authority": {
+      "authoritySeq": 77,
+      "leaderEpoch": 3
+    }
+  }
+}

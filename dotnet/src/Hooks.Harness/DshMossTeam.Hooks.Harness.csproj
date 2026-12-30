@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DshMossTeam.Hooks.Harness</AssemblyName>
+    <RootNamespace>DshMossTeam.Hooks.Harness</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSelfContained>true</PublishSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Platform\DshMossTeam.Platform.csproj" />
+    <ProjectReference Include="..\Host\DshMossTeam.Host.csproj" />
+    <ProjectReference Include="..\Hooks\DshMossTeam.Hooks.csproj" />
+  </ItemGroup>
+</Project>

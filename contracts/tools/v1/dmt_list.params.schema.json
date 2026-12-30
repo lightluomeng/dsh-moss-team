@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_list.params.schema.json",
+  "title": "dmt_list params (field-level frozen S0)",
+  "description": "List TaskCard rows, progressive default limit20/max50",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "description": "Legacy alias",
+      "x-alias": "statuses"
+    },
+    "statuses": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "todo",
+          "inprocess",
+          "completed"
+        ]
+      }
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "activeOnly": {
+      "type": "boolean"
+    },
+    "archivedOnly": {
+      "type": "boolean"
+    },
+    "updateAfter": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "parentId": {
+      "type": "string"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limit": {
+      "type": "integer",
+      "default": 20,
+      "minimum": 1,
+      "maximum": 50
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "brief",
+          "refs",
+          "reason"
+        ]
+      },
+      "description": "Explicit extra fields; bounded preview/ref"
+    },
+    "view": {
+      "type": "string",
+      "enum": [
+        "taskcard",
+        "skeleton"
+      ],
+      "description": "Default progressive view",
+      "default": "taskcard"
+    },
+    "cursor": {
+      "type": "string"
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_list",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "progressive read params; no old-full params compatibility",
+  "allOf": [
+    {
+      "not": {
+        "required": [
+          "activeOnly",
+          "archivedOnly"
+        ]
+      }
+    }
+  ]
+}

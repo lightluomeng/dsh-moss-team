@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/domain-events/task.reopened.schema.json",
+  "title": "task.reopened payload v1",
+  "description": "Typed per-eventType DomainFact payload; no raw content by default; optional local diagnostics may be stored via local refs only",
+  "type": "object",
+  "required": [
+    "taskId",
+    "fromStage",
+    "toStage",
+    "status",
+    "reason"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string"
+    },
+    "fromStage": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "toStage": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "const": "todo"
+    },
+    "reason": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

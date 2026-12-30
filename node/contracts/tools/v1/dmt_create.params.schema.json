@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_create.params.schema.json",
+  "title": "dmt_create params (field-level frozen S0)",
+  "description": "Create task root/child; old required title/weight; write receipt core",
+  "type": "object",
+  "properties": {
+    "parentId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Omit/null for root; parent must be container"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "weight": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "scenario",
+        "module",
+        "analysis",
+        "impl",
+        "report",
+        "project",
+        "iteration"
+      ]
+    },
+    "brief": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "detail": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "agent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "delayedUntil": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mailbox": {
+      "type": "boolean",
+      "default": false
+    },
+    "forceEmptyRefs": {
+      "type": "boolean",
+      "deprecated": true
+    },
+    "flow": {
+      "type": "string"
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "title",
+    "weight"
+  ],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_create",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)",
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "parentId"
+        ],
+        "properties": {
+          "parentId": {
+            "type": "string"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "kind"
+        ]
+      }
+    }
+  ]
+}

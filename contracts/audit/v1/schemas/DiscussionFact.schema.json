@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/schemas/DiscussionFact.schema.json",
+  "title": "DiscussionFact",
+  "description": "Discussion summary fact (S0 required preserved: factId/type/schemaVersion/occurredAtMs/teamId/counts/pending/awaitingLeader). S2 additive optional projection fields: observedAtMs,available,reason,hasActiveRound,round,revision,total,answered,status; A9 projector from discussion.updated MUST populate the whitelist discussionFactSummary.requiredOutputFields (available/hasActiveRound/round/revision/total/pending/awaitingLeader/status/observedAtMs/counts); rules use typed fields and missing -> not_evaluated. Counts only, no answers/items/body/preview.",
+  "type": "object",
+  "required": [
+    "factId",
+    "type",
+    "schemaVersion",
+    "occurredAtMs",
+    "teamId",
+    "counts",
+    "pending",
+    "awaitingLeader"
+  ],
+  "properties": {
+    "factId": {
+      "type": "string"
+    },
+    "type": {
+      "const": "DiscussionFact"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "occurredAtMs": {
+      "type": "integer"
+    },
+    "recordedAtMs": {
+      "type": "integer"
+    },
+    "teamId": {
+      "type": "string"
+    },
+    "counts": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pending": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "awaitingLeader": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "extensions": {
+      "type": "object",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "Namespaced extension allowlist"
+    },
+    "rawArgsDiagnostics": {
+      "type": "object",
+      "description": "Optional local diagnostic only (per-tool/field whitelist or explicit local debug/audit); local storage, retention/redaction configurable, never external; schema does not forbid it"
+    },
+    "localDiagnosticsRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional local blob ref for raw body/diagnostics"
+    },
+    "actor": {
+      "type": "object"
+    },
+    "sourceSeq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "observedAtMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "available": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hasActiveRound": {
+      "type": "boolean"
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "answered": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "closed",
+        "archived"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-optional-local-diagnostics": [
+    "rawArgsDiagnostics",
+    "localDiagnosticsRef",
+    "extensions"
+  ],
+  "x-moss-policy": "default lightweight; per-tool/field explicit local debug/audit may record necessary params/body/diagnostics locally with retention/redaction optional, never external"
+}

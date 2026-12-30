@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/events/v1/payloads/task.archived.schema.json",
+  "title": "TeamEvent payloadDelta task.archived v1",
+  "description": "Task archived; trigger=legacy only historical compatibility",
+  "type": "object",
+  "required": [
+    "taskId",
+    "trigger",
+    "reasonPreview",
+    "archivedAt"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "trigger": {
+      "type": "string",
+      "enum": [
+        "user",
+        "auto",
+        "system",
+        "legacy"
+      ]
+    },
+    "reasonPreview": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "archivedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false,
+  "x-moss-contract-version": "1.0.0",
+  "x-moss-event-type": "task.archived",
+  "x-moss-no-body": "TeamEvent payloads contain previews/refs/hashes only; full bodies/text/config are fetched via APIs/blobs and never embedded"
+}

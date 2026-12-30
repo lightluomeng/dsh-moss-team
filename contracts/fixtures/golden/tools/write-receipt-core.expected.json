@@ -1,0 +1,37 @@
+{
+  "note": "Tier A core write compatibility golden types (o3)",
+  "tools": [
+    "dmt_create",
+    "dmt_change",
+    "dmt_comment",
+    "dmt_block",
+    "dmt_unblock",
+    "dmt_start",
+    "dmt_progress",
+    "dmt_submit",
+    "dmt_complete",
+    "dmt_accept",
+    "dmt_reopen",
+    "dmt_stage_to",
+    "dmt_arrange",
+    "dmt_move",
+    "dmt_remove",
+    "dmt_archive",
+    "dmt_purge",
+    "dmt_board_init",
+    "dmt_discussion_write"
+  ],
+  "requiredReceiptCore": {
+    "ok": "boolean",
+    "commandId": "string",
+    "changedIds": "string[]?",
+    "status": "string?",
+    "rev": "int?",
+    "idempotent": "boolean?"
+  },
+  "aliases": {
+    "dmt_complete": "dmt_submit alias",
+    "dmt_accept": "flow-in: submit alias; accepted/closed/out-of-flow: signature"
+  },
+  "errors": "old error codes/messages preserved for Tier A; light result/long text ref"
+}

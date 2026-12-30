@@ -1,0 +1,1199 @@
+{
+  "schemaVersion": "1.0",
+  "protocolVersion": "1.0",
+  "ruleSetRevision": "moss.builtin.first-batch.v2",
+  "rules": [
+    {
+      "ruleId": "moss.state.timer.no-work-stop",
+      "ruleVersion": "1.0.0",
+      "title": "sync_team_timer: stop timer when board has no actionable or in-progress work",
+      "trigger": "timer/tick",
+      "scope": {
+        "roles": [
+          "system"
+        ]
+      },
+      "priority": 100,
+      "when": {
+        "all": [
+          {
+            "compare": {
+              "field": "projection.timer.exists",
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.board.actionableCount",
+              "op": "eq",
+              "value": 0
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.board.inProgressCount",
+              "op": "eq",
+              "value": 0
+            }
+          }
+        ]
+      },
+      "disposition": "continue",
+      "severity": "low",
+      "reasonCode": "TEAM_TIMER_NO_WORK",
+      "messageCode": "TEAM_TIMER_NO_WORK",
+      "templateId": "constraint.timer.no-work.v1",
+      "actions": [
+        {
+          "actionId": "sync-timer-none",
+          "type": "moss.timer.sync",
+          "version": 1,
+          "params": {
+            "desired": "none",
+            "reasonCode": "TEAM_TIMER_NO_WORK",
+            "evidence": {
+              "actionableCount": {
+                "$field": "projection.board.actionableCount"
+              },
+              "inProgressCount": {
+                "$field": "projection.board.inProgressCount"
+              },
+              "timerRevision": {
+                "$field": "projection.timer.revision"
+              }
+            }
+          },
+          "idempotencyKey": "${rule.ruleId}:${scope.teamId}:none:${projection.timer.revision}"
+        }
+      ],
+      "autoExecutable": true,
+      "params": {},
+      "requires": [
+        {
+          "type": "moss.timer.sync",
+          "version": 1
+        }
+      ],
+      "cooldown": {
+        "key": "${rule.ruleId}:${scope.teamId}",
+        "ms": 30000
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.state.timer.work-needed-start",
+      "ruleVersion": "1.0.0",
+      "title": "sync_team_timer: start timer when no timer exists and actionable work is present",
+      "trigger": "timer/tick",
+      "scope": {
+        "roles": [
+          "system"
+        ]
+      },
+      "priority": 100,
+      "when": {
+        "all": [
+          {
+            "compare": {
+              "field": "projection.timer.exists",
+              "op": "eq",
+              "value": false
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.board.actionableCount",
+              "op": "gt",
+              "value": 0
+            }
+          }
+        ]
+      },
+      "disposition": "continue",
+      "severity": "low",
+      "reasonCode": "TEAM_TIMER_WORK_NEEDED",
+      "messageCode": "TEAM_TIMER_WORK_NEEDED",
+      "templateId": "constraint.timer.work-needed.v1",
+      "actions": [
+        {
+          "actionId": "sync-timer-active",
+          "type": "moss.timer.sync",
+          "version": 1,
+          "params": {
+            "desired": "active",
+            "reasonCode": "TEAM_TIMER_WORK_NEEDED",
+            "evidence": {
+              "actionableCount": {
+                "$field": "projection.board.actionableCount"
+              },
+              "inProgressCount": {
+                "$field": "projection.board.inProgressCount"
+              },
+              "timerRevision": {
+                "$field": "projection.timer.revision"
+              }
+            }
+          },
+          "idempotencyKey": "${rule.ruleId}:${scope.teamId}:active:${projection.timer.revision}"
+        }
+      ],
+      "autoExecutable": true,
+      "params": {},
+      "requires": [
+        {
+          "type": "moss.timer.sync",
+          "version": 1
+        }
+      ],
+      "cooldown": {
+        "key": "${rule.ruleId}:${scope.teamId}",
+        "ms": 30000
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.state.member.idle-running",
+      "ruleVersion": "1.0.0",
+      "title": "Ask running members to claim work when the board has no in-progress task",
+      "trigger": "timer/tick",
+      "scope": {
+        "roles": [
+          "system"
+        ]
+      },
+      "priority": 80,
+      "when": {
+        "all": [
+          {
+            "compare": {
+              "field": "projection.roster.available",
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.board.inProgressCount",
+              "op": "eq",
+              "value": 0
+            }
+          },
+          {
+            "count": {
+              "over": "projection.roster.members",
+              "where": {
+                "compare": {
+                  "field": "item.running",
+                  "op": "eq",
+                  "value": true
+                }
+              },
+              "op": "gte",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "disposition": "prompt",
+      "severity": "medium",
+      "reasonCode": "MEMBER_IDLE_RUNNING",
+      "messageCode": "MEMBER_IDLE_RUNNING",
+      "templateId": "constraint.member.idle-running.v1",
+      "actions": [
+        {
+          "actionId": "notify-panel",
+          "type": "moss.notify.send",
+          "version": 1,
+          "params": {
+            "target": {
+              "kind": "panel",
+              "id": "${scope.teamId}"
+            },
+            "reasonCode": "MEMBER_IDLE_RUNNING",
+            "templateId": "constraint.member.idle-running.v1",
+            "templateRevision": "1",
+            "params": {}
+          },
+          "idempotencyKey": "${rule.ruleId}:${rule.ruleVersion}:${scope.teamId}:${action.actionId}:${request.eventId}"
+        }
+      ],
+      "autoExecutable": true,
+      "params": {},
+      "requires": [
+        {
+          "type": "moss.notify.send",
+          "version": 1
+        }
+      ],
+      "dedupe": {
+        "key": "${rule.ruleId}:${scope.teamId}",
+        "windowMs": 300000,
+        "max": 1
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.state.board.missing-runner",
+      "ruleVersion": "1.0.0",
+      "title": "Notify panel to maintain board when in-progress work exists but no running member is available",
+      "trigger": "timer/tick",
+      "scope": {
+        "roles": [
+          "system"
+        ]
+      },
+      "priority": 90,
+      "when": {
+        "all": [
+          {
+            "compare": {
+              "field": "projection.board.inProgressCount",
+              "op": "gt",
+              "value": 0
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.roster.available",
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "count": {
+              "over": "projection.roster.members",
+              "where": {
+                "compare": {
+                  "field": "item.running",
+                  "op": "eq",
+                  "value": true
+                }
+              },
+              "op": "eq",
+              "value": 0
+            }
+          }
+        ]
+      },
+      "disposition": "prompt",
+      "severity": "high",
+      "reasonCode": "INPROGRESS_WITHOUT_RUNNING_MEMBER",
+      "messageCode": "INPROGRESS_WITHOUT_RUNNING_MEMBER",
+      "templateId": "constraint.board.maintain.v1",
+      "actions": [
+        {
+          "actionId": "notify-panel",
+          "type": "moss.notify.send",
+          "version": 1,
+          "params": {
+            "target": {
+              "kind": "panel",
+              "id": "${scope.teamId}"
+            },
+            "reasonCode": "INPROGRESS_WITHOUT_RUNNING_MEMBER",
+            "templateId": "constraint.board.maintain.v1",
+            "templateRevision": "1",
+            "params": {
+              "inProgressCount": {
+                "$field": "projection.board.inProgressCount"
+              }
+            }
+          },
+          "idempotencyKey": "${rule.ruleId}:${rule.ruleVersion}:${scope.teamId}:${action.actionId}:${request.eventId}"
+        }
+      ],
+      "autoExecutable": true,
+      "params": {},
+      "requires": [
+        {
+          "type": "moss.notify.send",
+          "version": 1
+        }
+      ],
+      "cooldown": {
+        "key": "${rule.ruleId}:${scope.teamId}",
+        "ms": 60000
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.attention.leader.board-unread",
+      "ruleVersion": "1.0.0",
+      "title": "Remind leader to read actionable board before ending turn",
+      "trigger": "turn/end",
+      "scope": {
+        "roles": [
+          "leader"
+        ]
+      },
+      "priority": 80,
+      "when": {
+        "all": [
+          {
+            "compare": {
+              "field": "projection.turn.taskToolCalled",
+              "op": "eq",
+              "value": false
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.board.actionableCount",
+              "op": "gt",
+              "value": 0
+            }
+          }
+        ]
+      },
+      "disposition": "prompt",
+      "severity": "medium",
+      "reasonCode": "LEADER_BOARD_UNREAD",
+      "templateId": "constraint.leader.board-unread.v1",
+      "templateRevision": "1",
+      "actions": [
+        {
+          "actionId": "remind-current",
+          "type": "moss.prompt.inject",
+          "version": 1,
+          "params": {
+            "target": {
+              "roleScope": "${scope.roleScope}",
+              "sessionId": "${scope.sessionId}",
+              "agentId": "${scope.agentId}",
+              "memberId": "${scope.memberId}"
+            },
+            "reasonCode": "LEADER_BOARD_UNREAD",
+            "messageTemplateId": "constraint.leader.board-unread.v1",
+            "templateRevision": "1",
+            "params": {
+              "actionableCount": {
+                "$field": "projection.board.actionableCount"
+              }
+            },
+            "evidence": {
+              "actionableCount": {
+                "$field": "projection.board.actionableCount"
+              },
+              "taskToolCalled": {
+                "$field": "projection.turn.taskToolCalled"
+              }
+            }
+          },
+          "idempotencyKey": "${rule.ruleId}:${rule.ruleVersion}:${scope.teamId}:${scope.sessionId}:${scope.agentId}:${action.actionId}:${request.eventId}"
+        }
+      ],
+      "autoExecutable": true,
+      "params": {},
+      "requires": [
+        {
+          "type": "moss.prompt.inject",
+          "version": 1
+        }
+      ],
+      "cooldown": {
+        "key": "${rule.ruleId}:${scope.teamId}:${scope.roleScope}:${scope.rootSessionId}:${scope.sessionId}:${scope.agentId}",
+        "ms": 120000
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.attention.leader.discussion-unread",
+      "ruleVersion": "1.0.0",
+      "title": "Remind leader to read answered discussion awaiting leader handling",
+      "trigger": "turn/end",
+      "scope": {
+        "roles": [
+          "leader"
+        ]
+      },
+      "priority": 80,
+      "when": {
+        "all": [
+          {
+            "compare": {
+              "field": "projection.turn.discussionToolCalled",
+              "op": "eq",
+              "value": false
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.discussion.available",
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.discussion.hasActiveRound",
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.discussion.total",
+              "op": "gt",
+              "value": 0
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.discussion.pending",
+              "op": "eq",
+              "value": 0
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.discussion.awaitingLeader",
+              "op": "gt",
+              "value": 0
+            }
+          }
+        ]
+      },
+      "disposition": "prompt",
+      "severity": "medium",
+      "reasonCode": "LEADER_DISCUSSION_UNREAD",
+      "templateId": "constraint.leader.discussion-unread.v1",
+      "templateRevision": "1",
+      "actions": [
+        {
+          "actionId": "remind-current",
+          "type": "moss.prompt.inject",
+          "version": 1,
+          "params": {
+            "target": {
+              "roleScope": "${scope.roleScope}",
+              "sessionId": "${scope.sessionId}",
+              "agentId": "${scope.agentId}",
+              "memberId": "${scope.memberId}"
+            },
+            "reasonCode": "LEADER_DISCUSSION_UNREAD",
+            "messageTemplateId": "constraint.leader.discussion-unread.v1",
+            "templateRevision": "1",
+            "params": {
+              "total": {
+                "$field": "projection.discussion.total"
+              },
+              "awaitingLeader": {
+                "$field": "projection.discussion.awaitingLeader"
+              },
+              "roundRevision": {
+                "$field": "projection.discussion.roundRevision"
+              }
+            },
+            "evidence": {
+              "total": {
+                "$field": "projection.discussion.total"
+              },
+              "pending": {
+                "$field": "projection.discussion.pending"
+              },
+              "awaitingLeader": {
+                "$field": "projection.discussion.awaitingLeader"
+              },
+              "discussionToolCalled": {
+                "$field": "projection.turn.discussionToolCalled"
+              }
+            }
+          },
+          "idempotencyKey": "${rule.ruleId}:${rule.ruleVersion}:${scope.teamId}:${scope.sessionId}:${scope.agentId}:${action.actionId}:${request.eventId}"
+        }
+      ],
+      "autoExecutable": true,
+      "params": {},
+      "requires": [
+        {
+          "type": "moss.prompt.inject",
+          "version": 1
+        }
+      ],
+      "cooldown": {
+        "key": "${rule.ruleId}:${scope.teamId}:${scope.roleScope}:${scope.rootSessionId}:${scope.sessionId}:${scope.agentId}",
+        "ms": 120000
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.attention.leader.unanswered-member",
+      "ruleVersion": "1.0.0",
+      "title": "Remind leader about unanswered member message",
+      "trigger": "turn/end",
+      "scope": {
+        "roles": [
+          "leader"
+        ]
+      },
+      "priority": 80,
+      "when": {
+        "all": [
+          {
+            "compare": {
+              "field": "projection.turn.receivedMemberMessages",
+              "op": "gte",
+              "value": 1
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.turn.repliedToMember",
+              "op": "eq",
+              "value": false
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.turn.boardChanged",
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "disposition": "warn",
+      "severity": "medium",
+      "reasonCode": "LEADER_UNANSWERED_MEMBER_MESSAGE",
+      "templateId": "constraint.leader.member-unanswered.v1",
+      "templateRevision": "1",
+      "actions": [
+        {
+          "actionId": "remind-current",
+          "type": "moss.prompt.inject",
+          "version": 1,
+          "params": {
+            "target": {
+              "roleScope": "${scope.roleScope}",
+              "sessionId": "${scope.sessionId}",
+              "agentId": "${scope.agentId}",
+              "memberId": "${scope.memberId}"
+            },
+            "reasonCode": "LEADER_UNANSWERED_MEMBER_MESSAGE",
+            "messageTemplateId": "constraint.leader.member-unanswered.v1",
+            "templateRevision": "1",
+            "params": {
+              "receivedMemberMessages": {
+                "$field": "projection.turn.receivedMemberMessages"
+              }
+            },
+            "evidence": {
+              "receivedMemberMessages": {
+                "$field": "projection.turn.receivedMemberMessages"
+              },
+              "repliedToMember": {
+                "$field": "projection.turn.repliedToMember"
+              },
+              "boardChanged": {
+                "$field": "projection.turn.boardChanged"
+              }
+            }
+          },
+          "idempotencyKey": "${rule.ruleId}:${rule.ruleVersion}:${scope.teamId}:${scope.sessionId}:${scope.agentId}:${action.actionId}:${request.eventId}"
+        }
+      ],
+      "autoExecutable": true,
+      "params": {},
+      "requires": [
+        {
+          "type": "moss.prompt.inject",
+          "version": 1
+        }
+      ],
+      "cooldown": {
+        "key": "${rule.ruleId}:${scope.teamId}:${scope.roleScope}:${scope.sessionId}:${scope.agentId}",
+        "ms": 120000
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.attention.coop.nonuser-decision",
+      "ruleVersion": "1.0.0",
+      "title": "Remind leader when cooperative submit or accept involves a non-user decision role",
+      "trigger": "turn/end",
+      "scope": {
+        "roles": [
+          "leader"
+        ]
+      },
+      "priority": 85,
+      "when": {
+        "all": [
+          {
+            "compare": {
+              "field": "projection.coop.enabled",
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "in": {
+              "field": "projection.coop.eventKind",
+              "values": [
+                "task-submit",
+                "task-accept"
+              ]
+            }
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "compare": {
+                      "field": "projection.coop.eventKind",
+                      "op": "eq",
+                      "value": "task-accept"
+                    }
+                  },
+                  {
+                    "compare": {
+                      "field": "projection.coop.actorRole",
+                      "op": "neq",
+                      "value": "user"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "compare": {
+                      "field": "projection.coop.eventKind",
+                      "op": "eq",
+                      "value": "task-submit"
+                    }
+                  },
+                  {
+                    "compare": {
+                      "field": "projection.coop.targetRole",
+                      "op": "neq",
+                      "value": "user"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "disposition": "prompt",
+      "severity": "medium",
+      "reasonCode": "COOP_NONUSER_ACCEPT_OR_ASSIGN",
+      "templateId": "constraint.coop.nonuser-decision.v1",
+      "templateRevision": "1",
+      "actions": [
+        {
+          "actionId": "remind-current",
+          "type": "moss.prompt.inject",
+          "version": 1,
+          "params": {
+            "target": {
+              "roleScope": "${scope.roleScope}",
+              "sessionId": "${scope.sessionId}",
+              "agentId": "${scope.agentId}",
+              "memberId": "${scope.memberId}"
+            },
+            "reasonCode": "COOP_NONUSER_ACCEPT_OR_ASSIGN",
+            "messageTemplateId": "constraint.coop.nonuser-decision.v1",
+            "templateRevision": "1",
+            "params": {
+              "eventKind": {
+                "$field": "projection.coop.eventKind"
+              },
+              "actorRole": {
+                "$field": "projection.coop.actorRole"
+              },
+              "targetRole": {
+                "$field": "projection.coop.targetRole"
+              },
+              "turnId": {
+                "$field": "projection.coop.turnId"
+              }
+            },
+            "evidence": {
+              "eventKind": {
+                "$field": "projection.coop.eventKind"
+              },
+              "actorRole": {
+                "$field": "projection.coop.actorRole"
+              },
+              "targetRole": {
+                "$field": "projection.coop.targetRole"
+              },
+              "turnId": {
+                "$field": "projection.coop.turnId"
+              }
+            }
+          },
+          "idempotencyKey": "${rule.ruleId}:${scope.teamId}:${scope.sessionId}:${scope.agentId}:${projection.coop.eventKind}:${projection.coop.turnId}"
+        }
+      ],
+      "autoExecutable": true,
+      "params": {},
+      "requires": [
+        {
+          "type": "moss.prompt.inject",
+          "version": 1
+        }
+      ],
+      "dedupe": {
+        "key": "${rule.ruleId}:${scope.teamId}:${projection.coop.eventKind}:${projection.coop.turnId}",
+        "windowMs": 600000,
+        "max": 1
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.context.member.ready-to-rest-archive",
+      "ruleVersion": "1.0.0",
+      "title": "Archive ready-to-rest member context then clear flag",
+      "trigger": "turn/start",
+      "scope": {
+        "roles": [
+          "leader",
+          "developer",
+          "analyst",
+          "reviewer"
+        ]
+      },
+      "priority": 100,
+      "when": {
+        "compare": {
+          "field": "projection.member.readyToRest",
+          "op": "eq",
+          "value": true
+        }
+      },
+      "disposition": "continue",
+      "severity": "low",
+      "reasonCode": "MEMBER_READY_TO_REST_ARCHIVE",
+      "messageCode": "READY_TO_REST",
+      "templateId": "constraint.context.ready-to-rest.v1",
+      "actions": [
+        {
+          "actionId": "archive",
+          "type": "moss.context.archive",
+          "version": 1,
+          "params": {
+            "target": {
+              "roleScope": "${scope.roleScope}",
+              "sessionId": "${scope.sessionId}",
+              "agentId": "${scope.agentId}",
+              "memberId": "${scope.memberId}"
+            },
+            "reasonCode": "READY_TO_REST",
+            "preserveAuditEvidence": true
+          },
+          "idempotencyKey": "${rule.ruleId}:${scope.teamId}:${scope.sessionId}:${scope.agentId}:${scope.memberId}:${projection.member.membershipRevision}"
+        },
+        {
+          "actionId": "clear",
+          "type": "moss.member.readyToRest",
+          "version": 1,
+          "params": {
+            "target": {
+              "memberId": "${scope.memberId}",
+              "sessionId": "${scope.sessionId}",
+              "agentId": "${scope.agentId}"
+            },
+            "ready": false,
+            "reasonCode": "READY_TO_REST_ARCHIVED"
+          },
+          "idempotencyKey": "${rule.ruleId}:${scope.teamId}:${scope.memberId}:${scope.sessionId}:${scope.agentId}:${projection.member.membershipRevision}:clear",
+          "dependsOn": [
+            "archive"
+          ],
+          "requiresStatus": [
+            "applied",
+            "noop",
+            "replayed"
+          ]
+        }
+      ],
+      "autoExecutable": true,
+      "params": {},
+      "requires": [
+        {
+          "type": "moss.context.archive",
+          "version": 1
+        },
+        {
+          "type": "moss.member.readyToRest",
+          "version": 1
+        }
+      ],
+      "retry": {
+        "maxAttempts": 2,
+        "backoffMs": 0
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.context.prune.by-role",
+      "ruleVersion": "1.0.0",
+      "title": "Prune old tool results by role threshold",
+      "trigger": "context/prepare",
+      "scope": {
+        "roles": [
+          "leader",
+          "developer",
+          "analyst",
+          "reviewer"
+        ]
+      },
+      "priority": 60,
+      "when": {
+        "all": [
+          {
+            "compare": {
+              "field": "projection.context.toolResultCount",
+              "op": "gte",
+              "value": {
+                "$field": "rule.params.minToolResultCount"
+              }
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.context.oldestToolResultAgeTurns",
+              "op": "gte",
+              "value": {
+                "$map": {
+                  "table": "rule.params.keepTurnsByRole",
+                  "key": {
+                    "$field": "scope.roleScope"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.context.oldestToolResultAgeTurns",
+              "op": "gt",
+              "value": 0
+            }
+          }
+        ]
+      },
+      "disposition": "continue",
+      "severity": "info",
+      "reasonCode": "TOOL_RESULTS_PRUNE_BY_ROLE",
+      "messageCode": "TOOL_RESULTS_PRUNE_BY_ROLE",
+      "actions": [
+        {
+          "actionId": "prune",
+          "type": "moss.context.pruneToolResults",
+          "version": 1,
+          "params": {
+            "roleScope": "${scope.roleScope}",
+            "keepTurns": {
+              "$map": {
+                "table": "rule.params.keepTurnsByRole",
+                "key": {
+                  "$field": "scope.roleScope"
+                }
+              }
+            },
+            "candidateCount": {
+              "$field": "projection.context.toolResultCount"
+            },
+            "oldestToolResultAgeTurns": {
+              "$field": "projection.context.oldestToolResultAgeTurns"
+            },
+            "contextRevision": {
+              "$field": "projection.context.contextRevision"
+            },
+            "reasonCode": "TOOL_RESULTS_PRUNE_BY_ROLE"
+          },
+          "idempotencyKey": "${rule.ruleId}:${scope.teamId}:${scope.roleScope}:${scope.sessionId}:${scope.agentId}:${projection.context.contextRevision}"
+        }
+      ],
+      "autoExecutable": true,
+      "params": {
+        "keepTurnsByRole": {
+          "leader": 25,
+          "developer": 8,
+          "analyst": 8,
+          "reviewer": 8
+        },
+        "minToolResultCount": 1
+      },
+      "requires": [
+        {
+          "type": "moss.context.pruneToolResults",
+          "version": 1
+        }
+      ],
+      "dedupe": {
+        "key": "${rule.ruleId}:${scope.teamId}:${scope.roleScope}:${scope.sessionId}:${scope.agentId}:${projection.context.contextRevision}",
+        "windowMs": 300000,
+        "max": 1
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.context.compact.by-role",
+      "ruleVersion": "1.0.0",
+      "title": "Compact context beyond role keepTurns with optional configurable token threshold",
+      "trigger": "context/prepare",
+      "scope": {
+        "roles": [
+          "leader",
+          "developer",
+          "analyst",
+          "reviewer"
+        ]
+      },
+      "priority": 50,
+      "when": {
+        "all": [
+          {
+            "compare": {
+              "field": "projection.context.totalTurns",
+              "op": "gt",
+              "value": {
+                "$map": {
+                  "table": "rule.params.keepTurnsByRole",
+                  "key": {
+                    "$field": "scope.roleScope"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "compare": {
+              "field": "projection.context.estimatedTokens",
+              "op": "gte",
+              "value": {
+                "$map": {
+                  "table": "rule.params.thresholdTokensByRole",
+                  "key": {
+                    "$field": "scope.roleScope"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "disposition": "continue",
+      "severity": "info",
+      "reasonCode": "CONTEXT_COMPACT_BY_ROLE",
+      "messageCode": "CONTEXT_COMPACT_BY_ROLE",
+      "actions": [
+        {
+          "actionId": "compact",
+          "type": "moss.context.compact",
+          "version": 1,
+          "params": {
+            "roleScope": "${scope.roleScope}",
+            "keepTurns": {
+              "$map": {
+                "table": "rule.params.keepTurnsByRole",
+                "key": {
+                  "$field": "scope.roleScope"
+                }
+              }
+            },
+            "contextRevision": {
+              "$field": "projection.context.contextRevision"
+            },
+            "reasonCode": "CONTEXT_COMPACT_BY_ROLE"
+          },
+          "idempotencyKey": "${rule.ruleId}:${scope.teamId}:${scope.roleScope}:${scope.sessionId}:${scope.agentId}:${projection.context.contextRevision}"
+        }
+      ],
+      "autoExecutable": true,
+      "params": {
+        "thresholdTokensByRole": {
+          "leader": 0,
+          "developer": 0,
+          "analyst": 0,
+          "reviewer": 0
+        },
+        "keepTurnsByRole": {
+          "leader": 25,
+          "developer": 8,
+          "analyst": 8,
+          "reviewer": 8
+        }
+      },
+      "requires": [
+        {
+          "type": "moss.context.compact",
+          "version": 1
+        }
+      ],
+      "dedupe": {
+        "key": "${rule.ruleId}:${scope.teamId}:${scope.roleScope}:${scope.sessionId}:${scope.agentId}:${projection.context.contextRevision}",
+        "windowMs": 300000,
+        "max": 1
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.experiment.attach.suggest-local-paths",
+      "ruleVersion": "1.0.0",
+      "title": "Advisory suggestion for local paths mentioned in leader markdown without attachment",
+      "trigger": "turn/end",
+      "scope": {
+        "roles": [
+          "leader"
+        ]
+      },
+      "priority": 20,
+      "when": {
+        "count": {
+          "over": "projection.attachments.unattachedPaths",
+          "op": "gt",
+          "value": 0
+        }
+      },
+      "disposition": "warn",
+      "severity": "low",
+      "reasonCode": "ATTACHMENT_PATHS_UNATTACHED",
+      "messageCode": "ATTACHMENT_PATHS_UNATTACHED",
+      "templateId": "constraint.attach.suggest-paths.v1",
+      "actions": [
+        {
+          "actionId": "suggest-paths",
+          "type": "moss.attach.suggestPaths",
+          "version": 1,
+          "params": {
+            "paths": {
+              "$field": "projection.attachments.unattachedPaths"
+            },
+            "evidence": {},
+            "advisory": true
+          },
+          "idempotencyKey": "${rule.ruleId}:${rule.ruleVersion}:${scope.teamId}:${scope.sessionId}:${scope.agentId}:${action.actionId}:${request.eventId}"
+        }
+      ],
+      "autoExecutable": true,
+      "params": {},
+      "requires": [
+        {
+          "type": "moss.attach.suggestPaths",
+          "version": 1
+        }
+      ],
+      "dedupe": {
+        "key": "${rule.ruleId}:${scope.teamId}:${scope.sessionId}:${scope.agentId}",
+        "windowMs": 300000,
+        "max": 1
+      },
+      "fallback": {
+        "onMissingFields": "not_evaluated",
+        "onError": "observe",
+        "onCapabilityUnavailable": "skip"
+      }
+    },
+    {
+      "ruleId": "moss.guard.tool.args.create-weight-range",
+      "ruleVersion": "1.0.0",
+      "title": "Deny dmt_create weight outside 1..5",
+      "trigger": "tools/pre-execute",
+      "scope": {
+        "roles": [
+          "leader",
+          "developer",
+          "analyst",
+          "reviewer"
+        ]
+      },
+      "priority": 100,
+      "when": {
+        "all": [
+          {
+            "compare": {
+              "field": "toolCall.toolName",
+              "op": "eq",
+              "value": "dmt_create"
+            }
+          },
+          {
+            "any": [
+              {
+                "compare": {
+                  "field": "toolCall.args.weight",
+                  "op": "lt",
+                  "value": 1
+                }
+              },
+              {
+                "compare": {
+                  "field": "toolCall.args.weight",
+                  "op": "gt",
+                  "value": 5
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "disposition": "deny",
+      "severity": "high",
+      "reasonCode": "TOOL_ARG_WEIGHT_OUT_OF_RANGE",
+      "messageCode": "TOOL_ARG_WEIGHT_OUT_OF_RANGE",
+      "templateId": "constraint.guard.tool.args.weight-range.v1",
+      "actions": [],
+      "autoExecutable": true,
+      "params": {},
+      "requires": [],
+      "fallback": {
+        "onMissingFields": "fail_closed",
+        "onError": "fail_closed",
+        "onCapabilityUnavailable": "fail_closed"
+      }
+    }
+  ],
+  "sourceHash": "sha256:e3a07f9659cbc15d0155da0d12319cc927275f422988a0ec54d7fd6d15b6918d"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@550w/dsh-moss-team",
+  "version": "0.3.0-rc.12-legacy-ui-phase-a",
+  "private": true,
+  "type": "module",
+  "main": "./server-stub.js",
+  "exports": {
+    ".": "./server-stub.js",
+    "./client": "./legacy-client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

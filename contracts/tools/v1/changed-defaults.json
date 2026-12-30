@@ -1,0 +1,187 @@
+{
+  "schemaVersion": "1.1.0",
+  "policy": "o3: direct new progressive read defaults; no old full runtime compat; old core write params/receipt/errors retained",
+  "count": 30,
+  "entries": [
+    {
+      "name": "dmt_summary",
+      "changed": true,
+      "type": "read",
+      "summary": "read-default-changes: old full aggregate/detail replaced by progressive default; no old-full compat (o3); migration note only"
+    },
+    {
+      "name": "dmt_list",
+      "changed": true,
+      "type": "read",
+      "summary": "read-default-changes: old full aggregate/detail replaced by progressive default; no old-full compat (o3); migration note only"
+    },
+    {
+      "name": "dmt_detail",
+      "changed": true,
+      "type": "read",
+      "summary": "read-default-changes: old full aggregate/detail replaced by progressive default; no old-full compat (o3); migration note only"
+    },
+    {
+      "name": "dmt_create",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_change",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_comment",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_block",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_unblock",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_start",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_progress",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_submit",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_complete",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo; alias semantics per design-v8 §4"
+    },
+    {
+      "name": "dmt_accept",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo; alias semantics per design-v8 §4"
+    },
+    {
+      "name": "dmt_reopen",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_stage_to",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_arrange",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_move",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_remove",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_archive",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_archivable",
+      "changed": true,
+      "type": "read",
+      "summary": "read-default-changes: old full aggregate/detail replaced by progressive default; no old-full compat (o3); migration note only"
+    },
+    {
+      "name": "dmt_purge",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_board_init",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_board_maintain",
+      "changed": true,
+      "type": "read",
+      "summary": "read-default-changes: old full aggregate/detail replaced by progressive default; no old-full compat (o3); migration note only"
+    },
+    {
+      "name": "dmt_export",
+      "changed": true,
+      "type": "read",
+      "summary": "read-default-changes: old full aggregate/detail replaced by progressive default; no old-full compat (o3); migration note only"
+    },
+    {
+      "name": "dmt_discussion_read",
+      "changed": true,
+      "type": "read",
+      "summary": "read-default-changes: old full aggregate/detail replaced by progressive default; no old-full compat (o3); migration note only"
+    },
+    {
+      "name": "dmt_discussion_write",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: old actions/params/revision CAS/permissions/errors retained; light result; long text ref; changedDefaults entry required"
+    },
+    {
+      "name": "dmt_agent_archive",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo; host-retained Node/DSH execution + Orleans audit/state boundary"
+    },
+    {
+      "name": "dmt_session_reset",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo; host-retained Node/DSH execution + Orleans audit/state boundary"
+    },
+    {
+      "name": "dmt_report_issue",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    },
+    {
+      "name": "dmt_report_bug",
+      "changed": false,
+      "type": "write/host",
+      "summary": "write-core-compatible: input names/aliases/core semantics/write receipt core/error messages retained; light result; no old full echo"
+    }
+  ]
+}

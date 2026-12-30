@@ -1,0 +1,136 @@
+{
+  "name": "@550w/dsh-moss-team",
+  "version": "0.3.1-rc.3",
+  "type": "module",
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "main": "./adapter/host-plugin.js",
+  "icon": "./icon.svg",
+  "bin": {
+    "moss-team-host": "./host/cli.mjs"
+  },
+  "exports": {
+    ".": "./adapter/host-plugin.js",
+    "./client": "./client-unified.js",
+    "./preset-identity": "./adapter/preset-identity.js",
+    "./preset-closing": "./adapter/preset-closing.js",
+    "./tool-team-member": "./adapter/tool-team-member.js",
+    "./team-auto-enable": "./adapter/team-auto-enable.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./icon": "./icon.svg",
+    "./locale/en.json": "./locale/en.json",
+    "./locale/zh.json": "./locale/zh.json",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "description": "MOSS团队：Orleans Host 驱动的 DSH 多 Agent 协作插件，提供任务树、成员协作、提示词、约束治理、统一 UI 与旧数据迁移提示。",
+  "author": "七海",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "moss",
+    "moss-team",
+    "agent-team",
+    "tasks"
+  ],
+  "engines": {
+    "node": ">=24",
+    "dsh": "^0.3.0-rc.1 || ^0.4.0-rc.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-llm": "^0.3.0-rc.1 || ^0.4.0-rc.1",
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.1 || ^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-layout": "^0.3.0-rc.1 || ^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "^0.3.0-rc.1 || ^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-workspace": "^0.3.0-rc.1 || ^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-settings": "^0.3.0-rc.1 || ^0.4.0-rc.1",
+    "react": "^18.2.0",
+    "@deepseek-ai/dsh-agent-team": "^0.3.0-rc.1 || ^0.4.0-rc.1",
+    "@deepseek-ai/dsh-tool-agent-team": "^0.3.0-rc.1 || ^0.4.0-rc.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-client-ui-layout": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-sidebar-right": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-workspace": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-settings": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-agent-team": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-tool-agent-team": {
+      "optional": true
+    }
+  },
+  "files": [
+    "adapter/*.js",
+    "constraint/*.js",
+    "constraint/builtins/*.js",
+    "constraint/spec/**/*.json",
+    "contracts/tools/v1/*.params.schema.json",
+    "prompts/*.md",
+    "ui/*.js",
+    "ui/*.md",
+    "client-unified.js",
+    "client-build.manifest.json",
+    "client-gate-plugin.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "HOST-CONFIG.md",
+    "runtime-assets.manifest.json",
+    "host/*.js",
+    "host/*.mjs",
+    "host/host-build.manifest.json",
+    "host/win-x64/**",
+    "docs/*.md"
+  ],
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "build:client": "node scripts/build-client.mjs",
+    "check:client": "node scripts/build-client.mjs --check",
+    "build:host": "node scripts/build-host.mjs",
+    "sync:runtime-assets": "node scripts/sync-runtime-assets.mjs",
+    "check:runtime-assets": "node scripts/sync-runtime-assets.mjs --check",
+    "verify:package": "node scripts/package-gate.mjs --stage t4 --json",
+    "selfcheck:pack": "node scripts/pack-selfcheck.mjs --stage t4",
+    "prepack": "node scripts/package-gate.mjs --stage t4 --prepack",
+    "prepublishOnly": "node scripts/package-gate.mjs --stage release --prepack"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.4"
+  },
+  "optionalDependencies": {
+    "@550w/dsh-moss-team-framework-win32-x64": "1.0.0"
+  }
+}

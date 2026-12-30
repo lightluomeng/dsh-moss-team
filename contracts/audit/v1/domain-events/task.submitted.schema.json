@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/domain-events/task.submitted.schema.json",
+  "title": "task.submitted payload v1",
+  "description": "Typed per-eventType DomainFact payload; no raw content by default; optional local diagnostics may be stored via local refs only",
+  "type": "object",
+  "required": [
+    "taskId",
+    "status",
+    "stage"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "stage": {
+      "type": "string"
+    },
+    "flow": {
+      "type": "string"
+    },
+    "reviewed": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outcome": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

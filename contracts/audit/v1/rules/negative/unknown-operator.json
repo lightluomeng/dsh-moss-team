@@ -1,0 +1,20 @@
+{
+  "ruleId": "bad-unknown",
+  "ruleVersion": "1.0.0",
+  "scope": {
+    "factTypes": [
+      "ToolCallFact"
+    ]
+  },
+  "when": {
+    "where": {
+      "field": "toolName",
+      "eq": "x"
+    }
+  },
+  "emit": {
+    "severity": "low",
+    "messageCode": "BAD",
+    "templateId": "bad.unknown"
+  }
+}

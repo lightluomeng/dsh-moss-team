@@ -1,0 +1,7 @@
+{
+  "type": "task.comment.added",
+  "payload": {
+    "commentId": "c-1",
+    "textPreview": "x"
+  }
+}

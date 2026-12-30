@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/audit/v1/domain-events/task.blocked.schema.json",
+  "title": "task.blocked payload v1",
+  "description": "Typed per-eventType DomainFact payload; no raw content by default; optional local diagnostics may be stored via local refs only",
+  "type": "object",
+  "required": [
+    "taskId",
+    "status",
+    "blockedBy",
+    "waitFor"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string"
+    },
+    "status": {
+      "const": "todo"
+    },
+    "blockedBy": {
+      "enum": [
+        "leader",
+        "member",
+        "user"
+      ]
+    },
+    "waitFor": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "leader",
+          "member",
+          "user"
+        ]
+      }
+    },
+    "blockReason": {
+      "type": "string"
+    },
+    "preTask": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

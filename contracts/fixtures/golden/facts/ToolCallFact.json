@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "teamId": "team-demo",
+  "sessionId": "session-demo",
+  "occurredAtMs": 1766500000000,
+  "recordedAtMs": 1766500000100,
+  "actor": {
+    "kind": "member",
+    "id": "member-demo",
+    "role": "member",
+    "leaderEpoch": 3
+  },
+  "traceId": "trace-demo",
+  "correlationId": "corr-demo",
+  "causationId": "cmd-demo",
+  "sourceSeq": 42,
+  "factId": "f-tool-1",
+  "type": "ToolCallFact",
+  "turnId": "turn-1",
+  "toolCallId": "call-1",
+  "toolName": "dmt_summary",
+  "toolCategory": "dmt",
+  "phase": "post-execute",
+  "outcome": "continue",
+  "decisionId": "dec-1",
+  "durationMs": 12,
+  "resultSizeBytes": 1024,
+  "attempts": 1,
+  "truncatedCount": 0,
+  "source": "orleans-authority"
+}

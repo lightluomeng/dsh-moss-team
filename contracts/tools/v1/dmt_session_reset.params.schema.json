@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moss-team.local/contracts/tools/v1/dmt_session_reset.params.schema.json",
+  "title": "dmt_session_reset params (field-level frozen S0)",
+  "description": "Host-coupled leader session reset (Node/DSH executes registry; Orleans audits)",
+  "type": "object",
+  "properties": {
+    "target": {
+      "type": "string",
+      "enum": [
+        "leader"
+      ],
+      "default": "leader"
+    },
+    "confirm": {
+      "type": "string",
+      "enum": [
+        "reset"
+      ]
+    },
+    "dryRun": {
+      "type": "boolean",
+      "default": false
+    },
+    "keepSessions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "commandId": {
+      "type": "string",
+      "description": "Idempotency key; optional for reads; writes server-generates if omitted (x-generation=server-if-omitted)",
+      "x-generation": "server-if-omitted"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extensions only (x-*); never override authoritative outcome",
+      "patternProperties": {
+        "^x-[a-z0-9-]+$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-moss-tool": "dmt_session_reset",
+  "x-moss-contract-version": "1.1.0",
+  "x-moss-compat": "Tier A core params/aliases preserved (o3)",
+  "allOf": [
+    {
+      "if": {
+        "not": {
+          "properties": {
+            "dryRun": {
+              "const": true
+            }
+          },
+          "required": [
+            "dryRun"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "confirm"
+        ]
+      }
+    }
+  ]
+}
