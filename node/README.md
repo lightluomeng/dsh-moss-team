@@ -43,6 +43,8 @@ dsh-moss-team 是 DeepSeek Harness 的团队协作插件。它把单个 DSH 会�
 - 执行层仍保持 fail-closed：即使宿主未完成可见性同步，英雄模式下这四个工具调用也会在预执行阶段被拒绝。
 
 - 磁盘 I/O：热审计缓存不再在每次 turn seal 时同步重写并回读整份 checkpoint，改为 WAL 追加 + 4 MB 阈值后台压缩；内置 Host 将 `Orleans`、`Polly` 日志过滤到 Warning；空转的调度 tick 先只读检查，没有到期任务或待清理项时不再提交写事务。
+- 事件流与 Outbox：事件注册表与 payload schema 内嵌进 Platform 程序集，修复打包 Host 因缺少 `contracts/events/v1/registry.json` 导致事件投递全量失败；Outbox 死信改为 60 秒退避、到期自动重试，空批次不再先写 lease，消除每秒重试造成的 grain 全量重写与 SQLite WAL 写放大。
+- 事件面板：全板事件流改为「最近 100 条」且不再按 24 小时过滤；事件成员显示归一为 leader / 成员 / 用户 / 系统。
 ### 0.3.1-rc.3
 
 - 修复工作区团队登记丢失、团队库仍残留旧 leader 绑定时新会话无法认领的问题：孤立团队可由当前已认证会话重新绑定，登记表内已绑定其它 leader 的团队仍拒绝抢占。
